@@ -36,7 +36,7 @@
   }
   function terrainGrid(scene='plane',zFactor=1,hole=false){
     requireValue(['plane','hill','flat','categories'].includes(scene)&&finite(zFactor,.1,5)&&typeof hole==='boolean');
-    const width=7,height=7,values=Array.from({length:49},(_,i)=>{const x=i%7,y=Math.floor(i/7);return scene==='categories'?1+(x>3?1:0):zFactor*(scene==='flat'?100:scene==='plane'?100+3*x-6*y:100+80*Math.exp(-((x-3)**2+(y-3)**2)/4));});
+    const width=7,height=7,values=Array.from({length:49},(_,i)=>{const x=i%7,y=Math.floor(i/7);return scene==='categories'?1+(x>3?1:0):(scene==='flat'?100:scene==='plane'?100+3*x-6*y:100+80*Math.exp(-((x-3)**2+(y-3)**2)/4));});
     const mask=new Uint8Array(49).fill(1);if(hole)mask[24]=0;
     return {width,height,values:Float64Array.from(values),mask,affine:[0,30,0,210,0,-30],nodata:null};
   }
@@ -45,7 +45,10 @@
     const grid=terrainGrid(scene,zFactor,hole);
     // Category codes have no physical gradient, including in the programmatic API.
     if(scene==='categories')return {grid,gradients:null,degrees:Array(49).fill(null),percent:Array(49).fill(null),aspect:Array(49).fill(null),shade:Array(49).fill(null)};
-    const g=root.GISRaster.horn(grid,true),aspect=[],shade=[],degrees=[],percent=[];
+    const horn=root.GISRaster.horn(grid,true),aspect=[],shade=[],degrees=[],percent=[];
+    // Apply the visual exaggeration to the derivatives and keep the source elevations intact.
+    const scaleSlope = v => Number.isFinite(v) ? Math.atan(Math.tan(v)*zFactor) : v;
+    const g={...horn,values:horn.values.map(scaleSlope),min:scaleSlope(horn.min),max:scaleSlope(horn.max),east:horn.east.map(v=>v*zFactor),north:horn.north.map(v=>v*zFactor)};
     for(let i=0;i<49;i++){
       const gx=g.east[i],gy=g.north[i],valid=Number.isFinite(g.values[i]);
       degrees.push(valid?g.values[i]*180/Math.PI:null);percent.push(valid?Math.tan(g.values[i])*100:null);

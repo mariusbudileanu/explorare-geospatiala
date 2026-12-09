@@ -13,10 +13,29 @@ mutation(m=>m.plan.endings.raster.splice(0,1));
 mutation(m=>m.plan.stages[1].items[2]='rectangular-coordinates');
 mutation(m=>m.segments['final-project@medical'].terminal=false);
 mutation(m=>m.plan.endings.medical.push('coordinates'));
+async function checkRaster(page,service,ids){
+ await page.goto(service.base+'challenges.html');
+ for(const id of ids){
+  await page.locator('[data-challenge="'+id+'"]').click();await page.waitForFunction(()=>!document.querySelector('#challenge-run').disabled);
+  await page.locator('#challenge-methods').selectOption('raster-'+id.toLowerCase());await page.locator('#challenge-run').click();
+  await page.locator('#challenge-results').waitFor({state:'visible',timeout:90000});
+  eq(await page.locator('#challenge-results').getAttribute('data-result-kind'),'RASTER','Native raster challenge executed '+id);
+  const metrics=await page.locator('#challenge-metrics').innerText();ok(metrics.length>20&&!/NaN|undefined/.test(metrics),'Raster metrics '+id);
+  if(id==='R5'||id==='R6'){
+   const copy=await page.locator('#challenge-interpretation').innerText();
+   ok(copy.includes('0 valid în mască')&&copy.includes('fără pierdere detectată')&&copy.includes('schimbare durabilă')&&copy.includes('anul detectării')&&copy.includes('acoperire din 2000'),'Forest-loss interpretation visible '+id);
+   if(id==='R6')ok(copy.includes('model digital al suprafeței')&&copy.includes('coronamentul')&&copy.includes('anteriori sau ulteriori achiziției'),'DSM and temporal alignment caveat visible');
+   console.log(JSON.stringify({id,copy,metrics}));
+  }
+
+ }
+}
 (async()=>{
  const service=await browserServer(),errors=[],failures=[],out=path.join(root,'tmp/qa/lot53');fs.mkdirSync(out,{recursive:true});
  try{
+
  const page=await service.browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(service.base))failures.push(r.url());});
+if(process.argv.includes('--lot1')){await checkRaster(page,service,['R5','R6']);eq(errors,[],'No runtime errors');return;}
  const navFor=ref=>ref.includes('@')?page.locator('[data-learning-scope="'+ref+'"]'):page.locator('.learning-continuation');
  async function visit(ref){
   await page.goto(service.base+model.target(ref));
@@ -105,14 +124,7 @@ mutation(m=>m.plan.endings.medical.push('coordinates'));
  const operationLinks=await page.locator('[data-project-operation]').evaluateAll(a=>a.map(e=>({href:e.getAttribute('href'),id:e.dataset.projectOperation})));
  eq([...new Set(operationLinks.map(o=>o.id))].sort(),['raster-slope','vector-buffer','vector-dissolve','vector-intersection','vector-nearest'],'Five documented project operations');
  for(const o of operationLinks){await page.goto(service.base+o.href);await page.locator('#'+(o.id.startsWith('raster')?'raster':'vector')+'-operation-detail').waitFor();ok((await page.locator('main').innerText()).length>100,'Existing operation query resolves '+o.id);}
- await page.goto(service.base+'challenges.html');
- for(const id of ['R1','R2','R3','R4','R5','R6']){
-  await page.locator('[data-challenge="'+id+'"]').click();await page.waitForFunction(()=>!document.querySelector('#challenge-run').disabled);
-  await page.locator('#challenge-methods').selectOption('raster-'+id.toLowerCase());await page.locator('#challenge-run').click();
-  await page.locator('#challenge-results').waitFor({state:'visible',timeout:90000});
-  eq(await page.locator('#challenge-results').getAttribute('data-result-kind'),'RASTER','Native raster challenge executed '+id);
-  const metrics=await page.locator('#challenge-metrics').innerText();ok(metrics.length>20&&!/NaN|undefined/.test(metrics),'Raster metrics '+id);
- }
+ await checkRaster(page,service,['R1','R2','R3','R4','R5','R6']);
  const nojs=await service.browser.newContext({javaScriptEnabled:false,viewport:{width:390,height:900}}),staticPage=await nojs.newPage();
  for(const route of ['learning-path.html','final-project.html','workflow.html','tutorials/t01.html']){
   await staticPage.goto(service.base+route);eq(await staticPage.locator('#chapter-nav a').count(),71,'Static menu retained');ok(await staticPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Static mobile layout');

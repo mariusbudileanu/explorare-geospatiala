@@ -33,13 +33,35 @@ equal(baseline.protectedHashPolicy,protection.POLICY,'Explicit portable hash pol
 equal(Object.keys(protection.intentionalUpdates).sort(),['data/p03-content.js','data/tutorial-dataset-inventory.json','data/tutorial-screenshots.json','data/workshop-reproducibility.json','js/crs-lesson.js','js/p01-labs.js','js/p05-labs.js','js/p07-page.js','js/topology-repair-engine.js'],'Eight existing exceptions plus one justified asynchronous shell correction; 194 remaining protected files unchanged');
 ok(model.segments['rectangular-coordinates@intro'].available,'Introduction has real editorial support');
 equal(model.segments['rectangular-coordinates@intro'].anchors,['concept-rect','grila-intro'],'Distinct anchors identify the introduction; the v3 alias belongs to advanced CRS');
+// Lot 1 updates these exact science sources; everything else retains the v4 expectation.
+const scienceLot1={
+  "js/georef/app.js": "df31f98e59066b6c5bed809e7db62a1f210f9801181ed8700bb4fe41a572656f",
+  "data/challenges/README.md": "de88df0824972e6ea22f4e97a0d3a578fbf03043b1d9fe11ff00e86062175601",
+  "data/p03-content.js": "1805c318df477c2d977234dafef803b616fa2692c7ad54214d3ab0b6784743cf",
+  "data/p04-content.js": "5324173efb42a953783267db67757b22a5fecdbe9337dfcfe92bf592b6b3a337",
+  "data/p07-i18n.js": "ba937a3a25ce8e146b5e89ac8ea17c3c07272429c550e88c0bc49cd6d065b623",
+  "js/challenges/raster-engine.js": "c6ed5c59361a4079b6594af0d2a85f2f306d31033557167382fc3034a5fd5026",
+  "js/crs-lesson.js": "346eb8aed6819b4affc10a6d5cf8be4daa006e4d3b9c3d7b018b1990b75e071f",
+  "js/georef/diagnose.js": "5765e51f04b9fe0651818edb0a7369d9c602ad05e9126534e7583200be6b330e",
+  "js/georef/stage3.js": "519e6569147e5a99f55da121d2f0985f13a33e5db9da9a03f318d43d7dd70d08",
+  "js/georef/transforms.js": "2c8586b803501337e262b3acba2fc9a6f93e367d7e726c5d226a6286ad9f94b0",
+  "js/method-demos.js": "8a383e7f96a64b995ca58dbf6308d8fa30dd6924a77af4ffd876e18879fdb581",
+  "js/p03-labs.js": "67c16276969c96985b61b1a67f94c587a0b8299c78564b43f8d7d7f3e1404045",
+  "js/p03-models.js": "113fe10685766f36de0779c235ae450bbceb6b1e7420958dd942626c74652f80",
+  "js/projections.js": "d6bc30093d5c6c30b0e4a213b3ef4e75bb894aebadcef740ad78f5e4848b4b5c"
+};
+const releaseBase='8ca9494998e3edaa3b377fce9577d65257ac8a80';
+const released=file=>require('node:child_process').execFileSync('git',['cat-file','blob',releaseBase+':'+file],{cwd:root,maxBuffer:16*1024*1024});
+for(const file of Object.keys(scienceLot1))ok(Object.hasOwn(baseline.protectedFiles,file),'Lot 1 exception is a protected source '+file);
 for(const [file,hash] of Object.entries(baseline.protectedFiles)){
   equal(baseline.protectedFileKinds[file],protection.kind(file),'Explicit text/binary policy '+file);
   const original=protection.gitBytes(file);
   equal(protection.digest(file,original),hash,'Fixture derives from v3 Git object '+file);
-  const current=fs.readFileSync(path.join(root,file)),expected=protection.expectedHash(file,hash);
+  const current=fs.readFileSync(path.join(root,file)),v4Expected=protection.expectedHash(file,hash);
+  if(scienceLot1[file])equal(protection.digest(file,released(file)),v4Expected,'Frozen v4 protected bytes '+file);
+  const expected=scienceLot1[file]??v4Expected;
   equal(protection.digest(file,current),expected,'Protected scientific/data file '+file);
-  if(protection.intentionalUpdates[file])ok(protection.digest(file,Buffer.concat([current,Buffer.from('\n// unauthorized edit\n')]))!==expected,'Scoped exception rejects any further content change '+file);
+  if(protection.intentionalUpdates[file]||scienceLot1[file])ok(protection.digest(file,Buffer.concat([current,Buffer.from('\n// unauthorized edit\n')]))!==expected,'Scoped exception rejects any further content change '+file);
   if(protection.kind(file)==='text'){
     const lf=protection.normalized(file,original);
     equal(protection.digest(file,lf),hash,'LF checkout '+file);

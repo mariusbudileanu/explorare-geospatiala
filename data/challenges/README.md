@@ -29,7 +29,7 @@ Rasterele rămân în **EPSG:3844 — Pulkovo 1942(58) / Stereo70**. [raster_met
 
 Ambele fișiere sunt GeoTIFF-uri tiled (blocuri 256 × 256), comprimate DEFLATE, fără overviews, validate COG. Optimizarea web păstrează exact pixelii, grila și NoData. Cititorul poate descărca integral aceste subseturi mici; nu depinde de range requests.
 
-DEM-ul exprimă elevația în metri; datum-ul vertical necesită confirmare. În rasterul forest-loss, codurile 1–24 corespund anilor 2001–2024, iar 0 = fără pierdere detectată. Masca separă exteriorul/excluderile de observațiile din localitate. Selectorii de ani, totalurile de evenimente, suprafețele de pierdere și graficele folosesc numai codurile pozitive; nu reprezintă întreaga suprafață terestră validă.
+Copernicus GLO-30 este un model digital al suprafeței (DSM): cotele în metri pot include coronamentul și construcțiile. Panta derivată descrie suprafața reprezentată. Datum-ul vertical al derivatului necesită confirmare. Pierderea acoperirii arboricole poate include recoltări, incendii sau alte perturbări; o defrișare implică o schimbare durabilă a folosinței. Codurile indică anul detectării. Compară anii cu prudență: disponibilitatea imaginilor și metoda de detecție se schimbă în timp. Subsetul local nu include stratul de acoperire din 2000 pentru a calcula o rată raportată la acoperirea inițială. În rasterul forest-loss, codurile 1–24 corespund anilor 2001–2024, iar 0 = fără pierdere detectată. Masca separă exteriorul/excluderile de observațiile din localitate. Selectorii de ani, totalurile de evenimente, suprafețele de pierdere și graficele folosesc numai codurile pozitive; nu reprezintă întreaga suprafață terestră validă.
 
 ## Surse, atribuiri și licențe
 

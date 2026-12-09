@@ -219,6 +219,8 @@
       <p class="note">Fiecare pas al sesiunii (adăugare, mutare, coordonate, dezactivare) recalculat cu transformarea activă. Scara este logaritmică.</p>
       <div class="chartwrap"><canvas id="cv-chart" aria-label="Evoluția RMSE GCP, RMSE verificare și eroarea reală medie pe pașii sesiunii"></canvas><div id="chart-tip" class="tip" hidden></div></div>
       <p class="note" id="chart-note"></p>
+      <p class="note">Fiecare reziduu GCP este distanța dintre poziția ajustată și coordonatele introduse. RMSE GCP = √(Σr²/nGCP). RMSE verificare = √(Σe²/nverificare) pe punctele independente, excluse din ajustare. Eroarea reală medie este media distanțelor față de pozițiile cunoscute din simulare, pe grila densă. Pe scara logaritmică apar doar valori pozitive.</p>
+      <p class="note">Minimele L19: Linear 2, Helmert 2, Polynomial 1 · 3, Projective 4, Polynomial 2 · 6, Polynomial 3 · 10 și TPS 10. Pentru ajustările cu redundanță, QGIS 3.44 folosește √(Σr²/(n−minim)) pentru RMS. QGIS declară 1 drept minim nominal TPS în sursă; L19 cere 10 GCP pentru exercițiu. O interpolare TPS validă poate avea reziduuri aproape de zero; verifică acuratețea prin puncte independente. Comparația QGIS se bazează pe codul sursă 3.44, fără o probă în interfața acelei versiuni.</p>
     </section>
     <section class="card" aria-labelledby="h-export">
       <h2 id="h-export">Export pentru QGIS</h2>

@@ -29,8 +29,8 @@ async function checkFallbackAccess(page, route, width, mode) {
  }
  ok(await page.evaluate(()=>{const before=scrollY;scrollTo(0,document.documentElement.scrollHeight);const after=scrollY;scrollTo(0,0);return after>0&&before>=0;}),'Fallback page can scroll '+mode+'/'+width+'/'+route);
 }
-const {validateRelease,validateRenderedRelease}=require('../release-metadata.cjs');
-const release=validateRelease(root),cff=release.cff;checks++;
+const {validateRelease,validateIntegration,validateRenderedRelease}=require('../release-metadata.cjs');
+const release=(process.env.CARTO_QA_INTEGRATION==='1'?validateIntegration:validateRelease)(root),cff=release.cff;checks++;
 assert.equal(cff['cff-version'],'1.2.0');assert.equal(cff.type,'software');assert.equal(cff.title,'Explorare geospațială');checks+=3;
 // Owner-verified affiliation was completed in the final v2.0.0 documentation commit.
 assert.deepEqual(cff.authors,[{'family-names':'Budileanu','given-names':'Marius','affiliation':'University of Bucharest, Faculty of Geography'}]);checks++;

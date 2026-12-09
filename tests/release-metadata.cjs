@@ -201,5 +201,28 @@ async function validateRenderedRelease(page,release){
   assert.equal(await page.locator('#cum-citezi a[href="about.html#cum-citezi"]').count(),1,'Resources delegates status/citation to About');
  }
 }
-module.exports={validateRelease,validateRenderedRelease,parseCff,historicalContract,validatePerimeter,validateApprovedDate,QA_FILES,TECHNICAL,V3,CONCEPT};
+// Integration keeps published metadata and route identities while search text follows authored science changes.
+function validateIntegration(root=ROOT){
+ const release='8ca9494998e3edaa3b377fce9577d65257ac8a80';
+ const read=file=>norm(fs.readFileSync(path.join(root,file),'utf8'));
+ for(const file of ['CITATION.cff','README.md','CHANGELOG.md','about.html','data/content-manifest.js','data/learning-model.js','tests/fixtures/v3-contract.json','tests/protected-files.cjs']){
+  assert.equal(read(file),norm(git(root,release,file).toString()),'Published release and historical metadata retained '+file);
+ }
+ const before=index(git(root,release,'data/search-index.js').toString());
+ const actual=index(read('data/search-index.js'));
+ assert.equal(actual.length,90);assert.equal(actual.filter(x=>!x.parentId).length,72);
+ const science=new Set(['rectangular-coordinates','projection-basics','projection-classification','projection-orthographic','projection-stereographic','projection-central','projection-nonperspective','projection-circular','method-choropleth','relief-models','raster-styling','raster-analysis']);
+ for(const [i,record] of actual.entries()){
+  assert.equal(record.id,before[i].id);assert.equal(record.href,before[i].href);
+  if(!science.has(record.id))assert.deepEqual(record,before[i],'Unchanged search content '+record.id);
+ }
+ const about=views(read('about.html'));
+ assert.deepEqual(about,views(read('js/site.js')),'Equivalent published metadata in the authoritative source');
+ const c={window:{}};
+ vm.runInNewContext(read('data/content-manifest.js'),c);
+ return {state:'PUBLISHED',cff:parseCff(read('CITATION.cff'),root),about,
+  history:{manifestVersion:c.window.CARTO_CONTENT.version},indexRecords:actual.length,searchResources:72};
+
+}
+module.exports={validateRelease,validateIntegration,validateRenderedRelease,parseCff,historicalContract,validatePerimeter,validateApprovedDate,QA_FILES,TECHNICAL,V3,CONCEPT};
 if(require.main===module){const release=validateRelease();console.log(JSON.stringify({status:'PASS',state:release.state,cffVersion:release.cff['cff-version'],version:release.cff.version,history:release.history,indexRecords:release.indexRecords,searchResources:release.searchResources}));}

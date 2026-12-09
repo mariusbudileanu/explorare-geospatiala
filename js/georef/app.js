@@ -293,7 +293,7 @@ function renderSummary() {
   const warn = [];
   if (!ev.model) warn.push(ev.msg || 'Transformarea nu poate fi calculată.');
   else if (ev.redundancy === 0 && state.type !== 'tps') warn.push('Redundanță zero: transformarea trece exact prin puncte, iar RMSE = 0 nu măsoară nimic. Adaugă puncte.');
-  else if (state.type === 'tps') warn.push('TPS trece exact prin toate GCP-urile: RMSE este mereu 0. Judecă rezultatul doar după punctele de verificare.');
+  else if (state.type === 'tps') warn.push('TPS interpolează GCP-urile într-o ajustare validă. RMSE la GCP este practic zero; evaluează acuratețea cu puncte independente.');
   if (ev.model && !ev.nC) warn.push('Nu ai niciun punct de verificare: fără el nu poți estima eroarea în afara GCP-urilor.');
   $('#summary-note').innerHTML = warn.map(w => `<span>${esc(w)}</span>`).join('');
   $('#summary-note').hidden = !warn.length;

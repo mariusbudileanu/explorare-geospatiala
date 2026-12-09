@@ -20,7 +20,9 @@ fs.mkdirSync(path.join(root,'tmp/qa/v4'),{recursive:true});fs.writeFileSync(path
  const vm=require('node:vm'),indexContext={window:{}};
  vm.runInNewContext(fs.readFileSync(path.join(root,'data/search-index.js'),'utf8'),indexContext);
  const index=indexContext.window.CARTO_SEARCH_INDEX;
- const release=require('./release-metadata.cjs').validateRelease(root);assert.equal(release.indexRecords,90);assert.equal(release.searchResources,72);
+ const {validateRelease,validateIntegration}=require('./release-metadata.cjs');
+ const release=(process.argv.includes('--integration')?validateIntegration:validateRelease)(root);
+ assert.equal(release.indexRecords,90);assert.equal(release.searchResources,72);
  const service=await browserServer(),fonts=[];
  try{
   for(const family of ['Arial','Courier New']){

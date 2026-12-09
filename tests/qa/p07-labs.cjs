@@ -65,12 +65,17 @@ async function exportContent(page,png){
  assert.throws(()=>raster.worldFile({res:NaN,E0:1,N1:1}));checks++;assert.throws(()=>raster.rectify(new Uint8ClampedArray(256),8,8,{res:1,E0:0,N1:0,w:8,h:8},{inverse:()=>[NaN,0]}));checks++;
  for(const type of ['poly1','projective','poly2','poly3','tps']){const n=transform.TRANSFORMS[type].min,g=Array.from({length:n},(_,i)=>({x:i,y:2*i,E:585000+i,N:323500+i*3}));ok(!transform.fitTransform(type,g).ok,'Collinear rank failure '+type);negativeChecks++;}
  ok(!transform.fitTransform('unknown',[]).ok,'Unknown model is a safe failure');ok(!transform.fitTransform('linear',[null,null]).ok,'Null point records are a safe failure');
+ const {compareErrorMagnitudes}=await import(pathToFileURL(path.join(root,'js/georef/diagnose.js')));
+ for(const [fit,known,kind,ratio] of [[120,20,'fitHigher',6],[20,120,'truthHigher',6],[3,1,'comparable',3],[0,2,'fitZero'],[2,0,'truthZero'],[0,0,'bothZero'],[1e-7,1e-7,'bothZero'],[NaN,2,'missing'],[2,undefined,'missing']]){
+  const result=compareErrorMagnitudes(fit,known);eq(result.kind,kind,'ERR-032 symmetric comparison');eq(result.ratio,ratio,'ERR-032 ratio');
+ }
  const {PointStore}=await import(pathToFileURL(path.join(root,'js/georef/gcp.js')));const store=new PointStore();for(const state of ['{}','null','{"points":{},"nextNum":1}','{"points":[],"nextNum":0}']){assert.throws(()=>store.restore(state));checks++;}
  const unitChecks=checks;
  const server=http.createServer((req,res)=>{const rel=decodeURIComponent(new URL(req.url,'http://preview').pathname).replace(/^\/explorare-geospatiala\//,'')||'index.html',f=path.resolve(root,rel);if(!f.startsWith(root+path.sep)||/^(tmp|content)\//.test(rel))return res.writeHead(404).end();fs.readFile(f,(e,b)=>{if(e)return res.writeHead(404).end();res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.woff2':'font/woff2'})[path.extname(f)]||'application/octet-stream');res.end(b);});});
  await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port+'/explorare-geospatiala/',browser=await playwright().chromium.launch(browserOptions()),errors=[],missing=[],external=[],timings=[],exports=[];
  try{
   for(const[id,route,global]of [['L12','zarr-cloud-data.html','CARTO_ZARR'],['L19','georeferencing-lab.html','CARTO_GEO']]){
+   if(process.argv.includes('--lot1') && id!=='L19')continue;
    const context=await browser.newContext({viewport:{width:1440,height:1000},acceptDownloads:true,reducedMotion:'reduce'});const page=await context.newPage();page.on('pageerror',e=>errors.push(id+': '+e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(base))missing.push(r.url());});await context.route('**/*',r=>{if(r.request().url().startsWith(base))return r.continue();external.push(r.request().url());return r.abort();});
    const start=Date.now();await page.goto(base+route);await page.waitForFunction(()=>document.querySelector('#p07-fallback').hidden);timings.push({id,readyMs:Date.now()-start,heapBefore:await page.evaluate(()=>performance.memory?.usedJSHeapSize)});
    ok(await page.locator('#p07-app').isVisible(),'Native app initialized');
@@ -80,6 +85,21 @@ async function exportContent(page,png){
     await page.locator('#in-data').fill('2027-01-01');await page.locator('#in-data').dispatchEvent('change');ok((await page.locator('#m-warn').innerText()).length>30,'Future dates warn about preallocation');
     const before=await page.evaluate(()=>CARTO_ZARR.getState().th);await page.locator('#cub').focus();await page.keyboard.press('ArrowRight');ok((await page.evaluate(()=>CARTO_ZARR.getState().th))!==before,'Keyboard cube rotation');await page.locator('#btn-tur').click();ok(await page.locator('#tur').isVisible(),'Tour preserved');await page.locator('#tur-x').click();await page.locator('#m-keys').focus();await page.keyboard.press('Enter');ok(await page.locator('#modal').isVisible(),'Keyboard chunk inspection');await page.keyboard.press('Escape');ok(await page.locator('#modal').isHidden(),'Inspector Escape closes');ok(await page.locator('#m-keys').evaluate(n=>n===document.activeElement),'Inspector returns focus');
    }else{
+    await page.locator('#tab-rect').click();
+    const before=await page.evaluate(()=>{const r=CARTO_GEO.getResults();return {rmse:r.rmse,known:r.truth.mean,chk:r.checkRmse,state:CARTO_GEO.getState()};});
+    near(before.rmse,141918.0817,.01,'Default oblique ZAREA GCP RMSE');
+    near(before.known,21057.5868,.01,'Default oblique ZAREA mean synthetic error');
+    near(before.chk,416439.58,.1,'Default oblique ZAREA independent RMSE');
+    ok((await page.locator('#chart-note').innerText()).includes('6,7 ori mai mare decât eroarea reală medie'),'Rendered note detects GCP RMSE much larger');
+    await page.locator('#p07-lang').selectOption('en');
+    ok((await page.locator('#chart-note').innerText()).includes('6.7 times the mean known error'),'English note uses localized ratio');
+    await page.locator('#p07-lang').selectOption('ro');
+    await page.evaluate(async state=>CARTO_GEO.restore({...state,points:state.points.filter(p=>p.role!=='check')}),before.state);
+    await page.locator('#tab-rect').click();
+    ok((await page.locator('#chart-note').innerText()).includes('indisponibil fără puncte independente'),'No check set clearly explained');
+    console.log(JSON.stringify({ERR032:{rmse:before.rmse,known:before.known,independent:before.chk,noteWithoutChecks:await page.locator('#chart-note').innerText()}}));
+    if(process.argv.includes('--lot1')){eq(errors,[],'No runtime errors');return;}
+    await page.evaluate(async state=>CARTO_GEO.restore(state),before.state);
     eq(await page.locator('#world option').count(),2,'Exactly two fictional maps');ok(!(await page.locator('#world').innerText()).includes('Gauss'),'Stereo70-only workflow');
     ok(await page.locator('#busy').isHidden(),'Loading indicator actually hidden');eq(await page.locator('#guide .steps > li').count(),6,'Six guide steps');eq(await page.locator('#guide [data-ex]').count(),3,'Three exercises');
     for(const show of await page.locator('#guide [data-show]').all()){await show.click();const target=await show.getAttribute('data-show');ok(await page.locator(target).isVisible(),'Tutorial target is visible');}

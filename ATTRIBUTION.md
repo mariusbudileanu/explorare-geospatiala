@@ -102,9 +102,11 @@ Furnizor: University of Maryland / GLAD, Hansen et al.; platformă de acces indi
 Hansen, M. C., et al. (2013). High-Resolution Global Maps of 21st-Century Forest Cover Change. Science, 342, 850–853. https://doi.org/10.1126/science.1244693
 
 Modificări: Decupare Suceava/Rîșca; reproiectare EPSG:3844 (metoda originală de resampling neconfirmată); optimizare GeoTIFF fără modificarea pixelilor.
-Ediția exactă și rețeta de reproiectare a subsetului rămân de confirmat. În subset, codurile 1–24 indică 2001–2024; 0 înseamnă fără pierdere detectată. Clip-ul confirmat de proprietar nu a recodat științific rasterul. Filtrul analitic existent păstrează numai codurile pozitive: numărul lor nu este numărul tuturor pixelilor terestri valizi.
+Ediția exactă și rețeta de reproiectare a subsetului rămân de confirmat. În rasterul derivat Forest Loss, un 0 valid în mască înseamnă fără pierdere detectată; celulele excluse prin mască sau NoData nu conțin o observație. Codurile 1–24 indică 2001–2024. Pierderea acoperirii arboricole poate include recoltări, incendii sau alte perturbări; o defrișare implică o schimbare durabilă a folosinței. Codurile indică anul detectării. Compară anii cu prudență: disponibilitatea imaginilor și metoda de detecție se schimbă în timp. Subsetul local nu include stratul de acoperire din 2000 pentru a calcula o rată raportată la acoperirea inițială. Clip-ul confirmat de proprietar nu a recodat științific rasterul. Filtrul analitic existent păstrează numai codurile pozitive: numărul lor nu este numărul tuturor pixelilor terestri valizi.
 
 ### Copernicus DEM
+
+Copernicus GLO-30 este un model digital al suprafeței (DSM): cotele în metri pot include coronamentul și construcțiile. Panta derivată descrie suprafața reprezentată.
 
 Furnizor: Copernicus / ESA / Uniunea Europeană; DLR și Airbus; acces Copernicus Data Space Ecosystem. [Sursa oficială](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). Licență: Copernicus DEM GLO-30 / GLO-90 — licență gratuită specifică produsului; [termeni](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).
 

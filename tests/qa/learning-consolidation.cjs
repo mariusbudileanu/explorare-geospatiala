@@ -39,8 +39,8 @@ ok(!/localStorage|sessionStorage|fetch\(|XMLHttpRequest/.test(read('js/learning.
 ok(glossary.length>=40&&glossary.length<=65,'Compact complete glossary');
 equal(glossary.map(t=>t.term_ro),[...glossary].sort((a,b)=>a.term_ro.localeCompare(b.term_ro,'ro',{sensitivity:'base'})).map(t=>t.term_ro),'Romanian alphabetic order');
 for(const term of glossary){ok(term.term_ro&&term.term_en,'Bilingual term');ok((term.modern_definition||term.historical_definition).length>20,'Definition');if(term.lesson_id)ok(model.items[term.lesson_id],'Glossary links into actual content');}
-const {validateRelease,validateRenderedRelease}=require('../release-metadata.cjs');
-const release=validateRelease(root),cff=release.cff;checks++;
+const {validateRelease,validateIntegration,validateRenderedRelease}=require('../release-metadata.cjs');
+const release=(process.env.CARTO_QA_INTEGRATION==='1'?validateIntegration:validateRelease)(root),cff=release.cff;checks++;
 equal(cff['cff-version'],'1.2.0');equal(cff.version,'4.0.0');equal(content.version,release.history.manifestVersion,'Historical manifest is not the publication version');
 equal(cff.authors,[{'family-names':'Budileanu','given-names':'Marius','affiliation':'University of Bucharest, Faculty of Geography'}]);
 ok(!/email|orcid/.test(JSON.stringify(cff))&&!('preferred-citation' in cff),'No fabricated private identifiers or preferred citation');
