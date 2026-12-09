@@ -23,7 +23,7 @@ async function checkRaster(page,service,ids){
   const metrics=await page.locator('#challenge-metrics').innerText();ok(metrics.length>20&&!/NaN|undefined/.test(metrics),'Raster metrics '+id);
   if(id==='R5'||id==='R6'){
    const copy=await page.locator('#challenge-interpretation').innerText();
-   ok(copy.includes('0 valid în mască')&&copy.includes('fără pierdere detectată')&&copy.includes('schimbare durabilă')&&copy.includes('anul detectării')&&copy.includes('acoperire din 2000'),'Forest-loss interpretation visible '+id);
+   ok(copy.includes('0 este NoData pentru analiza locală')&&copy.includes('lipsa unei pierderi detectate')&&copy.includes('schimbare durabilă')&&copy.includes('anul detectării')&&copy.includes('acoperire din 2000'),'Forest-loss interpretation visible '+id);
    if(id==='R6')ok(copy.includes('model digital al suprafeței')&&copy.includes('coronamentul')&&copy.includes('anteriori sau ulteriori achiziției'),'DSM and temporal alignment caveat visible');
    console.log(JSON.stringify({id,copy,metrics}));
   }

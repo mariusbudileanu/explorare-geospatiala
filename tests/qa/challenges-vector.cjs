@@ -17,10 +17,28 @@ const base=process.env.QA_BASE_URL||'http://127.0.0.1:4183/explorare-geospatiala
    await page.locator(`[data-challenge="${id}"]`).click();await page.waitForFunction(()=>!document.querySelector('#challenge-run').disabled);
    const method=({V1:'sum',V2:'buffer-union',V3:'ratio',V4:'coverage',V5:'filter-nearest',V6:'boolean-nearest'})[id];
    await page.locator('#challenge-methods').selectOption(method);await page.locator('#challenge-run').click();
-   await page.waitForFunction(()=>!document.querySelector('#challenge-results').hidden,{},{timeout:90000});
+   await page.waitForFunction(()=>!document.querySelector('#challenge-results').hidden,{},{timeout:90000}).catch(async error=>{throw Error(id+' '+await page.locator('#challenge-status').textContent()+' '+await page.locator('#challenge-feedback').textContent()+' '+failures.join(' | ')+' '+error.message);});
    results[id]=await page.locator('#challenge-metrics').innerText();
+
+   if(['V2','V3','V4'].includes(id)){
+    const method=await page.locator('#challenge-interpretation').innerText();
+    if(!method.includes('EPSG:3035')||!method.includes('1.000.000 m²')||!method.includes('uniform distribuită')) failures.push(id+' area weighting text');
+    const digits=results[id].replace(/[\s.]/g,'');
+    if(id==='V2'&&!digits.includes('16138'))failures.push('V2 independent whole-cell estimate');
+    if(id==='V4'&&(!digits.includes('194433')||!digits.includes('25675')||!digits.includes('220109')))failures.push('V4 independent whole-cell estimates and conservation');
+   }
+
    await page.locator('[data-map-mode="COMPARE"]').click();await page.locator('#show-input').uncheck();await page.locator('#show-result').uncheck();await page.locator('#show-result').check();
    await page.locator('[data-map-mode="INPUT"]').click();await page.locator('[data-map-mode="RESULT"]').click();
+
+   if(id==='V2'){
+    const region=page.locator('path[aria-label^="Grid intersectat"]').first();
+    await region.focus();await page.keyboard.press('Enter');
+    const content=await page.locator('.leaflet-popup-content').innerText();
+    if(!content.includes('Fracție din celula sursă de 1 km²')||!content.includes('Contribuție estimată'))failures.push('V2 map preserves original population support and weighted contribution');
+    await page.locator('.leaflet-popup-close-button').click();
+   }
+
    const issues=await page.evaluate(()=>{
      const issues=[],visible=e=>!!e.getClientRects().length&&!e.closest('[hidden]');
      for(const e of document.querySelectorAll('button,[role=button]'))if(visible(e)&&!(e.getAttribute('aria-label')||e.textContent.trim()||e.getAttribute('title')))issues.push('unnamed button');

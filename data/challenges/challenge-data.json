@@ -117,7 +117,7 @@
       "source": {
         "label": "INS (indicatori); Eurostat (grid); geo-spatial.org (distribuitor)",
         "verification": "owner_metadata_and_official_resource",
-        "url": "https://services.geo-spatial.org/maps/#/viewer/568"
+        "url": "https://services.geo-spatial.org/data/statistica/Recensamant2021_GridData.gpkg"
       },
       "attribution": "INS / Eurostat; licența exactă și adresa produsului necesită confirmare.",
       "license": "needs_confirmation",
@@ -127,7 +127,7 @@
         "Eliminarea atributelor nefolosite; geometria, identificatorii și valorile păstrate nu au fost modificate.",
         "Eliminarea membrului CRS învechit din GeoJSON; coordonatele originale lon/lat au fost păstrate."
       ],
-      "population_support_after_clip": "needs_confirmation",
+      "population_support_after_clip": "full_original_1km_cell_attributes_verified_by_GRD_ID",
       "dictionary": "data/challenges/sector1/metadata/4326_S1_Recensamant2021_GridData_—_recensamant2021_griddata_data_dictionary_v2.csv",
       "registry_id": "census2021"
     },
@@ -328,7 +328,10 @@
       "publication_ready": false,
       "source_name": "Copernicus WorldDEM-30 (GLO-30)",
       "legal_notice": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
-      "registry_id": "copernicus-dem"
+      "registry_id": "copernicus-dem",
+      "distribution_status": "approved existing interactive subset; historical publication_ready predates registry decision",
+      "source_vertical_reference": "EGM2008 (EPSG:3855)",
+      "derived_vertical_reference": "undetermined"
     },
     "forestLoss": {
       "file": "data/challenges/risca/risca_forest_loss_sv.tif",
@@ -353,8 +356,7 @@
       "publication_ready": false,
       "source_name": "Hansen et al. (2013)",
       "citation": "Hansen et al., 2013. “High-Resolution Global Maps of 21st-Century Forest Cover Change.”",
-      "access_date": "needs_confirmation",
-      "semantic_nodata": 0,
+      "access_date": "2026-09-20 (registrul public)",
       "value_to_year": {
         "1": 2001,
         "2": 2002,
@@ -381,7 +383,11 @@
         "23": 2023,
         "24": 2024
       },
-      "registry_id": "hansen-loss"
+      "registry_id": "hansen-loss",
+      "local_event_nodata": 0,
+      "distribution_status": "approved existing interactive subset; historical publication_ready predates registry decision",
+      "source_zero": "no_detected_forest_loss_in_Hansen_lossyear",
+      "outside": "excluded_by_UAT_boundary"
     },
     "rasterMetadata": {
       "file": "data/challenges/risca/raster_metadata.json",
@@ -396,7 +402,7 @@
     "Se folosește familia INS centrată pe Populatia_totala_T; TOT_P_2021 nu este amestecat cu ea.",
     "Contract Ecograf este un statut contractual, nu dovada proprietății unui echipament.",
     "Numărul de paturi este o capacitate, nu un indicator boolean.",
-    "TIFF-urile nu au tag NoData declarat; 0 înseamnă fără pierdere detectată în Forest Loss. Filtrul de evenimente păstrează numai anii pozitivi; zero și exteriorul/măștile nu sunt toate NoData. Rasterele au grile diferite; analiza aplică masca UAT și alinierea.",
+    "TIFF-urile Rîșca nu au tag NoData. Forest Loss păstrează codul 0, exclus din analiza locală conform convenției autorului. Masca UAT exclude exteriorul. Selectorii folosesc codurile 1–24.",
     "Licențele marcate needs_confirmation trebuie clarificate înaintea publicării acelor date."
   ]
 }

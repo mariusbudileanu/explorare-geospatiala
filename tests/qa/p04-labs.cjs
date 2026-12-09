@@ -50,17 +50,24 @@ try{
    await s.locator('[data-key=experiment]').selectOption('symbols');await s.locator('[data-feature="1"]').first().focus();await page.keyboard.press('Enter');eq(await s.locator('[data-feature="1"]').last().getAttribute('aria-pressed'),'true','A/B keyboard selection');
   }
   if(id==='L15'){
-   for(const [locale,pattern] of [['ro',/model digital al suprafeței.*coronamentul.*defrișare.*0 valid/i],['en',/digital surface model.*canopy.*deforestation.*valid 0/i]]){
+   for(const [locale,pattern] of [['ro',/model digital al suprafeței.*coronamentul.*defrișare.*0 este NoData/i],['en',/digital surface model.*canopy.*deforestation.*0 is local analysis NoData/i]]){
     await s.locator('[data-key=lang]').selectOption(locale);
     const copy=await s.locator('[data-p04-text=limits]').innerText();
     ok(pattern.test(copy),'DSM, cover loss and valid zero in '+locale);
     console.log(JSON.stringify({L15:locale,copy}));
    }
    const limits=await s.locator('[data-p04-text=limits]').innerText();
-   ok(/digital surface model|model digital al suprafeței/i.test(limits)&&/valid.*0|0 valid/i.test(limits)&&/deforestation|defrișare/i.test(limits),'L15 visible DSM, forest loss and zero convention');
+   ok(/digital surface model|model digital al suprafeței/i.test(limits)&&/0 este NoData|0 is local analysis NoData/i.test(limits)&&/deforestation|defrișare/i.test(limits),'L15 visible DSM, forest loss and zero convention');
    ok(!(await page.evaluate(()=>performance.getEntriesByType('resource').some(e=>/\.tif/.test(e.name)))),'No eager raster download');await run();native=await result();eq(native.summary.valid,refs.native.demValid,'Independent native DEM mask');eq(native.summary.selected,refs.native.demThreshold500,'Independent GDAL/NumPy DEM threshold');
    await s.locator('[data-key=operation]').selectOption('terrain');await run();eq((await result()).summary.selected,refs.native.demTerrain500Slope10,'Independent native terrain combination');
    await s.locator('[data-key=source]').selectOption('forestLoss');await run();eq((await result()).summary.selected,refs.native.forestYears['2013'],'Independent native 2013');
+   for(const [index,expected] of [[608,'local-nodata'],[0,'outside-uat'],[15594,'event']]){
+    await s.locator('[data-key=pixel]').fill(String(index));await s.locator('[data-action=inspect]').click();
+    await page.waitForFunction(index=>CARTO_P04.controllers.L15.getResult()?.inspect?.pixel===index,index);
+    const observed=await result();eq(observed.inspect.forestStatus,expected,'Status at native forest pixel '+index);
+    const shown=await s.locator('.p04-results').innerText();
+    ok(expected==='event'||shown.includes(expected==='local-nodata'?'Raw code 0 · local NoData':'Outside the municipality · masked'),'Visible distinction for excluded forest cell '+index);
+   }
    await s.locator('[data-key=operation]').selectOption('combined');await run();native=await result();eq(native.summary.selected,refs.native.forestYears['2013']+refs.native.forestYears['2014'],'Independent combined years');eq(native.summary.valid,refs.native.forestValid,'Positive-year filter preserves the original valid-event count');near(native.pixelArea,refs.native.forestCellArea,1e-8,'Native affine area');
    await s.locator('[data-pixel]').filter({hasText:'1'}).first().focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>!document.querySelector('[data-action=run]').disabled);ok((await result()).inspect.explain.trace.length>0,'Actual cell evaluation trace');
    await s.locator('[data-key=yearA]').fill('2015');await s.locator('[data-action=inspect]').click();ok((await s.locator('.p03-error').innerText()).includes('Parameters changed'),'Stale result cannot be inspected under changed parameters');eq(await result(),null,'Stale raster output cleared');await s.locator('[data-key=yearA]').fill('2013');await run();

@@ -35,7 +35,7 @@
       units=operation==='arithmetic'?'m':operation==='expression'?'expression-defined':operation==='conditional'?'class 1/2':'0/1';
     }else{
       if(!['year','combined','comparison'].includes(operation)||!Number.isInteger(yearA)||!Number.isInteger(yearB))throw Error('invalid-operation');
-      const spec=metadata.rasters.forestLoss;if(spec.semantic_nodata?.value!==0||spec.semantic_nodata.status!=='verified_dataset_definition')throw Error('unverified-zero-semantics');
+      const spec=metadata.rasters.forestLoss;if(spec.local_event_nodata?.value!==0||spec.local_event_nodata.status!=='verified_dataset_definition')throw Error('unverified-zero-semantics');
       const map=spec.value_to_year;if(map.status!=='verified_dataset_definition')throw Error('unverified-years');
       const code=y=>{const codes=Object.entries(map.mapping).filter(([,year])=>year===y).map(([k])=>Number(k));if(codes.length!==1)throw Error('unsupported-year');return codes[0];};
       const a=code(operation==='combined'?2013:yearA),b=code(operation==='combined'?2014:yearB),mask=Uint8Array.from(grid.mask,(valid,i)=>valid&&grid.values[i]!==0?1:0);
@@ -56,7 +56,7 @@
     let explain=E.evaluate(ast,k=>inputs[k].mask[pixel]?inputs[k].values[pixel]:E.NODATA);
     if(explain.kind==='value'&&typeof explain.value!=='number'&&typeof explain.value!=='boolean')explain={...explain,kind:'error',code:'raster-numeric-type'};
     const stages=result.intermediates.map(s=>({name:s.name,summary:summarize(s.grid,result.area),values:cells.map(i=>at(s.grid,i)),selectedValue:at(s.grid,pixel)}));
-    return {source:result.source,operation:result.operation,formula:result.formula,summary:result.summary,units:result.units,pixelArea:result.area,yearCounts:result.yearCounts,shape:{width:grid.width,height:grid.height,crs:grid.crs,affine:grid.affine,dataType:grid.dataType},preview:{width:16,height:12,indices:cells,input:cells.map(i=>at(result.source==='forestLoss'?inputs['LOSS@1']:grid,i)),output:cells.map(i=>at(output,i)),errors:cells.map(i=>Boolean(output.errorMask?.[i]))},stages,inspect:{pixel,row:Math.floor(pixel/grid.width),col:pixel%grid.width,xy:root.GISRaster.world(grid.affine,pixel%grid.width+.5,Math.floor(pixel/grid.width)+.5),inputs:Object.fromEntries(Object.entries(inputs).map(([k,g])=>[k,at(g,pixel)])),output:at(output,pixel),explain},limits:'preview-nearest-at-native-centres; summaries-full-grid'};
+    return {source:result.source,operation:result.operation,formula:result.formula,summary:result.summary,units:result.units,pixelArea:result.area,yearCounts:result.yearCounts,shape:{width:grid.width,height:grid.height,crs:grid.crs,affine:grid.affine,dataType:grid.dataType},preview:{width:16,height:12,indices:cells,input:cells.map(i=>at(result.source==='forestLoss'?inputs['LOSS@1']:grid,i)),output:cells.map(i=>at(output,i)),errors:cells.map(i=>Boolean(output.errorMask?.[i]))},stages,inspect:{pixel,row:Math.floor(pixel/grid.width),col:pixel%grid.width,xy:root.GISRaster.world(grid.affine,pixel%grid.width+.5,Math.floor(pixel/grid.width)+.5),inputs:Object.fromEntries(Object.entries(inputs).map(([k,g])=>[k,at(g,pixel)])),forestStatus:result.source!=='forestLoss'?null:!(grid.coverage??grid.mask)[pixel]?'outside-uat':grid.values[pixel]===0?'local-nodata':'event',output:at(output,pixel),explain},limits:'preview-nearest-at-native-centres; summaries-full-grid'};
   }
   root.CARTO_P04_RASTER={compatible,expression,run,view};
 })(typeof self!=='undefined'?self:globalThis);

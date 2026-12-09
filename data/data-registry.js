@@ -208,7 +208,7 @@ window.CARTO_DATA_REGISTRY = {
       "license_status": "needs_confirmation",
       "attribution_required": true,
       "attribution": null,
-      "modifications": "Decupare Sectorul 1; selectarea atributelor; export GeoJSON în EPSG:4326. Suportul populației după decupare necesită confirmare.",
+      "modifications": "Decupare Sectorul 1; selectarea atributelor; export în EPSG:4326. Valorile demografice se referă la celulele întregi și rămân identice originalului.",
       "platform_use": "V2, V3, V4; T05",
       "educational_download_package": false,
       "interactive_subsets": [
@@ -226,6 +226,7 @@ window.CARTO_DATA_REGISTRY = {
         }
       ],
       "notes": [
+        "Cele 99 de ID-uri GRD_ID și cele patru atribute demografice păstrate coincid cu GeoPackage-ul național INS distribuit de geo-spatial.org (SHA-256 249408aefcfec5df3fc8b29867c58599fa7c2e90abd531c2b91ca67488d433a4). Populația aparține celulelor integrale de 1 km². V2–V4 estimează contribuția fragmentelor în EPSG:3035 cu ipoteza distribuției uniforme.",
         "Ediția 1 este declarată în registrul furnizat; nu identifică automat versiunea fișierului public curent.",
         "Distribuție prin geo-spatial.org; producătorii originali sunt indicați separat. Redistribuirea subseturilor este confirmată explicit de proprietarul platformei, participant la inițiativă. Licența publicată și textul exact de atribuire ale produsului necesită în continuare documentare; nu deducem o licență CC din politica generală."
       ],
@@ -243,7 +244,7 @@ window.CARTO_DATA_REGISTRY = {
       "official_source": "https://glad.earthengine.app/view/global-forest-change",
       "access_url": "https://glad.earthengine.app/view/global-forest-change",
       "accessed": "2026-09-20",
-      "edition": null,
+      "edition": "GFC-2024-v1.12 / lossyear / 50N_020E, potrivire exactă cu intermediarul Stereo70 local",
       "spatial_coverage": "Global",
       "temporal_coverage": "2001–2024 în subsetul interactiv",
       "original_format": "Geotiff",
@@ -254,7 +255,7 @@ window.CARTO_DATA_REGISTRY = {
       "license_status": "documented_in_metadata",
       "attribution_required": true,
       "attribution": "Hansen, M. C., et al. (2013). High-Resolution Global Maps of 21st-Century Forest Cover Change. Science, 342, 850–853. https://doi.org/10.1126/science.1244693",
-      "modifications": "Decupare Suceava/Rîșca; reproiectare EPSG:3844 (metoda originală de resampling neconfirmată); optimizare GeoTIFF fără modificarea pixelilor.",
+      "modifications": "Intermediar reproiectat EPSG:3844; decupare Rîșca și optimizare GeoTIFF fără modificarea valorilor interioare; algoritmul warp din granula geografică rămâne neconfirmat.",
       "platform_use": "Provocări - R3, R4, R5, R6\nTutorial - T06",
       "educational_download_package": false,
       "interactive_subsets": [
@@ -268,8 +269,10 @@ window.CARTO_DATA_REGISTRY = {
         }
       ],
       "notes": [
-        "Ediția exactă și rețeta de reproiectare a subsetului rămân de confirmat. În subset, codurile 1–24 indică 2001–2024; 0 înseamnă fără pierdere detectată. Proprietarul confirmă clip la limita localității, fără recodare științifică. Masca/exteriorul nu reprezintă observații.",
-        "În granula originală Hansen v1.12/50N_020E verificată la 09.10.2026, TIFF-ul nu are tag NoData; zero indică fără pierdere detectată. Datamask distinge acoperirea validă. Aceeași semantică a valorii zero se păstrează în subsetul Rîșca. Filtrul interactiv existent numără numai celulele cu an pozitiv, nu toate celulele terestre valide."
+        "În banda Hansen lossyear, 0 înseamnă fără pierdere detectată. În subsetul Rîșca, regula de lucru confirmată de autor tratează codul brut 0 ca NoData pentru analiza locală. Exteriorul UAT este exclus prin masca vectorială. GeoTIFF-ul nu declară NoData şi valorile pe disc sunt păstrate. Codul pozitiv k indică anul 2000 + k.",
+        "Intermediarul EPSG:3844 Hansen_GFC-2024-v1.12_lossyear_50N_020E_s70.tif coincide în toți cei 360.654 pixeli interiori Rîșca.",
+        "Am reprodus clip-ul Rîșca pornind din intermediarul proiectat, cu aceeași grilă, masca UAT la centrul pixelului și umplere cu 0 în exterior. Reproiectarea din granula geografică și masca originală a produsului rămân nedeterminate.",
+        "În T06, regulile produsului se verifică împreună cu datamask și cu setările exportului. Convenția de lucru Rîșca se aplică numai fișierului Rîșca."
       ],
       "download_documentation_url": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2024-v1.12/download.html",
       "display_credit": "Source: Hansen/UMD/Google/USGS/NASA",
@@ -322,7 +325,7 @@ window.CARTO_DATA_REGISTRY = {
       "license_status": "documented_in_metadata",
       "attribution_required": true,
       "attribution": "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
-      "modifications": "Decupare Suceava/Rîșca; reproiectare EPSG:3844 (metoda originală de resampling neconfirmată); optimizare GeoTIFF fără modificarea pixelilor.",
+      "modifications": "Intermediar reproiectat EPSG:3844; decupare Rîșca și optimizare GeoTIFF fără modificarea valorilor interioare; warp-ul, granulele și conversia verticală upstream rămân nedeterminate.",
       "platform_use": "R1, R2, R6; T06; Raster Styling",
       "educational_download_package": false,
       "interactive_subsets": [
@@ -336,7 +339,9 @@ window.CARTO_DATA_REGISTRY = {
         }
       ],
       "notes": [
-        "Ediția exactă, datum-ul vertical și rețeta originală de reproiectare rămân de confirmat. Rezoluția nominală GLO-30 diferă de pasul efectiv al subsetului EPSG:3844."
+        "Produsul Copernicus GLO-30 este un DSM în metri, cu referință verticală EGM2008 (EPSG:3855). În derivatul Stereo70, fișierul declară CRS-ul orizontal; referința verticală efectivă, ediția, granulele și rețeta upstream rămân nedeterminate. O diferență verticală constantă nu modifică panta.",
+        "Am reprodus clip-ul Rîșca pornind din intermediarul proiectat, cu aceeași grilă, masca UAT la centrul pixelului și umplere cu 0 în exterior. Reproiectarea din granula geografică și masca originală a produsului rămân nedeterminate.",
+        "Intermediarul cop30m_3844-002.tif coincide în toți cei 376.159 pixeli interiori din Rîșca."
       ],
       "license_document_url": "https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf",
       "documentation_url": "https://doi.org/10.5270/ESA-c5d3d65",

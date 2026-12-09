@@ -26,7 +26,7 @@ Copiile tehnice au fost decupate la conturul zonei de studiu și reduse la atrib
 - **Limite administrative:** geo-spatial.org, cu proveniență ANCPI documentată pentru Sectorul 1. Produsul, ediția exactă și atribuirea/termenii subseturilor necesită verificare; politica generală nu este o licență de produs.
 - **Grid de recensământ 2021:** INS / Eurostat, distribuit prin geo-spatial.org. Sursa și accesul sunt documentate în registru; licența exactă și textul de atribuire rămân de verificat.
 - **DEM Rîșca:** Copernicus DEM GLO-30, licență specifică produsului, cu notificarea pentru date modificate păstrată integral în registru și în secțiunea de mai jos. Ediția exactă și datum-ul vertical rămân de confirmat.
-- **Forest Loss Rîșca:** Hansen et al. (2013), GLAD / University of Maryland. CC BY 4.0 este documentată în metadatele furnizate; ediția exactă a subsetului rămâne de confirmat. Codurile 1–24 indică 2001–2024, iar 0 înseamnă fără pierdere detectată. Proprietarul confirmă clip la limita localității, fără recodare științifică; exteriorul/măștile nu sunt observații. Acces înregistrat: 20 septembrie 2026.
+- **Forest Loss Rîșca.** În banda Hansen lossyear, 0 înseamnă fără pierdere detectată. În subsetul Rîșca, regula de lucru confirmată de autor tratează codul brut 0 ca NoData pentru analiza locală. Exteriorul UAT este exclus prin masca vectorială. GeoTIFF-ul nu declară NoData şi valorile pe disc sunt păstrate. Codul pozitiv k indică anul 2000 + k. Hansen/UMD/GLAD, CC BY 4.0 conform metadatelor furnizate.
 
 Cardurile de Resurse prezintă rolul, anul/versiunea și licența documentate. Numai o adresă originală consemnată în registrul surselor este oferită ca link; copiile didactice nu sunt prezentate drept surse oficiale.
 
@@ -102,7 +102,7 @@ Furnizor: University of Maryland / GLAD, Hansen et al.; platformă de acces indi
 Hansen, M. C., et al. (2013). High-Resolution Global Maps of 21st-Century Forest Cover Change. Science, 342, 850–853. https://doi.org/10.1126/science.1244693
 
 Modificări: Decupare Suceava/Rîșca; reproiectare EPSG:3844 (metoda originală de resampling neconfirmată); optimizare GeoTIFF fără modificarea pixelilor.
-Ediția exactă și rețeta de reproiectare a subsetului rămân de confirmat. În rasterul derivat Forest Loss, un 0 valid în mască înseamnă fără pierdere detectată; celulele excluse prin mască sau NoData nu conțin o observație. Codurile 1–24 indică 2001–2024. Pierderea acoperirii arboricole poate include recoltări, incendii sau alte perturbări; o defrișare implică o schimbare durabilă a folosinței. Codurile indică anul detectării. Compară anii cu prudență: disponibilitatea imaginilor și metoda de detecție se schimbă în timp. Subsetul local nu include stratul de acoperire din 2000 pentru a calcula o rată raportată la acoperirea inițială. Clip-ul confirmat de proprietar nu a recodat științific rasterul. Filtrul analitic existent păstrează numai codurile pozitive: numărul lor nu este numărul tuturor pixelilor terestri valizi.
+În banda Hansen lossyear, 0 înseamnă fără pierdere detectată. În subsetul Rîșca, regula de lucru confirmată de autor tratează codul brut 0 ca NoData pentru analiza locală. Exteriorul UAT este exclus prin masca vectorială. GeoTIFF-ul nu declară NoData şi valorile pe disc sunt păstrate. Codul pozitiv k indică anul 2000 + k. Intermediarul GFC v1.12 / 50N_020E Stereo70 reproduce subsetul Rîșca. Am reprodus clip-ul Rîșca pornind din intermediarul proiectat, cu aceeași grilă, masca UAT la centrul pixelului și umplere cu 0 în exterior. Reproiectarea din granula geografică și masca originală a produsului rămân nedeterminate.
 
 ### Copernicus DEM
 
@@ -113,7 +113,7 @@ Furnizor: Copernicus / ESA / Uniunea Europeană; DLR și Airbus; acces Copernicu
 produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
 
 Modificări: Decupare Suceava/Rîșca; reproiectare EPSG:3844 (metoda originală de resampling neconfirmată); optimizare GeoTIFF fără modificarea pixelilor.
-Ediția exactă, datum-ul vertical și rețeta originală de reproiectare rămân de confirmat. Rezoluția nominală GLO-30 diferă de pasul efectiv al subsetului EPSG:3844.
+Produsul Copernicus GLO-30 este un DSM în metri, cu referință verticală EGM2008 (EPSG:3855). În derivatul Stereo70, fișierul declară CRS-ul orizontal; referința verticală efectivă, ediția, granulele și rețeta upstream rămân nedeterminate. O diferență verticală constantă nu modifică panta. Am reprodus clip-ul Rîșca pornind din intermediarul proiectat, cu aceeași grilă, masca UAT la centrul pixelului și umplere cu 0 în exterior. Reproiectarea din granula geografică și masca originală a produsului rămân nedeterminate.
 
 ## Disponibilitatea surselor externe
 

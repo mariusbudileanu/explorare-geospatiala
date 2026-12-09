@@ -56,10 +56,10 @@
   function create(dem,forest,metadata,polygons){
     const start=performance.now();
     if(metadata.rasters.dem.units?.value!=='m'||metadata.rasters.dem.units?.status!=='verified_dataset_definition')throw Error('Unitățile DEM în metri trebuie confirmate în metadate.');
-    const semanticNoData=metadata.rasters.forestLoss.semantic_nodata;
+    const semanticNoData=metadata.rasters.forestLoss.local_event_nodata;
     if(semanticNoData?.status!=='verified_dataset_definition'||semanticNoData.value!==0)throw Error('Filtrul codurilor forestiere trebuie verificat în metadate.');
-    let forestNoData=0;
-    for(const grid of [dem,forest].filter(Boolean)){grid.mask=boundaryMask(grid,polygons);if(grid===forest)for(let i=0;i<grid.mask.length;i++)if(grid.mask[i]&&grid.values[i]===semanticNoData.value){grid.mask[i]=0;forestNoData++;}grid.area=area(grid.affine);grid.valid=grid.mask.reduce((a,b)=>a+b,0);grid.min=Infinity;grid.max=-Infinity;for(let i=0;i<grid.values.length;i++)if(grid.mask[i]){grid.min=Math.min(grid.min,grid.values[i]);grid.max=Math.max(grid.max,grid.values[i]);}}
+    let forestNoData=0, forestCoverage=null;
+    for(const grid of [dem,forest].filter(Boolean)){grid.mask=boundaryMask(grid,polygons);if(grid===forest){forestCoverage=grid.mask.slice();for(let i=0;i<grid.mask.length;i++)if(grid.mask[i]&&grid.values[i]===semanticNoData.value){grid.mask[i]=0;forestNoData++;}}grid.area=area(grid.affine);grid.valid=grid.mask.reduce((a,b)=>a+b,0);grid.min=Infinity;grid.max=-Infinity;for(let i=0;i<grid.values.length;i++)if(grid.mask[i]){grid.min=Math.min(grid.min,grid.values[i]);grid.max=Math.max(grid.max,grid.values[i]);}}
     const slope=dem?horn(dem):{values:[],valid:null},aligned=new Float64Array(forest?.values.length||0);aligned.fill(NaN);
     const mapping=metadata.rasters.forestLoss.value_to_year;
     if(mapping.status!=='verified_dataset_definition')throw Error('Codificarea anilor nu este confirmată în metadate.');
@@ -117,7 +117,7 @@
       }else {
         legend=selectedYears.map((year,i)=>({color:yearColors[i%yearColors.length],label:String(year)}));
         metrics.push(metric(id==='R6'?'Pixeli de pierdere peste prag':'Pixeli selectați',count,'pixeli',0),metric(id==='R6'?'Pierdere forestieră peste prag':'Suprafață cumulată',ha,'ha'));
-        interpretation.push('În rasterul derivat Forest Loss, un 0 valid în mască înseamnă fără pierdere detectată; celulele excluse prin mască sau NoData nu conțin o observație. Codurile 1–24 indică 2001–2024.','Pierderea acoperirii arboricole poate include recoltări, incendii sau alte perturbări; o defrișare implică o schimbare durabilă a folosinței. Codurile indică anul detectării. Compară anii cu prudență: disponibilitatea imaginilor și metoda de detecție se schimbă în timp. Subsetul local nu include stratul de acoperire din 2000 pentru a calcula o rată raportată la acoperirea inițială.','Selectorul folosește corespondența din metadate. Numărătoarea și suprafețele evenimentelor folosesc codurile pozitive și acoperă numai pixelii cu pierdere detectată.','Un pixel forestier codifică un singur an. Reunirea anilor nu dublează pixeli și nu indică o cauză a pierderii.');
+        interpretation.push('În subsetul Rîșca, 0 este NoData pentru analiza locală, conform convenției autorului. În banda Hansen lossyear, codul 0 desemnează lipsa unei pierderi detectate; derivatul păstrează octeții zero. În exteriorul UAT, masca exclude pixelii de umplere. Codurile pozitive 1–24 indică 2001–2024.','Pierderea acoperirii arboricole poate include recoltări, incendii sau alte perturbări; o defrișare implică o schimbare durabilă a folosinței. Codurile indică anul detectării. Compară anii cu prudență: disponibilitatea imaginilor și metoda de detecție se schimbă în timp. Subsetul local nu include stratul de acoperire din 2000 pentru a calcula o rată raportată la acoperirea inițială.','Selectorul folosește corespondența din metadate. Numărătoarea și suprafețele evenimentelor folosesc codurile pozitive și acoperă numai pixelii cu pierdere detectată.','Un pixel forestier codifică un singur an. Reunirea anilor nu dublează pixeli și nu indică o cauză a pierderii.');
         warnings.push('Sursa, licența și data accesării Forest Loss sunt documentate în registrul public al datelor. Ediția exactă și rețeta de reproiectare/resampling a subsetului rămân de confirmat.');
         if(id==='R6'){
           metrics.push(metric('Pierdere totală în interval',total*forest.area/10000,'ha'),metric('Pierdere cu pantă evaluabilă',known*forest.area/10000,'ha'),metric('Pierdere cu pantă necunoscută',unknown*forest.area/10000,'ha'),metric('Peste prag / pierdere evaluabilă',known?count/known*100:null,'%'),metric('Peste prag / pierdere totală',total?count/total*100:null,'%'));
@@ -126,14 +126,14 @@
           if(unknown)warnings.push(`${unknown} pixeli de pierdere (${number(unknown*forest.area/10000)} ha) nu au pantă evaluabilă la marginea măștii; sunt raportați separat.`);
         }
       }
-      if(['R1','R2','R6'].includes(id))warnings.push(`${dem.valid-slope.valid} pixeli DEM din UAT au o vecinătate 3×3 incompletă. Panta lor rămâne necunoscută. Datum-ul vertical al DEM-ului este de confirmat.`);
+      if(['R1','R2','R6'].includes(id))warnings.push(`${dem.valid-slope.valid} pixeli DEM din UAT au o vecinătate 3×3 incompletă. Panta lor rămâne necunoscută. GLO-30 folosește EGM2008 la sursă; referința verticală a derivatului Rîșca rămâne nedeterminată. O deplasare verticală constantă nu modifică panta.`);
       const output={kind:'RASTER',type_label:'MĂSURAT PE GRILA RASTER · EPSG:3844',metrics,warnings,interpretation,series:['R1','R2'].includes(id)?null:series,table:series.length&&!['R1','R2'].includes(id)?{caption:'Suprafețe anuale calculate din pixelii sursă',columns:id==='R6'?['An','Pixeli pierdere','Pierdere (ha)','Peste prag (ha)']:['An','Pixeli','Suprafață (ha)'],rows:series.map(row=>id==='R6'?[row.year,row.count,number(row.ha),number(row.steepHa)]:[row.year,row.count,number(row.ha)])}:null,raster:{id,unit,threshold,selectedYears,legend},validation:{selectedCount:count,selectedHa:ha,totalCount:total,knownCount:known,unknownCount:unknown,slopeValid:slope.valid,demValid:dem?.valid??null},compute_ms:performance.now()-t};
       current={...output.raster,mask,grid,limit};return output;
     }
     function inspect(x,y){
       const locate=grid=>{if(!grid)return -1;const [c,r]=cell(grid.affine,x,y),col=Math.floor(c),row=Math.floor(r);return col>=0&&row>=0&&col<grid.width&&row<grid.height?row*grid.width+col:-1;};
       const di=locate(dem),fi=locate(forest),dvalid=di>=0&&dem.mask[di],fvalid=fi>=0&&forest.mask[fi];
-      return {x,y,elevation:dvalid?dem.values[di]:null,slopeDegrees:dvalid&&Number.isFinite(slope.values[di])?degrees(slope.values[di]):null,slopePercent:dvalid&&Number.isFinite(slope.values[di])?percent(slope.values[di]):null,forestCode:fvalid?forest.values[fi]:null,year:fvalid?mapping.mapping[forest.values[fi]]??null:null,alignedSlopeDegrees:fvalid&&Number.isFinite(aligned[fi])?degrees(aligned[fi]):null,alignedSlopePercent:fvalid&&Number.isFinite(aligned[fi])?percent(aligned[fi]):null,demPixel:di,forestPixel:fi};
+      return {x,y,elevation:dvalid?dem.values[di]:null,slopeDegrees:dvalid&&Number.isFinite(slope.values[di])?degrees(slope.values[di]):null,slopePercent:dvalid&&Number.isFinite(slope.values[di])?percent(slope.values[di]):null,forestCode:fvalid?forest.values[fi]:null,forestStatus:fi<0?"outside-raster":!forestCoverage[fi]?"outside-uat":fvalid?"event":"local-nodata",year:fvalid?mapping.mapping[forest.values[fi]]??null:null,alignedSlopeDegrees:fvalid&&Number.isFinite(aligned[fi])?degrees(aligned[fi]):null,alignedSlopePercent:fvalid&&Number.isFinite(aligned[fi])?percent(aligned[fi]):null,demPixel:di,forestPixel:fi};
     }
     function render(request,project){
       const {width:w,height:h,bounds,source,mode,showInput,showResult,dark}=request,grid=current&&mode!=='INPUT'?current.grid:source==='dem'?dem:forest;
@@ -173,7 +173,7 @@
       if(!request?.all||!['dem','forestLoss'].includes(request.grid))throw Error('Cerere de eșantionare raster invalidă.');
       const key=JSON.stringify(request);if(sampleCache.has(key))return sampleCache.get(key);
       const grid=request.grid==='dem'?dem:forest;
-      const output={grid:{width:grid.width,height:grid.height,affine:grid.affine,nodata:grid.nodata,values:grid.values,mask:grid.mask,min:grid.min,max:grid.max,valid:grid.valid}};
+      const output={grid:{width:grid.width,height:grid.height,affine:grid.affine,nodata:grid.nodata,values:grid.values,mask:grid.mask,...(request.grid==='forestLoss'?{coverage:forestCoverage}:{}),min:grid.min,max:grid.max,valid:grid.valid}};
       if(request.statistics){
         const sorted=grid.values.filter((value,i)=>grid.mask[i]).sort(),quantiles={};
         for(const p of [1,2,5,95,98,99])quantiles[p]=sorted[Math.max(0,Math.ceil(sorted.length*p/100)-1)];

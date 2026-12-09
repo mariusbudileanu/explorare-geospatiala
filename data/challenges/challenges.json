@@ -120,7 +120,7 @@
         "schools",
         "censusGrid"
       ],
-      "data_note": "Aceleași opt școli și gridul de populație 2021. Celulele sunt deja decupate la Sectorul 1; interpretarea populației după decupare rămâne condiționată.",
+      "data_note": "Atributele INS ale celor 99 de celule întregi de 1 km² au fost potrivite prin GRD_ID cu GeoPackage-ul original. Geometria publică este decupată la Sectorul 1; estimarea folosește ariile în EPSG:3035.",
       "method_question": "Cum construiești zona și eviți dublarea populației?",
       "correct_method": "buffer-union",
       "methods": [
@@ -165,7 +165,7 @@
         "schools",
         "censusGrid"
       ],
-      "data_note": "Rezultatele V1 și V2 sunt reutilizate. Tabelul școlar și populația rezidentă descriu ani și populații diferite.",
+      "data_note": "Atributele INS ale celor 99 de celule întregi de 1 km² au fost potrivite prin GRD_ID cu GeoPackage-ul original. Geometria publică este decupată la Sectorul 1; estimarea folosește ariile în EPSG:3035.",
       "method_question": "Ce comparație este justificată de aceste date?",
       "correct_method": "ratio",
       "methods": [
@@ -210,7 +210,7 @@
         "primaryCare",
         "censusGrid"
       ],
-      "data_note": "267 de puncte de medicină de familie (2024) și gridul de populație (2021). Procentele folosesc numai populația cu valori cunoscute.",
+      "data_note": "Atributele INS ale celor 99 de celule întregi de 1 km² au fost potrivite prin GRD_ID cu GeoPackage-ul original. Geometria publică este decupată la Sectorul 1; estimarea folosește ariile în EPSG:3035.",
       "method_question": "Ce metodă măsoară proximitatea spațială de 1 km?",
       "correct_method": "coverage",
       "methods": [
@@ -349,7 +349,7 @@
         "dem",
         "rasterMetadata"
       ],
-      "data_note": "Subseturi raster reale și conturul UAT Rîșca. Proprietățile tehnice sunt verificate; sursa, versiunea, termenii și alte metadate neconfirmate rămân de clarificat ulterior.",
+      "data_note": "DSM Copernicus GLO-30 decupat la Rîșca pe grila Stereo70. EGM2008 este referința verticală sursă; cea a derivatului rămâne nedeterminată.",
       "method_question": "Ce pași răspund întrebării geografice?",
       "correct_method": "raster-r1",
       "methods": [
@@ -396,7 +396,7 @@
         "dem",
         "rasterMetadata"
       ],
-      "data_note": "Subseturi raster reale și conturul UAT Rîșca. Proprietățile tehnice sunt verificate; sursa, versiunea, termenii și alte metadate neconfirmate rămân de clarificat ulterior.",
+      "data_note": "DSM Copernicus GLO-30 decupat la Rîșca pe grila Stereo70. EGM2008 este referința verticală sursă; cea a derivatului rămâne nedeterminată.",
       "method_question": "Ce pași răspund întrebării geografice?",
       "correct_method": "raster-r2",
       "methods": [
@@ -447,7 +447,7 @@
         "forestLoss",
         "rasterMetadata"
       ],
-      "data_note": "Subseturi raster reale și conturul UAT Rîșca. Proprietățile tehnice sunt verificate; sursa, versiunea, termenii și alte metadate neconfirmate rămân de clarificat ulterior.",
+      "data_note": "Subseturi reale Rîșca în Stereo70, delimitate prin masca UAT. Forest Loss folosește 0 ca NoData pentru exercițiu și codurile 1–24 pentru anii de detecție.",
       "method_question": "Ce pași răspund întrebării geografice?",
       "correct_method": "raster-r3",
       "methods": [
@@ -494,7 +494,7 @@
         "forestLoss",
         "rasterMetadata"
       ],
-      "data_note": "Subseturi raster reale și conturul UAT Rîșca. Proprietățile tehnice sunt verificate; sursa, versiunea, termenii și alte metadate neconfirmate rămân de clarificat ulterior.",
+      "data_note": "Subseturi reale Rîșca în Stereo70, delimitate prin masca UAT. Forest Loss folosește 0 ca NoData pentru exercițiu și codurile 1–24 pentru anii de detecție.",
       "method_question": "Ce pași răspund întrebării geografice?",
       "correct_method": "raster-r4",
       "methods": [
@@ -541,7 +541,7 @@
         "forestLoss",
         "rasterMetadata"
       ],
-      "data_note": "Subseturi raster reale și conturul UAT Rîșca. Proprietățile tehnice sunt verificate; sursa, versiunea, termenii și alte metadate neconfirmate rămân de clarificat ulterior.",
+      "data_note": "Subseturi reale Rîșca în Stereo70, delimitate prin masca UAT. Forest Loss folosește 0 ca NoData pentru exercițiu și codurile 1–24 pentru anii de detecție.",
       "method_question": "Ce pași răspund întrebării geografice?",
       "correct_method": "raster-r5",
       "methods": [
@@ -589,7 +589,7 @@
         "forestLoss",
         "rasterMetadata"
       ],
-      "data_note": "Subseturi raster reale și conturul UAT Rîșca. Proprietățile tehnice sunt verificate; sursa, versiunea, termenii și alte metadate neconfirmate rămân de clarificat ulterior.",
+      "data_note": "Subseturi reale Rîșca în Stereo70, delimitate prin masca UAT. Forest Loss folosește 0 ca NoData pentru exercițiu și codurile 1–24 pentru anii de detecție.",
       "method_question": "Ce pași răspund întrebării geografice?",
       "correct_method": "raster-r6",
       "methods": [

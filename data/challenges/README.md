@@ -16,9 +16,13 @@ Toate GeoJSON-urile păstrează coordonate WGS 84, **EPSG:4326**, în ordinea lo
 | Spitale — Sectorul 1 | 50 | 26,146 |
 | Rîșca, județul Suceava — contur | 1 | 61,133 |
 
+Cele 99 de ID-uri GRD_ID și cele patru atribute demografice păstrate coincid cu GeoPackage-ul național INS distribuit de geo-spatial.org (SHA-256 249408aefcfec5df3fc8b29867c58599fa7c2e90abd531c2b91ca67488d433a4). Populația aparține celulelor integrale de 1 km². V2–V4 estimează contribuția fragmentelor în EPSG:3035 cu ipoteza distribuției uniforme.
+
 Dicționarele CSV din `sector1/metadata/` descriu numai atributele publice păstrate. Atributele personale, de contact și cele nefolosite au fost eliminate.
 
 ## Rastere Rîșca
+
+Am reprodus clip-ul Rîșca pornind din intermediarul proiectat, cu aceeași grilă, masca UAT la centrul pixelului și umplere cu 0 în exterior. Reproiectarea din granula geografică și masca originală a produsului rămân nedeterminate.
 
 Rasterele rămân în **EPSG:3844 — Pulkovo 1942(58) / Stereo70**. [raster_metadata.json](risca/raster_metadata.json) conține dimensiunile, transformarea afină, valorile și verificarea structurii fișierelor.
 
@@ -29,7 +33,7 @@ Rasterele rămân în **EPSG:3844 — Pulkovo 1942(58) / Stereo70**. [raster_met
 
 Ambele fișiere sunt GeoTIFF-uri tiled (blocuri 256 × 256), comprimate DEFLATE, fără overviews, validate COG. Optimizarea web păstrează exact pixelii, grila și NoData. Cititorul poate descărca integral aceste subseturi mici; nu depinde de range requests.
 
-Copernicus GLO-30 este un model digital al suprafeței (DSM): cotele în metri pot include coronamentul și construcțiile. Panta derivată descrie suprafața reprezentată. Datum-ul vertical al derivatului necesită confirmare. Pierderea acoperirii arboricole poate include recoltări, incendii sau alte perturbări; o defrișare implică o schimbare durabilă a folosinței. Codurile indică anul detectării. Compară anii cu prudență: disponibilitatea imaginilor și metoda de detecție se schimbă în timp. Subsetul local nu include stratul de acoperire din 2000 pentru a calcula o rată raportată la acoperirea inițială. În rasterul forest-loss, codurile 1–24 corespund anilor 2001–2024, iar 0 = fără pierdere detectată. Masca separă exteriorul/excluderile de observațiile din localitate. Selectorii de ani, totalurile de evenimente, suprafețele de pierdere și graficele folosesc numai codurile pozitive; nu reprezintă întreaga suprafață terestră validă.
+Produsul Copernicus GLO-30 este un DSM în metri, cu referință verticală EGM2008 (EPSG:3855). În derivatul Stereo70, fișierul declară CRS-ul orizontal; referința verticală efectivă, ediția, granulele și rețeta upstream rămân nedeterminate. O diferență verticală constantă nu modifică panta. În banda Hansen lossyear, 0 înseamnă fără pierdere detectată. În subsetul Rîșca, regula de lucru confirmată de autor tratează codul brut 0 ca NoData pentru analiza locală. Exteriorul UAT este exclus prin masca vectorială. GeoTIFF-ul nu declară NoData şi valorile pe disc sunt păstrate. Codul pozitiv k indică anul 2000 + k.
 
 ## Surse, atribuiri și licențe
 
@@ -51,7 +55,7 @@ Datele terțe își păstrează propriile licențe. MIT pentru cod și CC BY 4.0
 - Cele 164 de puncte școlare au 151 de coduri SIIIR distincte. `fid` identifică fiecare înregistrare; agregarea pe instituții trebuie să țină cont de codurile repetate.
 - Gridul conține celule deja tăiate la contur. Suportul spațial al populației după această decupare necesită confirmare înaintea ponderării la suprafață. O estimare pe celule presupune explicit distribuție uniformă.
 - `Contract Ecograf` descrie contractul de ecografie, nu proprietatea unui aparat. Distanțele euclidiene și bufferele exprimă proximitate, fără a măsura accesibilitatea pe rețeaua rutieră.
-- TIFF-urile nu au tag NoData declarat. Pentru subsetul forest-loss, **0 = fără pierdere detectată**. Proprietarul confirmă clip la limita localității, fără recodare științifică. Cheia legacy `semantic_nodata` documentează filtrul analitic existent care exclude zero din evenimente; nu definește zero drept NoData al produsului. DEM-ul folosește masca UAT; valoarea sa zero din afara conturului nu este elevație validă pentru exerciții.
+- În banda Hansen lossyear, 0 înseamnă fără pierdere detectată. În subsetul Rîșca, regula de lucru confirmată de autor tratează codul brut 0 ca NoData pentru analiza locală. Exteriorul UAT este exclus prin masca vectorială. GeoTIFF-ul nu declară NoData şi valorile pe disc sunt păstrate. Codul pozitiv k indică anul 2000 + k.
 - Pentru analize trebuie aplicată masca UAT. Rasterele au rezoluții și origini diferite; combinațiile celulă cu celulă necesită aliniere în EPSG:3844 și o metodă potrivită datelor categoriale.
 
 ## Metoda provocărilor raster R1–R6
