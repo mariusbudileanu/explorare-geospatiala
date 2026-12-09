@@ -53,15 +53,37 @@ const scienceLot1={
 const releaseBase='8ca9494998e3edaa3b377fce9577d65257ac8a80';
 const released=file=>require('node:child_process').execFileSync('git',['cat-file','blob',releaseBase+':'+file],{cwd:root,maxBuffer:16*1024*1024});
 for(const file of Object.keys(scienceLot1))ok(Object.hasOwn(baseline.protectedFiles,file),'Lot 1 exception is a protected source '+file);
+// Lot 2 pins the reviewed data, workshop and science updates independently of Lot 1.
+const dataLot2={
+  "data/challenges/README.md": "3145cb3f8a8ced9731956fd4f81b4c5241202a144450a04d8413bd67de39e4bf",
+  "data/challenges/challenge-data.json": "db195df1a4924dbb6ae3fe1a77985c0a9b335061f00b99fe07e16ff1595904ed",
+  "data/challenges/challenges.json": "495c17e6506fe5eda19847acdb916bb99356f26c1ed24fe70b4317ec35afa086",
+  "data/challenges/risca/raster_metadata.json": "d60277f2a16ff7d996e24b682a66bf5d647640791530303ab1e5908115dda6ab",
+  "data/data-registry.js": "06d1829356a801310f330e6783010f554591ccf3db203bdd9d0fc68b5ac50929",
+  "data/data-registry.json": "7ca2337b99956861be9a1bd47b5d5ef62d1891f5c5a5219aa7f28cc54e983790",
+  "data/p04-content.js": "370b52e5ee30174375dfb7693de65d5124ee12cb8b7357b66f77d30d3e93382e",
+  "data/workshop-reproducibility.json": "3fbb77c048393639b73e60abcbf7d208d6d8e2632e3b4a0dc037566d2702b177",
+  "js/challenges/challenge-map.js": "cdca743217bae706b92c6b94f9c8136b3901b9c520bead6f87b740b6ff966bcc",
+  "js/challenges/challenge-vector.js": "7137c1cea94a9ba227853258fd010dace6a781cfc34bdb114183d95487e76bd8",
+  "js/challenges/challenge-worker.js": "170b1e2f74d0b0fa1901520a69f9bae0626527ef8788b6dcc83ac7a9cf33a669",
+  "js/challenges/raster-engine.js": "eaa29238e00b3fd8a7cba82c172cc0666f12cdeacf27a038ab0d99fa977dfc16",
+  "js/challenges/raster-ui.js": "c89d49a02c429d8602bd8399fa868ee306e2ae3eb353b1cb6da47dfb22cc083c",
+  "js/p04-labs.js": "86efc8402e789d750217581aa3e040521c9882f8c56a4f04bfed5ddb0e351d09",
+  "js/p04-raster.js": "a6ebacf62f9ab5c43f1fed35cb4e9a50cda969876f608338deefd2974ab078c7"
+};
+const lot1File=file=>require('node:child_process').execFileSync('git',['cat-file','blob','5acdbf911eb0d68868b13099130da864321ca578:'+file],{cwd:root,maxBuffer:16*1024*1024});
+for(const file of Object.keys(dataLot2))ok(Object.hasOwn(baseline.protectedFiles,file),'Lot 2 exception is a protected source '+file);
 for(const [file,hash] of Object.entries(baseline.protectedFiles)){
   equal(baseline.protectedFileKinds[file],protection.kind(file),'Explicit text/binary policy '+file);
   const original=protection.gitBytes(file);
   equal(protection.digest(file,original),hash,'Fixture derives from v3 Git object '+file);
   const current=fs.readFileSync(path.join(root,file)),v4Expected=protection.expectedHash(file,hash);
   if(scienceLot1[file])equal(protection.digest(file,released(file)),v4Expected,'Frozen v4 protected bytes '+file);
-  const expected=scienceLot1[file]??v4Expected;
+  const lot1Expected=scienceLot1[file]??v4Expected;
+  if(dataLot2[file])equal(protection.digest(file,lot1File(file)),lot1Expected,'Frozen Lot 1 protected bytes '+file);
+  const expected=dataLot2[file]??lot1Expected;
   equal(protection.digest(file,current),expected,'Protected scientific/data file '+file);
-  if(protection.intentionalUpdates[file]||scienceLot1[file])ok(protection.digest(file,Buffer.concat([current,Buffer.from('\n// unauthorized edit\n')]))!==expected,'Scoped exception rejects any further content change '+file);
+  if(protection.intentionalUpdates[file]||scienceLot1[file]||dataLot2[file])ok(protection.digest(file,Buffer.concat([current,Buffer.from('\n// unauthorized edit\n')]))!==expected,'Scoped exception rejects any further content change '+file);
   if(protection.kind(file)==='text'){
     const lf=protection.normalized(file,original);
     equal(protection.digest(file,lf),hash,'LF checkout '+file);

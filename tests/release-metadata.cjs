@@ -211,7 +211,7 @@ function validateIntegration(root=ROOT){
  const before=index(git(root,release,'data/search-index.js').toString());
  const actual=index(read('data/search-index.js'));
  assert.equal(actual.length,90);assert.equal(actual.filter(x=>!x.parentId).length,72);
- const science=new Set(['rectangular-coordinates','projection-basics','projection-classification','projection-orthographic','projection-stereographic','projection-central','projection-nonperspective','projection-circular','method-choropleth','relief-models','raster-styling','raster-analysis']);
+ const science=new Set(["resources", "T02", "T03", "T04", "rectangular-coordinates", "projection-basics", "projection-classification", "projection-orthographic", "projection-stereographic", "projection-central", "projection-nonperspective", "projection-circular", "method-choropleth", "relief-models", "raster-styling", "raster-analysis"]);
  for(const [i,record] of actual.entries()){
   assert.equal(record.id,before[i].id);assert.equal(record.href,before[i].href);
   if(!science.has(record.id))assert.deepEqual(record,before[i],'Unchanged search content '+record.id);

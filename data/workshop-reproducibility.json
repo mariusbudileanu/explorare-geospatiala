@@ -146,7 +146,7 @@
         "Compari clasificarea indicatorului cu numărul de schimburi.",
         "Verifici legenda și limitele unei hărți exploratorii."
       ],
-      "working_crs": "EPSG:4326 pentru cele trei straturi din ediția descrisă; fără reproiecție pentru calculul raportului atributar.",
+      "working_crs": "Circumscripțiile și școlile asociate rămân în CRS-ul sursă verificat. Raportul elevi/sală este atributar. Proiectul și cadrul hărții finale folosesc EPSG:3844. Măsoară în plan în metri; folosește o bară de scară în kilometri.",
       "prepare": [
         "Descarcă arhiva școli și circumscripții ADIZMB 2022–2023, apoi dezarhivează în data_raw. T01 și T02 folosesc aceeași familie de surse, dar straturi diferite.",
         "În GeoPackage alege poligoanele Delimitarea Circumscripțiilor…, punctele Unitățile Școlare cu Circumscripții… și limita Bucureștiului. Nu înlocui poligoanele cu puncte și nu presupune că două straturi cu același nume au geometrie identică.",
@@ -156,7 +156,8 @@
       "checks": [
         "Poligoanele circumscripțiilor, punctele asociate și limita municipiului sunt încărcate și suprapuse; CRS-ul fiecăruia este consemnat.",
         "Previzualizarea expresiei din §16 produce NULL pentru Număr săli de clasă zero/NULL și un raport zecimal pentru cazurile valide.",
-        "Graduated clasifică raportul, nu numărul brut de elevi; punctele școlilor rămân deasupra, iar legenda numește indicatorul Elevi per sală de clasă."
+        "Graduated clasifică raportul, nu numărul brut de elevi; punctele școlilor rămân deasupra, iar legenda numește indicatorul Elevi per sală de clasă.",
+        "În layout verifică CRS-ul cadrului EPSG:3844 și bara legată de acest cadru, cu două segmente de câte 1 km. Cu metoda planimetrică, un segment-test de 1.000 m trebuie să corespundă unei diviziuni de 1 km."
       ],
       "reference": "T02_02 arată punctele peste circumscripțiile clasificate; T02_03 oferă varianta după schimburi. Pragurile claselor depind de ediție și de metoda aleasă.",
       "limit": "Elevi per sală este un indicator didactic, nu capacitate oficială, aglomerare efectivă ori evaluare a calității școlilor.",
@@ -181,7 +182,7 @@
         "Verifici filtrele pentru ecograf, CT și RMN pe câmpurile potrivite.",
         "Compari simbolurile fixe cu cele bazate pe numărul de paturi."
       ],
-      "working_crs": "EPSG:4326 documentat pentru sursa ADIZMB; verifică fiecare strat. Contextul administrativ poate fi EPSG:3844; proiect EPSG:4326, afișare dinamică.",
+      "working_crs": "Punctele medicale rămân în EPSG:4326; Limita_IF are EPSG:3844. Proiectul și cadrul hărții finale folosesc EPSG:3844. Măsoară în plan în metri; folosește o bară de scară în kilometri.",
       "prepare": [
         "Din pagina ADIZMB Infrastructură de sănătate mun. București și jud. Ilfov, descarcă datele deschise 2023–2024 și dezarhivează. Registrul intern consemnează anul 2024; nu îl confunda cu un recensământ al serviciilor din anul curent.",
         "Încarcă separat punctele Cabinete Medicină de Familie (Primary Care), Cabinete și Ambulatorii de Specialitate (Secondary Care) și Spitale București-Ilfov (Tertiary Care). Nu face merge între cele trei scheme.",
@@ -191,7 +192,8 @@
       "checks": [
         "Toate cele trei straturi sunt punctuale și au câmpurile folosite la filtre; verifică valorile 0/1 și NULL separat.",
         "După testul Contract Ecograf = 1, revenirea fără filtru restaurează harta generală; orice filtru păstrat este numit în titlu/legendă.",
-        "Spitalele sunt deasupra celorlalte puncte, cu simbol distinct; legenda explică paturile numai dacă dimensiunea simbolului folosește acel atribut."
+        "Spitalele sunt deasupra celorlalte puncte, cu simbol distinct; legenda explică paturile numai dacă dimensiunea simbolului folosește acel atribut.",
+        "În layout verifică CRS-ul cadrului EPSG:3844 și bara legată de acest cadru, cu două segmente de câte 1 km. Cu metoda planimetrică, un segment-test de 1.000 m trebuie să corespundă unei diviziuni de 1 km."
       ],
       "reference": "T03_01 arată ierarhia straturilor, iar T03_02 simbolurile pentru paturi. T03_03 este o selecție filtrată, nu totalitatea serviciilor.",
       "limit": "Punctele și dotările declarate nu demonstrează programul disponibil, accesibilitatea, calitatea sau capacitatea efectivă.",
@@ -223,7 +225,7 @@
         "Aplici filtre text și verifici aria metrică numai în varianta opțională.",
         "Formulezi o notă cartografică fără concluzii juridice nejustificate."
       ],
-      "working_crs": "Baze sportive EPSG:4326; proiect EPSG:4326 pentru afișare. Numai calculul opțional de arie transformă geometria în EPSG:3844.",
+      "working_crs": "Bazele sportive rămân în EPSG:4326; contextul rămâne în CRS-ul său. Aria opțională se calculează în EPSG:3844. Proiectul și cadrul hărții finale folosesc EPSG:3844. Măsoară în plan în metri; folosește o bară de scară în kilometri.",
       "prepare": [
         "Descarcă arhiva Rețeaua de baze sportive din mun. București de la ADIZMB și dezarhivează. Produsul documentat acoperă 1991–2024. Numele istoric al fișierului folosit în pagină conține 1990–2024, dar stratul conține 1991–2024; nu trata diferența drept o ediție nouă.",
         "Alege stratul poligonal al bazelor sportive și verifică Nume, Stare, Tip proprietate și Funcțiune actuală. Nu interpreta textul juridico-administrativ ca situație cadastrală verificată.",
@@ -233,7 +235,8 @@
       "checks": [
         "Stratul principal este poligonal; categoriile Stare corespund valorilor reale din tabel, cu NULL tratat distinct.",
         "Filtrul ILIKE selectează după textul câmpului Tip proprietate; revenirea la toate obiectele nu șterge sursa.",
-        "În varianta opțională, aria în hectare provine din geometrie proiectată în metri; harta principală rămâne după Stare, cu nota metodologică."
+        "În varianta opțională, aria în hectare provine din geometrie proiectată în metri; harta principală rămâne după Stare, cu nota metodologică.",
+        "În layout verifică CRS-ul cadrului EPSG:3844 și bara legată de acest cadru, cu două segmente de câte 1 km. Cu metoda planimetrică, un segment-test de 1.000 m trebuie să corespundă unei diviziuni de 1 km."
       ],
       "reference": "T04_02 este harta principală după Stare; T04_03 compară proprietatea. Categoriile și numărul poligoanelor pot varia în revizii.",
       "limit": "Harta nu stabilește legalitatea, răspunderea juridică, situația cadastrală completă ori cauza transformării.",
