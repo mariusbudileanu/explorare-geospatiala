@@ -84,6 +84,101 @@ const server=http.createServer((req,res)=>{const uri=decodeURIComponent(new URL(
  try{
  const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('request',req=>network.push(req.url()));
  await page.goto(base+'projection-crs-lab.html');await page.waitForFunction(()=>window.CARTO_PROJECTION_LAB);await inspectNavigation(page,manifest(),base);
+ // Lot 1. Use the actual historical lesson laboratory, both comparison panels and the CRS schematic.
+ const baselineProjections=require('node:child_process').execFileSync('git',['show','8ca9494998e3edaa3b377fce9577d65257ac8a80:js/projections.js'],{cwd:root,encoding:'utf8'});
+ const expected=await page.evaluate(source=>{
+  const original={};
+  Function('window',source)(original);
+  return Object.keys(original.CARTO_PROJECTIONS.definitions).map(key=>({key,points:[-90,-45,0,15,45,90].map(center=>original.CARTO_PROJECTIONS.project(key,0,30,center))}));
+ },baselineProjections);
+ await page.goto(base+'lesson.html?id=projection-classification');
+ const pick=(target,value)=>page.locator(target).selectOption(value);
+ const polar=['orthographic','stereographic','gnomonic','postel','lambert-az'];
+ const centers=[-90,-45,0,15,45,90],orientations=[];
+ for(const {key,points} of expected){
+  if(!polar.includes(key)){
+   const actual=await page.evaluate(({key,centers})=>centers.map(c=>CARTO_PROJECTIONS.project(key,0,30,c)),{key,centers});
+   ok(JSON.stringify(actual)===JSON.stringify(points),'Nonpolar projection unchanged '+key);
+   continue;
+  }
+  await pick('#projection-select',key);await pick('#projection-a',key);await pick('#projection-b',key);
+  await page.locator('#compare-test').check();
+  for(const [i,center] of centers.entries()){
+   for(const slider of ['#projection-lon','#compare-lon'])await page.locator(slider).fill(String(center));
+   const rendering=await page.evaluate(({key,center})=>{
+    const engine=CARTO_PROJECTIONS;
+    return {
+     east:engine.project(key,center+30,30,center),west:engine.project(key,center-30,30,center),atCenter:engine.project(key,center,30,center),
+     reference:engine.project(key,0,30,center),
+     panels:['projection-svg','projection-a-svg','projection-b-svg'].map(id=>{
+      const svg=document.getElementById(id),ref=svg.querySelector('.reference-point'),ax=svg.querySelector('.central'),test=svg.querySelector('.svg-accent');
+      const radius=+svg.querySelector('.outline').getAttribute('r');
+      const base=engine.graticule(key,{center,interval:30}).flatMap(x=>x.segments.flat());
+      const maxX=Math.max(.01,...base.map(p=>Math.abs(p[0]))),maxY=Math.max(.01,...base.map(p=>Math.abs(p[1])));
+      const scale=Math.min(205/maxX,170/maxY);
+      const testPoints=engine.graticule(key,{center,interval:30,test:true}).find(l=>l.kind==='test')?.segments.flat();
+      const testStarts=testPoints?.some(([x,y])=>test?.getAttribute('d').startsWith('M'+(280+x*scale).toFixed(2)+' '+(210+y*scale).toFixed(2)));
+      const bbox=ax.getBBox();
+      return {id,x:+ref.getAttribute('cx'),y:+ref.getAttribute('cy'),radius,axis:[bbox.x,bbox.y,bbox.width],testStarts};
+     })
+    };
+   },{key,center});
+   ok(rendering.east[0]<0&&rendering.west[0]>0&&Math.abs(rendering.atCenter[0])<1e-10&&rendering.atCenter[1]<0,'East, west and central meridian '+key+'/'+center);
+   ok(Math.abs(rendering.reference[0]+points[i][0])<1e-12&&Math.abs(rendering.reference[1]-points[i][1])<1e-12,'Longitude sign only changes '+key+'/'+center);
+   for(const panel of rendering.panels){
+    ok(Math.abs(panel.axis[0]-280)<.02&&panel.axis[1]<210&&panel.axis[2]<.02,'Central SVG meridian extends vertically upward');
+    ok(center===0?panel.x===280&&panel.y<210:center<0?panel.x<280:panel.x>280,'SVG Greenwich marker follows polar orientation');
+    if(center===-90||center===90)ok(panel.y===210,'Quarter-turn marker lies at 9 or 3 o’clock');
+    if(panel.id!=='projection-svg')ok(panel.testStarts,'Geographic test paths use the same SVG transform');
+   }
+   orientations.push({key,center,point:rendering.reference,svg:rendering.panels[0]});
+  }
+ }
+ const shapeEvidence=[];
+ for(const [route,keys] of [['projection-classification',['eckert-schematic','grinten-schematic','globular-schematic','conic-schematic']],['projection-circular',['grinten-schematic','globular-schematic']],['projection-pseudocylindrical',['eckert-schematic']],['projection-conic',['conic-schematic']]]){
+  await page.goto(base+'lesson.html?id='+route);
+  for(const key of keys){
+   await pick('#projection-select',key);
+   const shape=await page.locator('#projection-svg').evaluate(svg=>{
+    const outline=svg.querySelector('.outline'),sample=path=>Array.from({length:41},(_,i)=>{const p=path.getPointAtLength(path.getTotalLength()*i/40);return [p.x,p.y];});
+    return {frame:outline.tagName,framePath:outline.getAttribute('d'),axis:[...svg.querySelectorAll('[data-axis]')].map(n=>n.getAttribute('d')),
+     meridians:[...svg.querySelectorAll('[data-meridian]')].map(sample),parallels:[...svg.querySelectorAll('[data-parallel]')].map(sample),
+     base: outline.tagName==='path'?sample(outline):[],
+     label:svg.querySelector('text').textContent};
+   });
+   ok(await page.locator('#projection-svg').isVisible()&&await page.locator('#projection-accuracy').innerText()==='Schemă conceptuală','Conceptual panel visibly selected');
+   if(key==='conic-schematic'){
+    ok(shape.frame==='path'&&shape.framePath.includes('A315 315'),'Conic base SVG uses a circular arc');
+    ok(shape.parallels.every(points=>{const rs=points.map(([x,y])=>Math.hypot(x-280,y-55));return Math.max(...rs)-Math.min(...rs)<1;}),'Conic parallels stay within 1 SVG unit of a constant radius');
+    ok(shape.meridians.every(p=>Math.hypot(p[0][0]-280,p[0][1]-55)<.01&&Math.abs(Math.hypot(p.at(-1)[0]-280,p.at(-1)[1]-55)-315)<.01),'Conic meridians meet at apex and base');
+    ok(Math.abs(Math.max(...shape.base.map(p=>p[1]))-370)<1,'Curved base reaches the radial extremum');
+   }else if(key==='eckert-schematic'){
+    ok(shape.frame==='path'&&shape.framePath.includes('H382.5L485 210')&&shape.label.includes('Eckert I/II'),'Trapeziform pseudocylindrical frame and explicit label');
+    ok(shape.parallels.every(p=>p.every(([,y])=>Math.abs(y-p[0][1])<.001)),'Eckert horizontal parallels');
+    ok(Math.abs(shape.meridians[0][20][1]-210)<.01&&shape.meridians[0][20][0]<shape.meridians[0][0][0],'Eckert side meridian bends at equator');
+   }else{
+    ok(shape.frame==='circle'&&shape.axis.join('|')==='M110 210H450|M280 40V380','Circular frame and orthogonal straight axes');
+    ok(Math.abs(shape.parallels[0][20][1]-shape.parallels[0][0][1])>1,'Circular scheme has curved off-axis parallels');
+   }
+   shapeEvidence.push({route,key,label:shape.label,parallel:shape.parallels[0][0],frame:shape.frame});
+  }
+ }
+ ok(JSON.stringify(shapeEvidence.find(r=>r.key==='grinten-schematic').parallel)!==JSON.stringify(shapeEvidence.find(r=>r.key==='globular-schematic').parallel),'Circular constructions are distinct');
+ await page.goto(base+'lesson.html?id=rectangular-coordinates#zone-ro');
+ const utm=await page.locator('#zone-ro svg').evaluate(svg=>{
+  const b=svg.querySelector('.zone-outline').getBBox();
+  const x2lon=x=>18+(x-54)/41;
+  return {west:x2lon(b.x),east:x2lon(b.x+b.width),cut:svg.querySelector('.zone-boundary').getAttribute('d'),ticks:[...svg.querySelectorAll('text')].slice(0,3).map(n=>[n.textContent,+n.getAttribute('x')])};
+ });
+ ok(Math.abs(utm.west-20.26)<.03&&Math.abs(utm.east-29.69)<.03,'Natural Earth limits approximately 20.26°E–29.69°E');
+ ok(utm.cut==='M300 35V239'&&JSON.stringify(utm.ticks)===JSON.stringify([['18°E',54],['24°E',300],['30°E',546]]),'Meridian and band labels use the same scale');
+ for(const id of ['EPSG:32634','EPSG:32635']){
+  await page.locator('[data-zone="'+id+'"]').click();ok(await page.locator('#grid-crs').inputValue()===id,'Click selects the correct UTM zone');
+ }
+ ok((await page.locator('#zone-ro').innerText()).includes('Natural Earth 1:50m'),'Outline provenance visible');
+ console.log(JSON.stringify({orientations,shapeEvidence,utm}));
+ if(process.argv.includes('--lot1')){ok(!errors.length,'No runtime errors '+errors);return;}
+ await page.goto(base+'projection-crs-lab.html');await page.waitForFunction(()=>window.CARTO_PROJECTION_LAB);
  const performanceSamples=await page.evaluate(()=>[1,10,50].map(km=>{const start=performance.now(),engine=window.CARTO_PROJECTION_LAB_ENGINE,geo=engine.geometry([26.106,44.432],km);engine.project('EPSG:3857',geo);engine.project('EPSG:3844',geo);return {km,points:geo.boundary.length,geometryAndTwoViewsMs:performance.now()-start};}));
  const headingOrder=await page.locator('main h1,main h2,main h3,main h4').evaluateAll(es=>es.map(e=>Number(e.tagName.slice(1))));ok(headingOrder.every((n,i)=>i===0?n===1:n<=headingOrder[i-1]+1),'Heading order without skipped levels');
  ok(await page.locator('h1').innerText()==='Laborator Proiecții & CRS','Actual lab title');ok(await page.locator('[data-learning-level="intermediate"]').count()===1,'Canonical level');
