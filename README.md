@@ -1,4 +1,4 @@
-# Explorare geospațială v4.0.0 — publicată
+# Explorare geospațială v5.0.0 — publicată
 
 **De la concepte clasice la GIS (QGIS)**
 
@@ -6,7 +6,15 @@ Platformă educațională statică de cartografie și GIS, organizată în șapt
 
 Proiectul se adresează studenților de licență și master, în special celor de la Geografie.
 
-**Versiune publicată:** 4.0.0 — 2026-10-23. [GitHub Release v4.0.0](https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v4.0.0) identifică versiunea fixă. [Platforma publică](https://mariusbudileanu.github.io/explorare-geospatiala/) reflectă versiunea disponibilă din `main`. [Repository](https://github.com/mariusbudileanu/explorare-geospatiala) · [Changelog](CHANGELOG.md).
+**Versiune publicată** · 5.0.0 · 2026-12-10. [GitHub Release v5.0.0](https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v5.0.0) identifică versiunea fixă. [Platforma publică](https://mariusbudileanu.github.io/explorare-geospatiala/) reflectă versiunea disponibilă din **main**. [Changelog](CHANGELOG.md).
+
+## În ediția v5.0.0
+
+- Corecții la indicatorii cartografici, cuantilele R7, orientarea azimutalelor polare și interpretarea RMSE din L19.
+- Proveniență și limite documentate pentru datele de atelier, Sector 1 și Rîșca. Parcursul de 24 de pași păstrează rutele anterioare și are suport mai bun pentru tastatură, mobil și lectură fără JavaScript.
+- [Orientare pe unități](learning-path.html#orientare-unitati), [U03 → L01](lesson.html?id=map-exterior#u03), figuri de relief și demonstrații pentru familiile de proiecții.
+- [L19](georeferencing-lab.html) include ghidul și exportul PNG–PGW în Stereo 70. [T07](tutorials/t07.html) exersează bufferul, dizolvarea și ponderarea areală pe datele fictive Orașul Atlas.
+- [L12](zarr-cloud-data.html#comparatie-chunkuri) compară accesul modelat la chunk-uri. [Studiul Tmax](zarr-cloud-data.html#studiu-climatic) oferă hărțile A/B/Δ, GeoTIFF, QML și fișa ClimaANM.
 
 ## Parcurs educațional
 
@@ -20,7 +28,7 @@ Proiectul se adresează studenților de licență și master, în special celor 
 
 ## Digital Companion — 20 de laboratoare
 
-Identitățile L01–L20 și destinațiile existente sunt păstrate. Versiunea v4 oferă un parcurs recomandat de 24 de pași, cu introduceri distincte de aprofundare și trei variante ale unui singur proiect final; explorarea tuturor resurselor rămâne liberă. Tabelul de mai jos păstrează istoricul extinderii realizate în v3. Versiunea 3 introduce 11 pagini de laborator și extinde nouă destinații existente în v2; nu toate cele 20 de laboratoare sunt noi. Interfețele și explicațiile laboratoarelor v3 au suport RO/EN. Lecțiile și atelierele mai vechi rămân predominant în română.
+Identitățile L01–L20 și destinațiile existente sunt păstrate. Parcursul recomandat are 24 de pași, cu introduceri distincte de aprofundare și trei variante ale unui singur proiect final; explorarea tuturor resurselor rămâne liberă. Tabelul de mai jos păstrează istoricul extinderii realizate în v3. Versiunea 3 introduce 11 pagini de laborator și extinde nouă destinații existente în v2; nu toate cele 20 de laboratoare sunt noi. Interfețele și explicațiile laboratoarelor v3 au suport RO/EN. Lecțiile și atelierele mai vechi rămân predominant în română.
 
 | ID | Laborator | Față de v2 |
 | --- | --- | --- |
@@ -83,6 +91,6 @@ Platforma și codul au fost dezvoltate cu asistență AI; conținutul academic, 
 
 Budileanu, M. (2026). *Explorare geospațială*.
 
-Metadatele versiunii publicate 4.0.0 sunt în [CITATION.cff](CITATION.cff), cu data publicării 2026-10-23. [GitHub Release v4.0.0](https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v4.0.0) identifică versiunea fixă. [DOI-ul de concept](https://doi.org/10.5281/zenodo.23422847) identifică familia de versiuni; [DOI-ul v2.0.0](https://doi.org/10.5281/zenodo.23422848) identifică numai release-ul anterior. DOI-ul specific versiunii v4.0.0 va fi consemnat după atribuire și verificare; identificatorii istorici nu îi sunt reasignați. URL-ul platformei publice este o adresă evolutivă, nu un permalink al versiunii.
+Budileanu, M. (2026). *Explorare geospațială* (v5.0.0) [Software]. Consultă [CITATION.cff](CITATION.cff) și [notele ediției v5.0.0](https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v5.0.0) pentru snapshotul fix și DOI-ul de versiune după arhivare. [DOI-ul de concept](https://doi.org/10.5281/zenodo.23422847) identifică familia de versiuni. [Arhiva v4.0.0](https://doi.org/10.5281/zenodo.23591612) și [arhiva v2.0.0](https://doi.org/10.5281/zenodo.23422848) au identificatori proprii. Pentru studiul climatic, citează separat [Clima ANM 1.1.0](https://doi.org/10.5281/zenodo.24622456).
 
 [Despre platformă](https://mariusbudileanu.github.io/explorare-geospatiala/about.html) · [Registrul datelor și licențele](https://mariusbudileanu.github.io/explorare-geospatiala/resources.html#registrul-datelor) · [Raportează o problemă](https://github.com/mariusbudileanu/explorare-geospatiala/issues)

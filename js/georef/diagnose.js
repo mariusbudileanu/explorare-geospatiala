@@ -22,6 +22,17 @@ function trueStats(model, scene) {
   return { mean: e.reduce((s, v) => s + v, 0) / e.length, p95: e[Math.floor(e.length * 0.95)], max: e[e.length - 1] };
 }
 
+// Compare magnitudes symmetrically and treat sub-micrometre values as zero.
+export function compareErrorMagnitudes(rmse, truth) {
+  if (![rmse,truth].every(v => Number.isFinite(v) && v >= 0)) return {kind:'missing'};
+  const fitZero = rmse < 1e-6, truthZero = truth < 1e-6;
+  if (fitZero && truthZero) return {kind:'bothZero'};
+  if (fitZero) return {kind:'fitZero'};
+  if (truthZero) return {kind:'truthZero'};
+  const ratio = Math.max(rmse,truth) / Math.min(rmse,truth);
+  return {kind:ratio <= 3 ? 'comparable' : rmse > truth ? 'fitHigher' : 'truthHigher',ratio};
+}
+
 function rms(a) { return a.length ? Math.sqrt(a.reduce((s, v) => s + v * v, 0) / a.length) : NaN; }
 function median(a) { const s = [...a].sort((x, y) => x - y); return s.length ? s[Math.floor(s.length / 2)] : NaN; }
 

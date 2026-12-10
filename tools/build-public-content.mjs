@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import {buildWorkshops} from './workshop-content.mjs';
 import {buildLearning} from './learning-content.mjs';
+import {readingPage} from './reading-content.mjs';
 import {extractSearchContent} from './search-content.mjs';
 import {decorateNavigation} from './navigation-content.mjs';
 import path from 'node:path';
@@ -19,9 +20,10 @@ const check=process.argv.includes('--check');
 buildWorkshops(root,{check});
 buildLearning(root,{check});
 const context={window:{}};vm.createContext(context);vm.runInContext(fs.readFileSync(path.join(root,'data/content-manifest.js'),'utf8'),context);
-const manifest=context.window.CARTO_CONTENT;
+for(const file of ['data/learning-model.js','data/glossary.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context);
+const {CARTO_CONTENT:manifest,CARTO_LEARNING:model,CARTO_GLOSSARY:glossary}=context.window;
 const qgisBridges=JSON.parse(fs.readFileSync(path.join(root,'data/qgis-links.json'),'utf8')).bridges;
-const write=(relative,content)=>{const p=path.join(root,relative),actual=fs.readFileSync(p,'utf8');if(actual.replace(/\r\n/g,'\n')===content.replace(/\r\n/g,'\n'))return;if(check)throw Error('Generated file is stale: '+relative);fs.writeFileSync(p,content);};
+const write=(relative,content)=>{const p=path.join(root,relative),actual=fs.existsSync(p)?fs.readFileSync(p,'utf8'):'';if(actual.replace(/\r\n/g,'\n')===content.replace(/\r\n/g,'\n'))return;if(check)throw Error('Generated file is stale: '+relative);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,content);};
 const registry=JSON.parse(fs.readFileSync(path.join(root,'data/data-registry.json'),'utf8'));
 write('data/data-registry.js','/* Generated from data-registry.json. */\nwindow.CARTO_DATA_REGISTRY = '+JSON.stringify(registry,null,2)+';\n');
 const server=http.createServer((req,res)=>{
@@ -67,14 +69,29 @@ try {
   if(lesson.id==='resources')await page.waitForFunction(()=>document.querySelectorAll('.resource-card[data-category="Provocări GIS"]').length===9);
   // This pedagogical section is attached after the QGIS registry fetch resolves.
   if(qgisBridges.some(bridge=>bridge.lesson_id===lesson.id))await page.locator('main .qgis-bridge').waitFor({state:'attached'});
+  if(model.readingIds.includes(lesson.id))write('lectii/'+lesson.id+'.html',await readingPage(page,lesson,model));
   const record=await page.locator('main').evaluate(extractSearchContent);
-  records.push({id:lesson.id,href:lesson.href,description:record.description||lesson.title,paragraphs:record.paragraphs});
+  const unit=model.orientationUnits.find(unit=>unit.code==='U03'&&unit.ref===lesson.id);
+  const focus=unit?{code:unit.code,title:unit.title,href:model.unitTarget(unit),
+    description:await page.locator('#'+unit.anchor+' .lead').innerText()}:undefined;
+  records.push({id:lesson.id,href:lesson.href,description:record.description||lesson.title,paragraphs:record.paragraphs,...(focus?{focus}:{})});
+  if(lesson.id==='zarr-cloud-data'){
+    const study=page.locator('#studiu-climatic');
+    const section=await study.evaluate(extractSearchContent);
+    records.push({id:'climaanm-prut-jja-2025',parentId:lesson.id,title:await study.locator('h2').innerText(),
+      href:lesson.href+'#studiu-climatic',keywords:['ClimaANM Tmax 2025','Tmax vara 2025','anomalia termică','JJA 2025','Prut','Iași'],
+      description:section.description,paragraphs:section.paragraphs});
+  }
   if(lesson.id==='map-diagnostics')for(const scene of await page.evaluate(()=>window.CARTO_DIAGNOSTICS.scenes)){
     const section=await page.locator('[data-diagnostic="'+scene.id+'"]').evaluate(extractSearchContent);
     records.push({id:scene.id,parentId:lesson.id,title:scene.title,href:lesson.href+'#'+scene.anchor,keywords:[...scene.keywords,scene.family,scene.type],description:scene.problem,paragraphs:section.paragraphs});
   }
  }
  if(errors.length)throw Error([...new Set(errors)].join('\n'));
- write('data/search-index.js','/* Generated from rendered educational content; do not edit by hand. */\nwindow.CARTO_SEARCH_INDEX = '+JSON.stringify(records,null,2)+';\n');
+ const searchGlossary=glossary.filter(entry=>entry.term_en).map(entry=>({
+   terms:[...new Set([entry.term_ro,entry.term_en,...entry.term_en.replace(/\s*\([^()]+\)/g,'').split(' / ')])],
+   ...(entry.lesson_id?{lessonId:entry.lesson_id}:{})
+ }));
+ write('data/search-index.js','/* Generated from rendered educational content; do not edit by hand. */\nwindow.CARTO_SEARCH_INDEX = '+JSON.stringify(records,null,2)+';\nwindow.CARTO_SEARCH_GLOSSARY = '+JSON.stringify(searchGlossary,null,2)+';\n');
  console.log(`${check?'Verified':'Generated'} About, Resources, static navigation and ${records.length} textual search records.`);
 } finally {await browser.close();await new Promise(r=>server.close(r));}

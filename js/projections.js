@@ -2,7 +2,8 @@
 (function (root) {
   'use strict';
   const R = Math.PI / 180;
-  const polar = rho => (lambda, phi) => [rho(phi) * Math.sin(lambda), -rho(phi) * Math.cos(lambda)];
+  // North-polar view in SVG: the central meridian points up; east turns counterclockwise.
+  const polar = rho => (lambda, phi) => [-rho(phi) * Math.sin(lambda), -rho(phi) * Math.cos(lambda)];
   const definitions = {
     orthographic: {domain: 'Emisfera nordică, φ ≥ 0°', maxLat: 90, minLat: 0, forward: polar(phi => Math.cos(phi))},
     stereographic: {domain: 'φ > −90°; afișare în emisfera nordică', maxLat: 90, minLat: 0, forward: polar(phi => 2 * Math.tan((Math.PI / 2 - phi) / 2))},

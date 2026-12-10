@@ -201,5 +201,108 @@ async function validateRenderedRelease(page,release){
   assert.equal(await page.locator('#cum-citezi a[href="about.html#cum-citezi"]').count(),1,'Resources delegates status/citation to About');
  }
 }
-module.exports={validateRelease,validateRenderedRelease,parseCff,historicalContract,validatePerimeter,validateApprovedDate,QA_FILES,TECHNICAL,V3,CONCEPT};
+// Integration keeps published metadata and route identities while search text follows authored science changes.
+function validateIntegration(root=ROOT){
+ const release='8ca9494998e3edaa3b377fce9577d65257ac8a80';
+ const lot4='326e699f6e948eb11809b03b52add8cd535ca77e';
+ const lot5='c6a7ca4fc62afe49afb8fb1dd4b7ea65e9f4f367';
+ const lot6='30fe739e696205466ee800a3be3c13282e2dee81';
+ const read=file=>norm(fs.readFileSync(path.join(root,file),'utf8'));
+ for(const file of ['tests/fixtures/v3-contract.json','tests/protected-files.cjs']){
+  assert.equal(read(file),norm(git(root,release,file).toString()),'Published release and historical metadata retained '+file);
+ }
+ const manifest=read('data/content-manifest.js');
+ const withoutAtlasManifest=manifest.replace(/^    \{ id:'T07'.*\n/m,'')
+  .replaceAll(",'T07'","").replaceAll('T0[1-7]','T0[1-6]');
+ assert.equal(withoutAtlasManifest,norm(git(root,lot4,'data/content-manifest.js').toString()),'Only the new T07 route and workshop classification expand the Lot 4 manifest');
+ const atlasNav='<a class="nav-item" href="tutorials/t07.html">T07 · Proximitate și overlay</a>';
+ assert.ok(read('about.html').includes(atlasNav),'T07 in static About navigation');
+ const cff=parseCff(read('CITATION.cff'),root);
+ const date=validateApprovedDate(cff['date-released']);
+ if(process.env.CARTO_RELEASE_APPROVED_DATE)assert.equal(date,process.env.CARTO_RELEASE_APPROVED_DATE,'Approved v5 publication date');
+ assert.equal(cff.version,'5.0.0','Version v5.0.0');
+ assert(cff.message.includes('5.0.0')&&cff.message.includes(date),'Citation message identifies version and date');
+ assert(cff.abstract.startsWith('Published 5.0.0 release.')&&cff.abstract.includes('T01–T07')&&cff.abstract.includes('Clima ANM 1.1.0'),'Current scope in CFF');
+ const historicalCff=parseCff(git(root,release,'CITATION.cff').toString(),root);
+ for(const key of ['cff-version','type','title','authors','repository-code','url','license','keywords','identifiers'])
+  assert.deepEqual(cff[key],historicalCff[key],'V5 retains attribution, concept citation and historical metadata: '+key);
+ assert.equal(cff.abstract.split('MIT applies')[1],historicalCff.abstract.split('MIT applies')[1],'Mixed license scope preserved');
+ const approvedDoi=process.env.CARTO_RELEASE_APPROVED_DOI;
+ if(approvedDoi){
+  assert(/^10\.\d{4,9}\/\S+$/.test(approvedDoi)&&!PRIOR_DOIS.includes(approvedDoi)&&!['10.5281/zenodo.23591612','10.5281/zenodo.24622456'].includes(approvedDoi));
+  assert.equal(cff.doi,approvedDoi,'Only the approved own edition DOI is used');
+ }else assert(!Object.hasOwn(cff,'doi'),'Edition DOI is added through the archive workflow when confirmed');
+ const releaseUrl='https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v5.0.0';
+ const readme=read('README.md'),changelog=read('CHANGELOG.md');
+ for(const [name,text] of [['README',readme],['Changelog',changelog]]){
+  assert(text.includes('v5.0.0')&&text.includes(date)&&text.includes(releaseUrl),name+' identifies the exact edition');
+ }
+ assert(readme.includes('10.5281/zenodo.24622456')&&readme.includes('10.5281/zenodo.23591612'),'Separate ClimaANM and historical v4 version DOIs');
+ const v4Log=norm(git(root,release,'CHANGELOG.md').toString());
+ const historical=changelog.slice(changelog.indexOf('## v4.0.0'));
+ assert.equal(historical,v4Log.slice(v4Log.indexOf('## v4.0.0')),'v4/v3 publication history retained verbatim');
+ assert.equal(maskViews(read('about.html').replace(atlasNav,'')),maskViews(norm(git(root,release,'about.html').toString())),'Only publication text and T07 menu entry change About from v4');
+ assert.equal(maskViews(read('js/site.js')),maskViews(norm(git(root,lot6,'js/site.js').toString())),'Only release metadata in authoritative About renderer changes');
+
+ const modelSource=read('data/learning-model.js');
+ const lot3='7b81066390485925984897b95eecb474adbe504d';
+ const lot3Model=norm(git(root,lot3,'data/learning-model.js').toString());
+ const orientation=modelSource.match(/  model\.orientationUnits=\[\n[\s\S]*?(?=  model\.branchRoute)/)?.[0];
+ assert.ok(orientation,'U01–U08 orientation is defined');
+ const withoutAtlasModel=modelSource.replace(/^  add\('T07'.*\n/m,'')
+  .replace('["T07",["T01@core","1.2","L14"],["T05"],"A","intermediate"],','')
+  .replace(",[ref('L14'),['T07']]","").replaceAll(",'T07'","");
+ const lot4Model=norm(git(root,lot4,'data/learning-model.js').toString());
+ assert.equal(withoutAtlasModel,lot4Model,'Only optional T07 and its relationships extend the Lot 4 learning model');
+ assert.equal(lot4Model.replace(orientation,''),lot3Model,'Orientation and the existing learning graph are retained');
+ const before=index(git(root,release,'data/search-index.js').toString());
+ const lot3Index=index(git(root,lot3,'data/search-index.js').toString());
+ const actual=index(read('data/search-index.js'));
+ assert.equal(actual.length,92);assert.equal(actual.filter(x=>!x.parentId).length,73);
+ const climate=actual.find(x=>x.id==='climaanm-prut-jja-2025');
+ assert.equal(climate.parentId,'zarr-cloud-data');
+ assert.equal(climate.href,'zarr-cloud-data.html#studiu-climatic');
+ assert.ok(climate.paragraphs.some(p=>p.includes('83 de zile valide')));
+ const publishedClimate=index(git(root,lot5,'data/search-index.js').toString());
+ const retained=actual.filter(x=>x!==climate);
+ assert.deepEqual(retained.map(x=>[x.id,x.href]),publishedClimate.map(x=>[x.id,x.href]),'All Lot 5 search identities and URLs retained');
+ const climateChanges=new Set(['resources','zarr-cloud-data','about']);
+ for(const [i,record] of retained.entries())if(!climateChanges.has(record.id)){
+  assert.deepEqual(record,publishedClimate[i],'Unchanged Lot 5 search content '+record.id);
+ }
+ const rawRegistry=JSON.parse(read('data/data-registry.json'));
+ const climateDataset=rawRegistry.datasets.pop();
+ assert.equal(climateDataset.id,'anm-eocube-prut-jja-2025');
+ assert.deepEqual(rawRegistry,JSON.parse(git(root,lot5,'data/data-registry.json').toString()),'Original data records and L12 snapshot metadata retained');
+ assert.equal(read('data/zarr/anm-snapshot.json'),norm(git(root,lot5,'data/zarr/anm-snapshot.json').toString()),'L12 uses the exact Lot 5 snapshot');
+ const atlas=actual.find(x=>x.id==='T07');
+ assert.equal(atlas.href,'tutorials/t07.html');assert.ok(atlas.paragraphs.some(p=>p.includes('C0505')));
+ const existing=retained.filter(x=>x.id!=='T07');
+ const lot4Index=index(git(root,lot4,'data/search-index.js').toString());
+ const atlasLinks=new Set(['geospatial-data','analysis','tutorials','learning-path']);
+ const science=new Set(["home","coordinates","resources", "T02", "T03", "T04", "rectangular-coordinates", "projection-basics", "projection-classification", "projection-orthographic", "projection-stereographic", "projection-central", "projection-nonperspective", "projection-circular", "method-choropleth", "relief-models", "raster-styling", "raster-analysis"]);
+ const lessonEdits=new Set(['map-exterior','map-interior','learning-path','scale-resolution','projection-basics',
+  'projection-classification','projection-orthographic','projection-stereographic','projection-central','projection-nonperspective',
+  'projection-cylindrical','projection-conic','projection-pseudocylindrical','projection-circular','projection-derived']);
+ for(const [i,record] of existing.entries()){
+  assert.equal(record.id,before[i].id);assert.equal(record.href,before[i].href);
+  if(atlasLinks.has(record.id)||climateChanges.has(record.id))continue;
+  assert.deepEqual(record,lot4Index[i],'Lot 4 search record preserved '+record.id);
+  const edited=lessonEdits.has(record.id);
+  if(!edited&&!science.has(record.id))assert.deepEqual(record,before[i],'Unchanged search content '+record.id);
+  if(!edited)assert.deepEqual(record,lot3Index[i],'Lot 3 search content retained outside Lot 4 '+record.id);
+ }
+ const about=views(read('about.html'));
+ assert.deepEqual(about,views(read('js/site.js')),'Equivalent published metadata in the authoritative source');
+ for(const summary of Object.values(about)){
+  assert(summary.includes('5.0.0')&&summary.includes(date),'Published About displays the edition and date');
+  assert(actual.find(x=>x.id==='about').paragraphs.some(p=>words(p)===summary),'Canonical publication description is indexed');
+ }
+ const c={window:{}};
+ vm.runInNewContext(read('data/content-manifest.js'),c);
+ return {state:'PUBLISHED',cff,about,
+  history:{manifestVersion:c.window.CARTO_CONTENT.version},indexRecords:actual.length,searchResources:73};
+
+}
+module.exports={validateRelease,validateIntegration,validateRenderedRelease,parseCff,historicalContract,validatePerimeter,validateApprovedDate,QA_FILES,TECHNICAL,V3,CONCEPT};
 if(require.main===module){const release=validateRelease();console.log(JSON.stringify({status:'PASS',state:release.state,cffVersion:release.cff['cff-version'],version:release.cff.version,history:release.history,indexRecords:release.indexRecords,searchResources:release.searchResources}));}

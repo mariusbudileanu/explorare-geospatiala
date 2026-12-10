@@ -21,7 +21,7 @@ export function createChallengeMap(element,config,rasterService,onInspect,onErro
     const color=colors()[style]||colors().source;
     const numbered=style==='target';
     const geo=L.geoJSON(data,{pane:style==='boundary'?'boundary':undefined,
-      style:feature=>({color,weight:style==='boundary'?2:style==='connection'?3:1.5,fillColor:color,fillOpacity:style==='boundary'?0:style==='zone'?0.09:0.23,dashArray:style==='covered'&&feature.properties?.fraction<1-1e-6?'3 3':['zone','outside','connection'].includes(style)?'6 4':undefined}),
+      style:feature=>({color,weight:style==='boundary'?2:style==='connection'?3:1.5,fillColor:color,fillOpacity:style==='boundary'?0:style==='zone'?0.09:0.23,dashArray:style==='covered'&&feature.properties?.fraction<(feature.properties?.represented??1)*(1-1e-6)?'3 3':['zone','outside','connection'].includes(style)?'6 4':undefined}),
       pointToLayer:(feature,latlng)=>{
         if(numbered) {
           const n=config.school_ids.indexOf(feature.properties.fid)+1;
@@ -33,9 +33,9 @@ export function createChallengeMap(element,config,rasterService,onInspect,onErro
       onEachFeature:(feature,leaf)=>{
         const p=feature.properties||{},name=p.service_label||p[config.fields.schoolName]||p[config.fields.hospitalName]||label;
         const keys=[config.fields.id,config.fields.pupils,config.fields.population,config.fields.under15,'Pediatrie','Pediatrie (paturi)','Cardiologie','Contract Ecograf','CT - Computer Tomograf','UPU - Unitate Primiri Urgențe'];
-        const names={[config.fields.population]:'Populație totală',[config.fields.under15]:'Populație sub 15 ani'};
+        const names={[config.fields.population]:'Populație totală în celula întreagă',[config.fields.under15]:'Populație sub 15 ani în celula întreagă'};
         const rows=keys.filter(k=>Object.hasOwn(p,k)).map(k=>`<dt>${esc(names[k]||k)}</dt><dd>${esc(p[k]===null?'Necunoscut (NULL)':p[k])}</dd>`).join('');
-        leaf.bindPopup(`<strong>${esc(name)}</strong><dl class="challenge-popup">${rows}</dl>${p.fraction!==undefined?`<p>Fracție de suprafață: ${(p.fraction*100).toFixed(1)}%</p>`:''}`);
+        leaf.bindPopup(`<strong>${esc(name)}</strong><dl class="challenge-popup">${rows}</dl>${p.fraction!==undefined?`<p>Fracție din celula sursă de 1 km²: ${(p.fraction*100).toFixed(2)}%</p><p>Contribuție estimată: ${p.estimated===null?"necunoscută":new Intl.NumberFormat("ro-RO",{maximumFractionDigits:2}).format(p.estimated)+" persoane"}</p>`:''}`);
         leaf.on('add',()=>{const node=leaf.getElement?.();if(!node||node.tagName==='IMG'||numbered)return;node.setAttribute('tabindex','0');node.setAttribute('role','button');node.setAttribute('aria-label',`${name} · fid ${p.fid??''}`);node.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();leaf.openPopup();}});});
       }
     });geo._challengeStyle=style;group.addLayer(geo);

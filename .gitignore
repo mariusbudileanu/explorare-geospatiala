@@ -63,6 +63,8 @@ desktop.ini
 !/data/challenges/risca/raster_metadata.json
 !/data/challenges/challenge-data.json
 !/data/challenges/README.md
+# Derived COG published with the L12 climate case.
+!/data/clima/prut-jja-2025/01_anomalie_termica_medie_tmax_2025-2025_JJA_vs_1991-2020.tif
 /data/challenges/**/*.pdf
 
 # GDAL statistics/histogram cache; the browser reads the TIFF directly.
@@ -81,3 +83,4 @@ desktop.ini
 
 !/tools/validate-learning.cjs
 !/tools/navigation-content.mjs
+!/tools/reading-content.mjs

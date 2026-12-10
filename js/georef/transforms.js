@@ -15,7 +15,7 @@ export const TRANSFORMS = {
   projective: { label: 'Projective',        min: 4,  params: 8,  note: 'Omografie: perspectiva unui plan. Liniile drepte rămân drepte.' },
   poly2:      { label: 'Polynomial 2',      min: 6,  params: 12, note: 'Polinom de gradul 2: curburi simple.' },
   poly3:      { label: 'Polynomial 3',      min: 10, params: 20, note: 'Polinom de gradul 3: curburi complexe, risc mare la extrapolare.' },
-  tps:        { label: 'Thin Plate Spline', min: 10, params: null, note: 'Interpolare exactă prin toate GCP-urile; reziduurile sunt mereu zero.' },
+  tps:        { label: 'Thin Plate Spline', min: 10, params: null, note: 'Cu o ajustare validă, TPS interpolează GCP-urile și reziduurile sunt de ordinul erorii numerice. L19 cere minimum 10 GCP.' },
 };
 
 function normalizer(pts) {

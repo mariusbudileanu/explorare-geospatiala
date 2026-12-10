@@ -24,6 +24,100 @@ const out=path.join(root,'tmp/qa/digital-companion-b');fs.mkdirSync(out,{recursi
 const server=http.createServer((req,res)=>{const rel=decodeURIComponent(new URL(req.url,'http://preview.invalid').pathname).replace(/^\/explorare-geospatiala\//,'')||'index.html',file=path.resolve(root,rel);if(!file.startsWith(root+path.sep)||rel.startsWith('content/')||rel.startsWith('tmp/'))return res.writeHead(404).end();fs.readFile(file,(e,data)=>{if(e)return res.writeHead(404).end();res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml'})[path.extname(file)]||'application/octet-stream');res.end(data);});});
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}/explorare-geospatiala/`,browser=await playwright().chromium.launch(browserOptions());const errors=[],external=[],timings=[];try{
  const page=await browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('data:'))external.push(r.url());});
+ // Lot 1. Verify the shared depiction in all nine entry points and the separate 4.2 studio.
+ const lessonIds=['diagrams','choropleth','cartodiagram','signs','areas','qualitative','flows','isolines','dots'];
+ for(const key of lessonIds){
+  await page.goto(base+'lesson.html?id=method-'+key+'#aceleasi-date');
+  const select=mode=>page.locator('#same-data-tabs [data-mode="'+mode+'"]').click();
+  await select('symbols');
+  const geometry=await page.locator('#same-data-svg polygon').evaluateAll(ns=>ns.map(n=>n.getAttribute('points')));
+  const expected=await page.evaluate(()=>{
+   const {regions}=CARTO_DEMO;
+   const areas=regions.map(({polygon})=>Math.abs(polygon.reduce((s,[x,y],i)=>{
+    const [a,b]=polygon[(i+1)%polygon.length];return s+x*b-y*a;
+   },0))/2);
+   return {population:regions.map(r=>r.population),areas};
+  });
+  equal(await page.locator('#same-data-svg circle[data-value]').evaluateAll(ns=>ns.map(n=>+n.dataset.value)),expected.population.filter(v=>v>0),'Symbols preserve total in '+key);
+  await select('choropleth');
+  equal(await page.locator('#same-data-svg polygon').evaluateAll(ns=>ns.map(n=>n.getAttribute('points'))),geometry,'Shared geometry '+key);
+  const items=await page.locator('#same-data-legend .method-legend-item').evaluateAll(ns=>ns.map(n=>[n.textContent,n.querySelector('i').style.background]));
+  const fills=await page.locator('#same-data-svg polygon').evaluateAll(ns=>ns.map(n=>[n.querySelector('title').textContent,n.getAttribute('fill')]));
+  const model=E.classify(expected.population,{method:'equal',classes:5,denominators:expected.areas});
+  ok(await page.locator('#same-data-legend').isVisible() && /u²/.test(await page.locator('#same-data-caption').innerText()),'Visible legend and area units '+key);
+  for(const [i,[title]] of fills.entries()){
+   const shown=Number(title.match(/densitate ([\d,]+) unit/)[1].replace(',','.'));
+   ok(Math.abs(shown-model.values[i])<5.1e-7,'Actual density from polygon area '+key);
+   ok(title.includes('clasa '+(model.assignments[i]+1))&&items[model.assignments[i]][0].includes(title.slice(title.indexOf(' (')+2,-1)),'Visible class agrees with legend '+key);
+  }
+  for(const mode of ['cartodiagram','dots','qualitative']){
+   await select(mode);ok(await page.locator('#same-data-legend').isHidden(),'Density legend only in cartogram');
+   if(mode==='cartodiagram') equal(await page.locator('#same-data-svg rect[data-quantity="population"]').evaluateAll(ns=>ns.map(n=>+n.dataset.value)),expected.population,'Bars preserve totals');
+   if(mode==='dots') ok(await page.locator('#same-data-svg circle').count()===expected.population.reduce((s,v)=>s+Math.round(v/20),0),'Dots preserve total at declared step');
+  }
+ }
+ await page.goto(base+'lesson.html?id=method-choropleth');
+ await page.locator('#same-data-tabs [data-mode="symbols"]').click();
+ await page.evaluate(()=>{
+  const r=CARTO_DEMO.regions;
+  const rectangle=n=>[[0,0],[n,0],[n,10],[0,10]];
+  r.forEach((v,i)=>{v.population=100;v.polygon=rectangle(i===0?10:20);});
+  r[2].polygon=[[0,0],[1,1],[2,2]];
+  r[3].polygon=null;
+  r[4].population=100; // Density .5, exactly the upper limit of the first of three distinct classes.
+  r[5].population=50; // Density .25, establish the comparison minimum.
+ });
+ await page.locator('#same-data-tabs [data-mode="choropleth"]').click();
+ const densities=await page.locator('#same-data-svg polygon title').allTextContents();
+ ok(densities[0].includes('densitate 1 ')&&densities[1].includes('densitate 0,5 '),'Equal population 100 yields densities 1 and 0.5 for areas 100 and 200');
+ ok(densities[2].includes('indisponibilă')&&densities[3].includes('indisponibilă'),'Zero and missing polygon areas remain unclassified');
+ ok(densities[4].includes('clasa 1')&&densities[4].includes('≤ 0,5 '),'Upper density limit is inclusive');
+ ok((await page.locator('#same-data-legend').innerText()).includes('Fără valoare clasificabilă'),'Missing legend shown');
+ const observed=[];
+ const fmt=new Intl.NumberFormat('ro-RO',{maximumSignificantDigits:15});
+ for(const synthetic of [false,true]){
+  if(synthetic) await page.evaluate(()=>{const data=CARTO_METHOD_DATA.choropleth.regions;data.forEach((r,i)=>{r.density=i<2?0:i<4?12:100;r.growth=r.density;});});
+  for(const attr of ['density','growth'])for(const method of ['equal','quantile'])for(const classes of [3,4,5,6]){
+   const studio=page.locator('.method-specific');
+   await studio.locator('#method-attribute').selectOption(attr);
+   await studio.locator('#method-classification').selectOption(method);
+   await studio.locator('#method-classes').fill(String(classes));
+   const snapshot=await studio.evaluate((node,attr)=>({
+    values:CARTO_METHOD_DATA.choropleth.regions.map(r=>r[attr]),
+    legend:[...node.querySelectorAll('#method-specific-legend .method-legend-item')].map(e=>[e.textContent,e.querySelector('i').style.background]),
+    regions:[...node.querySelectorAll('polygon.method-region')].map(e=>[e.querySelector('title').textContent,e.getAttribute('fill')])
+   }),attr);
+   const expected=E.classify(snapshot.values,{classes,method});
+   const unit=attr==='density'?'loc./km²':'‰';
+   if(!synthetic&&attr==='density'&&classes===4&&method==='quantile'){
+    equal(expected.breaks,[38,59.25,105,142.75,210],'R7 independent thresholds');
+    equal(expected.counts,[2,2,2,2],'R7 independent counts');
+   }
+   for(const [i,range] of expected.ranges.entries()){
+    const lower=fmt.format(range.lower),upper=fmt.format(range.upper);
+    const interval=range.lower===range.upper?upper:lower+(i===0?' ≤ x ≤ ':' < x ≤ ')+upper;
+    equal(snapshot.legend[i][0],interval+' '+unit+' · '+(range.count||'fără valori'),'Exact visible bounds and count '+attr+' '+method+' '+classes);
+   }
+   snapshot.regions.forEach(([title,fill],i)=>{
+    const cls=expected.assignments[i];
+    ok(title.includes(fmt.format(snapshot.values[i])+' '+unit+' · clasa '+(cls+1)),'Tooltip agrees with expected class');
+    const ink=fill.match(/\w\w/g).map(x=>parseInt(x,16));
+    equal(snapshot.legend[cls][1],'rgb('+ink.join(', ')+')','Region and legend colour agree');
+   });
+   observed.push({synthetic,attr,method,classes,breaks:expected.breaks,counts:expected.counts});
+  }
+ }
+ ok(observed.some(r=>r.synthetic&&r.counts.includes(0)),'Repeated inputs exercise empty intervals');
+ await page.goto(base+'lesson.html?id=relief-models#exploreaza');
+ const tints=()=>page.locator('#terrain-svg ellipse').evaluateAll(ns=>ns.map(n=>n.getAttribute('fill')));
+ const colored=await tints();
+ ok(new Set(colored).size===5&&colored.every(v=>v!=='none'),'Five altitude bands rendered');
+ ok((await page.locator('label[for="terrain-shade"],label:has(#terrain-shade)').last().innerText()).includes('Tente hipsometrice'),'Visible hipsometric control name');
+ ok((await page.locator('#exploreaza .result-panel').innerText()).includes('culoare unui interval de altitudine'),'Visible altitude-band explanation');
+ await page.locator('#terrain-shade').uncheck();ok((await tints()).every(v=>v==='none'),'Toggle removes tint');
+ await page.locator('#terrain-shade').check();equal(await tints(),colored,'Toggle restores tint');
+ console.log(JSON.stringify({sharedLessons:lessonIds,densityFixture:{a:densities[0],b:densities[1],invalid:densities.slice(2,4),threshold:densities[4]},studio:observed,relief:colored}));
+ if(process.argv.includes('--lot1')){ok(!errors.length,'No runtime errors '+errors);return;}
  for(const width of [1440,1024,768,390])for(const theme of ['light','dark'])for(const [file,kind,prefix] of [['classification-lab.html','classification','class'],['styling-labeling.html#map-design-studio','design','design']]){
   await page.setViewportSize({width,height:1000});await page.goto(base+file);await page.evaluate(theme=>document.body.classList.toggle('dark',theme==='dark'),theme);await page.waitForFunction(kind=>!!window.CARTO_CARTOGRAPHY_LABS?.[kind],kind);
   ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'No page overflow '+file+width+theme);

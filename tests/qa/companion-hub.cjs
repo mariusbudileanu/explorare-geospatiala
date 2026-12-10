@@ -10,7 +10,7 @@ const routes=['index.html','digital-companion.html','projection-crs-lab.html','c
 equal(content.companion.primary,primary,'Four main experiences');equal(content.companion.secondary,['challenges','raster-styling','topology','transparency-blending','formats-interoperability'],'Existing mature secondary experiences');
 equal(content.groups.filter(g=>g.number||/^\d\./.test(g.label)).map(g=>g.label),['1. FUNDAMENTE GEOSPAȚIALE','2. HARTA ȘI ELEMENTELE EI','3. PROIECȚII ȘI SISTEME DE COORDONATE','4. METODE DE REPREZENTARE','5. DATE GEOSPAȚIALE','6. ANALIZA DATELOR GEOSPAȚIALE','7. ATELIERE QGIS · PRACTICĂ'],'Seven academic chapters preserved');
 for(const id of [...primary,...content.companion.secondary]){const experience=ui.experience(id),lesson=content.lessons.find(l=>l.id===id);equal(experience.level,model.items[id].level,'Level authority '+id);equal(experience.description,lesson.companion.description,'Description authority '+id);ok(experience.href.includes('.html')&&!experience.href.startsWith('/'),'Relative destination '+id);}
-const {validateRelease,parseCff}=require('../release-metadata.cjs');const release=validateRelease(root);checks++;
+const {validateRelease,validateIntegration,parseCff}=require('../release-metadata.cjs');const release=(process.argv.includes('--integration')?validateIntegration:validateRelease)(root);checks++;
 const protectedFiles=['js/compare-core.js','js/crs-engine.js','js/projection-lab-engine.js','js/geodesic-adapter.js','js/classification-engine.js','js/cartography-labs.js','js/map-diagnostics.js','data/diagnostic-scenes.js','js/data-source.js','CITATION.cff'];
 // Git's text blobs use LF; Windows checkout may use CRLF without a content change.
 const textHash=value=>crypto.createHash('sha256').update(value.toString('utf8').replace(/\r\n/g,'\n')).digest('hex');
@@ -62,8 +62,8 @@ try{
  const indexContext={window:{}};vm.runInNewContext(read('data/search-index.js'),indexContext);
  const records=indexContext.window.CARTO_SEARCH_INDEX;
  // ASTRA-V4-01: exact manifest codes outrank incidental mentions, without new records.
- equal(records.length,90,'Search record cardinality');
- equal(content.lessons.filter(l=>!l.canonical_id&&records.some(r=>r.id===l.id)).length,72,'Canonical searchable resources');
+ equal(records.length,release.indexRecords,'Search record cardinality');
+ equal(content.lessons.filter(l=>!l.canonical_id&&records.some(r=>r.id===l.id)).length,release.searchResources,'Canonical searchable resources');
  const codeResults=[];
  for(const lesson of content.lessons.filter(l=>l.lab_id||/^T0[1-6]$/.test(l.id))){
   const code=lesson.lab_id||lesson.id;
@@ -128,6 +128,7 @@ try{
  // coverage instead of retaining the pre-P02 count; uniqueness remains strict.
  const sceneContext={window:{}};vm.runInNewContext(read('data/diagnostic-scenes.js'),sceneContext);
  const expectedIDs=[...content.lessons.filter(l=>!l.canonical_id).map(l=>l.id),...sceneContext.window.CARTO_DIAGNOSTICS.scenes.map(s=>s.id)];
+ if(process.argv.includes('--integration'))expectedIDs.push('climaanm-prut-jja-2025');
  equal(records.map(r=>r.id).sort(),expectedIDs.sort(),'Exact canonical search inventory');equal(new Set(records.map(r=>r.id)).size,expectedIDs.length,'Unique search IDs');equal(new Set(records.map(r=>r.href)).size,expectedIDs.length,'Unique indexed URLs');equal(records.filter(r=>r.id==='styling-labeling').length,1,'One Styling/Studio entity');
  // Exercise the generic rules with unrelated names/anchors in an isolated DOM.
  const fixtureStart=checks;
@@ -180,7 +181,7 @@ try{
   ['Hub','catalogul laboratoarelor','digital-companion.html',/browser|laboratoare|temă/i]];
  const semanticExamples=[];
  for(const [family,query,href,topic] of semanticCases){
-  await page.fill('#search',query);const hit=await page.locator('#search-results a').first().evaluate(a=>{const title=a.cloneNode(true);title.querySelector('small').remove();title.querySelector('strong').remove();return {title:title.textContent.trim(),href:a.getAttribute('href'),snippet:a.querySelector('small').textContent,markup:a.querySelector('small').children.length};});
+  await page.fill('#search',query);const hit=await page.locator('#search-results a').first().evaluate(a=>{const title=a.cloneNode(true);title.querySelector('small').remove();title.querySelector('strong')?.remove();return {title:title.textContent.trim(),href:a.getAttribute('href'),snippet:a.querySelector('small').textContent,markup:a.querySelector('small').children.length};});
   equal(hit.href,href,'Semantic family destination '+family);ok(topic.test(hit.snippet),'Explanation describes the actual topic '+family);ok(hit.snippet.trim().split(/\s+/).length>=6&&normalize(hit.snippet)!==normalize(hit.title),'Descriptive rather than isolated heading/label '+family);ok(hit.markup===0&&!/<(?:script|style|template)|hartăÎncepător|informației\.Coordonatele/.test(hit.snippet),'Clean semantic text '+family);ok((await page.request.get(new URL(href,base).href)).ok(),'Actual semantic destination responds '+family);semanticExamples.push({family,query,...hit});
  }
  const semanticChecks=checks-semanticStart;

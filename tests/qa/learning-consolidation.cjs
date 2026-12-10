@@ -39,14 +39,15 @@ ok(!/localStorage|sessionStorage|fetch\(|XMLHttpRequest/.test(read('js/learning.
 ok(glossary.length>=40&&glossary.length<=65,'Compact complete glossary');
 equal(glossary.map(t=>t.term_ro),[...glossary].sort((a,b)=>a.term_ro.localeCompare(b.term_ro,'ro',{sensitivity:'base'})).map(t=>t.term_ro),'Romanian alphabetic order');
 for(const term of glossary){ok(term.term_ro&&term.term_en,'Bilingual term');ok((term.modern_definition||term.historical_definition).length>20,'Definition');if(term.lesson_id)ok(model.items[term.lesson_id],'Glossary links into actual content');}
-const {validateRelease,validateRenderedRelease}=require('../release-metadata.cjs');
-const release=validateRelease(root),cff=release.cff;checks++;
-equal(cff['cff-version'],'1.2.0');equal(cff.version,'4.0.0');equal(content.version,release.history.manifestVersion,'Historical manifest is not the publication version');
+const {validateRelease,validateIntegration,validateRenderedRelease}=require('../release-metadata.cjs');
+const integration=process.env.CARTO_QA_INTEGRATION==='1';
+const release=(integration?validateIntegration:validateRelease)(root),cff=release.cff;checks++;
+equal(cff['cff-version'],'1.2.0');equal(cff.version,integration?'5.0.0':'4.0.0','Canonical software version');equal(content.version,release.history.manifestVersion,'Historical manifest is not the publication version');
 equal(cff.authors,[{'family-names':'Budileanu','given-names':'Marius','affiliation':'University of Bucharest, Faculty of Geography'}]);
 ok(!/email|orcid/.test(JSON.stringify(cff))&&!('preferred-citation' in cff),'No fabricated private identifiers or preferred citation');
 equal(cff.identifiers[0].value,'10.5281/zenodo.23422847');
 equal(cff.title,'Explorare geospațială');equal(cff['repository-code'],'https://github.com/mariusbudileanu/explorare-geospatiala');
-ok(read('README.md').includes('Budileanu, M. (2026). *Explorare geospațială*.\n'),'Exact README citation');
+ok(read('README.md').includes(integration?'Budileanu, M. (2026). *Explorare geospațială* (v5.0.0) [Software].':'Budileanu, M. (2026). *Explorare geospațială*.\n'),'Exact README citation');
 const server=http.createServer((req,res)=>{const uri=decodeURIComponent(new URL(req.url,'http://preview.invalid').pathname);if(!uri.startsWith('/explorare-geospatiala/'))return res.writeHead(404).end();const relative=uri.slice('/explorare-geospatiala/'.length)||'index.html',file=path.resolve(root,relative);if(!file.startsWith(root+path.sep)||relative.startsWith('content/')||relative.startsWith('tmp/'))return res.writeHead(404).end();fs.readFile(file,(e,data)=>{if(e)return res.writeHead(404).end();res.setHeader('Content-Type',({'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'})[path.extname(file)]||'application/octet-stream');res.end(data);});});
 const pages=['index.html','learning-path.html','glossary.html','data-quality.html','final-project.html','resources.html','tutorials/t05.html'];
 const out=path.join(root,'tmp/qa/operation3');fs.mkdirSync(out,{recursive:true});
@@ -115,14 +116,17 @@ async function workshopLevel(page,id){
   const terms=['acuratețe','precizie','incertitudine','NoData','NULL','lineage','metadate','proiect final','Începător','Intermediar','Avansat','proximitate','Coordonatele','hartă','Clip','Stereo 70','EPSG:3844','hillshade','GeoPackage'];
   for(const term of [...terms,'ACURATEȚE','acuratete']){await page.goto(base+'index.html');await page.locator('#search').fill(term);const hits=await page.locator('#search-results a').evaluateAll(es=>es.map(e=>({text:e.textContent,snippet:e.querySelector('small').textContent,href:e.href})));ok(hits.length>0,'Search '+term);ok(hits.some(h=>normalized(h.snippet).includes(normalized(term))),'Contextual snippet '+term);const destination=hits[0].href;await page.locator('#search-results a').first().click();equal(page.url(),destination,'Search click '+term);}
   const searchExamples=[];
+  const bilingualTerms=searchContext.window.CARTO_SEARCH_GLOSSARY.map(entry=>entry.terms.map(normalized));
   for(const term of [...terms,'ÎNCEPĂTOR','incepator','harta','epsg:3844']){
+   const query=normalized(term),equivalents=[query,...bilingualTerms.filter(terms=>terms.includes(query)).flat()];
+   const hasContext=text=>equivalents.some(equivalent=>normalized(text).includes(equivalent));
    await page.goto(base+'index.html');await page.locator('#search').fill(term);
-   const hits=await page.locator('#search-results a').evaluateAll(es=>es.map(e=>{const title=e.cloneNode(true);title.querySelector('small').remove();title.querySelector('strong').remove();return {title:title.textContent.trim(),snippet:e.querySelector('small').textContent,href:e.href};}));
+   const hits=await page.locator('#search-results a').evaluateAll(es=>es.map(e=>{const title=e.cloneNode(true);title.querySelector('small').remove();title.querySelector('strong')?.remove();return {title:title.textContent.trim(),snippet:e.querySelector('small').textContent,href:e.href};}));
    ok(hits.length>0,'Polish search '+term);
    for(const hit of hits){
     // A visible title explains a title-only match; the snippet must then give
     // the actual resource description, not repeat the query/title mechanically.
-    const contextual=normalized(hit.snippet).includes(normalized(term));ok(contextual||normalized(hit.title).includes(normalized(term)),'Visible context explains match '+term);
+    const contextual=hasContext(hit.snippet);ok(contextual||hasContext(hit.title),'Visible context explains literal or equivalent glossary match '+term);
     if(!contextual){const record=searchContext.window.CARTO_SEARCH_INDEX.find(r=>new URL(r.href,base).href===hit.href);equal(hit.snippet,record?.description,'Canonical descriptive snippet for title-only match '+term);ok(normalized(hit.snippet)!==normalized(hit.title),'Title-only snippet adds context '+term);}
     ok(!/hartăÎncepător|informației\.Coordonatele|<\/?(?:script|style|template)\b/.test(hit.snippet),'No structural concatenation or technical markup');ok((await page.request.get(hit.href)).ok(),'Actual search destination '+term);
    }

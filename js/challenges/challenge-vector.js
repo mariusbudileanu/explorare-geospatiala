@@ -20,28 +20,42 @@
     if (!circles.length) return null;
     return circles.length === 1 ? circles[0] : turf.union(fc(circles));
   }
-  function weighted(grid, zone, field, boundary, includeOutside=false) {
+  // Measure the clipped footprints and their intersections in the grid's equal-area CRS.
+  function gridArea(feature) {
+    const {type,coordinates} = feature.geometry;
+    const polygons = type === 'MultiPolygon' ? coordinates : [coordinates];
+    const area = ring => {
+      const points = ring.map(point => scope.CRS_ENGINE.transform('EPSG:4326','EPSG:3035',point.slice(0,2)));
+      const [x0,y0] = points[0];
+      return Math.abs(points.slice(1).reduce((sum,[x,y],i) => {
+        const [px,py] = points[i];
+        return sum + (px-x0)*(y-y0) - (x-x0)*(py-y0);
+      },0))/2;
+    };
+    return polygons.reduce((sum,[exterior,...holes]) => sum+area(exterior)-holes.reduce((n,ring)=>n+area(ring),0),0);
+  }
+  const CELL_M2 = 1_000_000;
+  const weightExplanation = 'Populația sursă aparține celulei întregi de 1 km². Înmulțim valoarea cu aria intersecției în EPSG:3035, împărțită la 1.000.000 m². Ipoteză: populația este uniform distribuită în celula întreagă.';
+  function weighted(grid, zone, field, includeOutside=false) {
     let inside = 0, outside = 0, total = 0, intersected = 0, partial = 0;
     const missing = [], pieces = [], uncovered = [];
     // Reject disjoint components by exact coordinate bounds; retain all rings/holes.
     const parts=zone?(zone.geometry.type==='MultiPolygon'?zone.geometry.coordinates:[zone.geometry.coordinates]).map(coordinates=>{const feature=turf.polygon(coordinates);return {feature,bbox:turf.bbox(feature)};}):[];
     const candidate=cell=>{const box=turf.bbox(cell),features=parts.filter(p=>!(p.bbox[2]<box[0]||p.bbox[0]>box[2]||p.bbox[3]<box[1]||p.bbox[1]>box[3])).map(p=>p.feature);return features.length===parts.length?zone:features.length?turf.multiPolygon(features.map(f=>f.geometry.coordinates)):null;};
     for (const cell of grid.features) {
-      const fullArea = turf.area(cell);
-      if (!(fullArea > 0)) throw Error('O celulă are suprafața nulă.');
-      // Prepared polygons already define Sector 1 membership. Re-clipping would
-      // change the denominator through floating-point slivers and inserted vertices.
       const footprint = cell;
+      const footprintArea = gridArea(footprint);
+      if (!(footprintArea > 0)) throw Error('O celulă are suprafața nulă.');
       const localZone=candidate(footprint);
       const overlap = intersect(footprint, localZone);
-      const area = overlap ? turf.area(overlap) : 0;
-      const fraction = Math.min(1, Math.max(0, area / fullArea));
-      const represented = 1;
+      const area = overlap ? gridArea(overlap) : 0;
+      const represented = Math.min(1,footprintArea / CELL_M2);
+      const fraction = Math.min(represented,Math.max(0,area / CELL_M2));
       const value = cell.properties[field];
       if (area > 0.01) {
         intersected++;
-        if (fraction < 1 - 1e-6) partial++;
-        overlap.properties = {fid:cell.properties.fid, fraction, value:number(value)?value:null, estimated:number(value)?value*fraction:null};
+        if (fraction < represented*(1 - 1e-6)) partial++;
+        overlap.properties = {fid:cell.properties.fid, fraction, represented, value:number(value)?value:null, estimated:number(value)?value*fraction:null};
         pieces.push(overlap);
       }
       if (!number(value)) {
@@ -53,7 +67,7 @@
       }
       const remainder = includeOutside ? (localZone ? turf.difference(fc([footprint,localZone])) : footprint) : null;
       if (remainder && turf.area(remainder)>0.01) {
-        remainder.properties={fid:cell.properties.fid,value:number(value)?value:null};uncovered.push(remainder);
+        remainder.properties={fid:cell.properties.fid,fraction:represented-fraction,value:number(value)?value:null,estimated:number(value)?value*(represented-fraction):null};uncovered.push(remainder);
       }
     }
     return {inside, outside, total, intersected, partial, missing, pieces:fc(pieces), uncovered:fc(uncovered)};
@@ -70,23 +84,23 @@
   function under15(data, config) {
     if (cache.has('V2')) return cache.get('V2');
     const selected=schools(data,config), fullZone=dissolve(selected,config.radius_km,config.buffer_steps), boundary=data.boundary.features[0];
-    const zone=intersect(fullZone,boundary), w=weighted(data.censusGrid,zone,config.fields.under15,boundary);
+    const zone=intersect(fullZone,boundary), w=weighted(data.censusGrid,zone,config.fields.under15);
     const missing=w.missing.filter(c=>c.intersects);
     const result={kind:'ESTIMATED',metrics:[metric('Populație sub 15 ani estimată'+(missing.length?' · subtotal cunoscut':''),w.inside,'persoane'),metric('Suprafața bufferelor reunite',turf.area(fullZone)/1e6,'km²',2),metric('Zona din Sectorul 1',zone?turf.area(zone)/1e6:0,'km²',2),metric('Celule intersectate',w.intersected),metric('Celule parțiale',w.partial)],
       layers:[layer('zone','Zonă de 1 km reunită',fc([fullZone]),'zone'),layer('cells','Grid intersectat · celule parțiale cu contur punctat',w.pieces,'covered'),layer('targets','Opt școli selectate',fc(selected),'target')],
       warnings:missing.length?[`${missing.length} celule intersectate au populația sub 15 ani NULL/invalidă și nu contribuie la sumă: fid ${missing.map(c=>c.fid).join(', ')}. Rezultatul este incomplet.`]:[],
-      interpretation:['Estimarea alocă valoarea fiecărei celule proporțional cu suprafața intersectată și presupune distribuție uniformă în interiorul celulei. Bufferele sunt reunite înainte de agregare, astfel încât suprapunerile nu dublează populația.','Se folosește suprafața poligonului furnizat, deja decupat la Sectorul 1, drept suprafață integrală a celulei. Nu este confirmat dacă populația descrie celula originală sau porțiunea decupată; rezultatul este un scenariu didactic condiționat de această ipoteză.','Gridul descrie anul 2021, iar școlile anul 2022–2023. Analiza include numai populația din gridul disponibil pentru Sectorul 1.'],
+      interpretation:[weightExplanation,'Bufferele sunt reunite înainte de agregare. Estimarea folosește numai intersecția din Sectorul 1.','Gridul descrie anul 2021, iar școlile anul 2022–2023. Analiza include numai populația din gridul disponibil pentru Sectorul 1.'],
       details:{population:w.inside,union_area_m2:turf.area(fullZone),missing_cells:missing,intersected:w.intersected,partial:w.partial}};
     cache.set('V2',result);return result;
   }
   function primary(data,config) {
     if(cache.has('V4')) return cache.get('V4');
     const boundary=data.boundary.features[0],zone=intersect(dissolve(data.primaryCare.features,config.radius_km,config.buffer_steps),boundary);
-    const w=weighted(data.censusGrid,zone,config.fields.population,boundary,true);
-    const result={kind:'ESTIMATED',metrics:[metric('La maximum 1 km · populație cunoscută',w.inside,'persoane'),metric('La peste 1 km · populație cunoscută',w.outside,'persoane'),metric('Proporție la maximum 1 km',w.total>0?w.inside/w.total*100:null,'%',2),metric('Proporție la peste 1 km',w.total>0?w.outside/w.total*100:null,'%',2),metric('Populație cunoscută reprezentată',w.total,'persoane')],
+    const w=weighted(data.censusGrid,zone,config.fields.population,true);
+    const result={kind:'ESTIMATED',metrics:[metric('La maximum 1 km · populație estimată',w.inside,'persoane'),metric('La peste 1 km · populație estimată',w.outside,'persoane'),metric('Proporție la maximum 1 km',w.total>0?w.inside/w.total*100:null,'%',2),metric('Proporție la peste 1 km',w.total>0?w.outside/w.total*100:null,'%',2),metric('Total estimat din celulele cu date',w.total,'persoane')],
       layers:[layer('outside','Fragmente la peste 1 km',w.uncovered,'outside'),layer('zone','Acoperire de 1 km în Sectorul 1',fc([zone]),'zone'),layer('inside','Fragmente la maximum 1 km',w.pieces,'covered'),layer('care','Cabinete de medicină de familie',data.primaryCare,'facility')],
       warnings:w.missing.length?[`${w.missing.length} celule au populația totală NULL/invalidă (fid ${w.missing.map(c=>c.fid).join(', ')}). Sunt excluse din ambele sume și din numitorul procentelor; populația lor rămâne necunoscută.`]:[],
-      interpretation:['Proximitate spațială în linie dreaptă: rezultatul nu măsoară timp de deplasare sau acces pe rețeaua rutieră.','Proporțiile folosesc populația cunoscută, nu includ celulele fără informații. Ponderarea la suprafață presupune distribuție uniformă; suportul populației după decuparea gridului este încă neconfirmat.'],details:{inside:w.inside,outside:w.outside,total:w.total,missing_cells:w.missing,intersected:w.intersected,covered_area_m2:zone?turf.area(zone):0}};
+      interpretation:['Proximitate spațială în linie dreaptă: rezultatul nu măsoară timp de deplasare sau acces pe rețeaua rutieră.',weightExplanation,'Proporțiile folosesc suma estimată în porțiunile din Sectorul 1 cu atribute cunoscute. Zonele fără informații sunt excluse din numitor.'],details:{inside:w.inside,outside:w.outside,total:w.total,missing_cells:w.missing,intersected:w.intersected,covered_area_m2:zone?turf.area(zone):0}};
     cache.set('V4',result);return result;
   }
   function truth(values,logic) {

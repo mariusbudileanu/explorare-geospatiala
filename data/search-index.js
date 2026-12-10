@@ -17,11 +17,6 @@ window.CARTO_SEARCH_INDEX = [
     "description": "De la concepte clasice la GIS (QGIS)",
     "paragraphs": [
       "Un spațiu academic în care definițiile și referințele istorice rămân integrate, iar geometria, proiecțiile și metodele de reprezentare pot fi cercetate prin modele interactive.",
-      "Două căi de explorare",
-      "Învață pe capitole",
-      "Parcurge conceptele în ordinea structurii academice.",
-      "Catalogul laboratoarelor",
-      "Experimentează cu proiecții, clasificare, design și diagnostic.",
       "Începe aici, apoi alege direcția",
       "Pentru primul contact cu GIS, începe cu parcursul recomandat: poziție geografică, hartă și date. Experimentează în laboratoarele din browser. Dacă ai experiență, poți intra direct în orice modul.",
       "Pornești fără experiență GIS: identifici coordonate, scară, CRS, entități, pixeli și atribute; construiești prima hartă în QGIS.",
@@ -29,6 +24,11 @@ window.CARTO_SEARCH_INDEX = [
       "Compari metode, verifici calitatea și ipotezele și justifici un flux de lucru. Nivelul nu presupune programare.",
       "Fundamente → date și reprezentare → CRS → operații GIS → analiză → ateliere → proiect integrator",
       "Parcurge etapele recomandate → Proiect final integrator →",
+      "Două căi de explorare",
+      "Învață pe capitole",
+      "Parcurge conceptele în ordinea structurii academice.",
+      "Catalogul laboratoarelor",
+      "Experimentează cu proiecții, clasificare, design și diagnostic.",
       "Șapte capitole, un parcurs deschis",
       "Fundamente geospațiale",
       "De la coordonate geografice și rectangulare la sferă, cilindru, con și elipsă.",
@@ -85,14 +85,14 @@ window.CARTO_SEARCH_INDEX = [
       "Marius Budileanu Universitatea din București, Facultatea de Geografie",
       "Platforma și codul au fost dezvoltate cu asistență AI; conținutul academic, datele și rezultatele au fost revizuite și validate de autor.",
       "Statut și QGIS",
-      "Versiunea 4.0.0 — publicată, cu data publicării 2026-10-23. GitHub Release v4.0.0 identifică versiunea fixă. DOI-ul specific versiunii va fi consemnat după atribuire și verificare.",
+      "Versiunea 5.0.0 — publicată, cu data 2026-12-10. GitHub Release v5.0.0 identifică ediția fixă și consemnează citarea de versiune după arhivare.",
       "Țintă: QGIS 3.44 LTR. Nu este declarată o versiune patch neverificată. Comenzile tutorialelor folosesc în principal interfața în engleză, explicată în română. Unele verificări numerice folosesc un runtime GDAL/QGIS separat, fără a schimba versiunea țintă.",
       "Licențe și resurse terțe",
       "Codul propriu: MIT. Conținutul educațional original: Creative Commons Attribution 4.0 International (CC BY 4.0) ↗. Datele externe, interfețele și imaginile terțe, publicația istorică și bibliotecile software își păstrează propriile drepturi. Licența platformei nu le relicențiază.",
       "Registrul datelor · Surse și atribuiri",
       "Cum citezi această resursă",
       "Budileanu, M. (2026). Explorare geospațială.",
-      "Metadatele CITATION.cff descriu versiunea publicată 4.0.0, cu data 2026-10-23. GitHub Release v4.0.0 identifică versiunea fixă. DOI-ul de concept identifică familia de versiuni. DOI-ul specific versiunii va fi consemnat după atribuire și verificare. Accesează resursa.",
+      "Consultă CITATION.cff pentru ediția 5.0.0 din 2026-12-10 și GitHub Release v5.0.0 pentru snapshotul fix și DOI-ul de versiune după arhivare. DOI-ul de concept identifică familia de versiuni. Pentru studiul climatic, citează separat Clima ANM 1.1.0.",
       "Cod și feedback",
       "Repository GitHub · Raportează o problemă",
       "Explorează platforma"
@@ -297,23 +297,26 @@ window.CARTO_SEARCH_INDEX = [
       "INS (indicatori); Eurostat (grid); geo-spatial.org (distribuitor)",
       "1 · 2021",
       "România · Grid nominal 1 km²",
-      "Decupare Sectorul 1; selectarea atributelor; export GeoJSON în EPSG:4326. Suportul populației după decupare necesită confirmare.",
+      "Decupare Sectorul 1; selectarea atributelor; export în EPSG:4326. Valorile demografice se referă la celulele întregi și rămân identice originalului.",
       "V2, V3, V4; T05 · T05 — datele atelierului",
       "Niciun pachet educațional. Grid de populație — Sectorul 1: GeoJSON, EPSG:4326, 130788 bytes",
+      "Cele 99 de ID-uri GRD_ID și cele patru atribute demografice păstrate coincid cu GeoPackage-ul național INS distribuit de geo-spatial.org (SHA-256 249408aefcfec5df3fc8b29867c58599fa7c2e90abd531c2b91ca67488d433a4). Populația aparține celulelor integrale de 1 km². V2–V4 estimează contribuția fragmentelor în EPSG:3035 cu ipoteza distribuției uniforme.",
       "Documentația sursei ↗",
       "Tree cover loss",
       "University of Maryland / GLAD, Hansen et al.; platformă de acces indicată: Global Nature Watch",
-      "Ediție de confirmat · 2001–2024 în subsetul interactiv",
+      "GFC-2024-v1.12 / lossyear / 50N_020E, potrivire exactă cu intermediarul Stereo70 local · 2001–2024 în subsetul interactiv",
       "Geotiff · 4326",
       "Global · 30 m nominal; granula originală v1.12 50N_020E are pas unghiular de 0,00025°",
       "Hansen, M. C., et al. (2013). High-Resolution Global Maps of 21st-Century Forest Cover Change. Science, 342, 850–853. https://doi.org/10.1126/science.1244693",
       "Credit de afișare",
       "Source: Hansen/UMD/Google/USGS/NASA",
-      "Decupare Suceava/Rîșca; reproiectare EPSG:3844 (metoda originală de resampling neconfirmată); optimizare GeoTIFF fără modificarea pixelilor.",
+      "Intermediar reproiectat EPSG:3844; decupare Rîșca și optimizare GeoTIFF fără modificarea valorilor interioare; algoritmul warp din granula geografică rămâne neconfirmat.",
       "Provocări - R3, R4, R5, R6 Tutorial - T06 · T06 — datele atelierului",
       "Niciun pachet educațional. Pierdere forestieră — Rîșca: GeoTIFF, EPSG:3844, 25659 bytes",
-      "Ediția exactă și rețeta de reproiectare a subsetului rămân de confirmat. În subset, codurile 1–24 indică 2001–2024; 0 înseamnă fără pierdere detectată. Proprietarul confirmă clip la limita localității, fără recodare științifică. Masca/exteriorul nu reprezintă observații.",
-      "În granula originală Hansen v1.12/50N_020E verificată la 09.10.2026, TIFF-ul nu are tag NoData; zero indică fără pierdere detectată. Datamask distinge acoperirea validă. Aceeași semantică a valorii zero se păstrează în subsetul Rîșca. Filtrul interactiv existent numără numai celulele cu an pozitiv, nu toate celulele terestre valide.",
+      "În banda Hansen lossyear, 0 înseamnă fără pierdere detectată. În subsetul Rîșca, regula de lucru confirmată de autor tratează codul brut 0 ca NoData pentru analiza locală. Exteriorul UAT este exclus prin masca vectorială. GeoTIFF-ul nu declară NoData şi valorile pe disc sunt păstrate. Codul pozitiv k indică anul 2000 + k.",
+      "Intermediarul EPSG:3844 Hansen_GFC-2024-v1.12_lossyear_50N_020E_s70.tif coincide în toți cei 360.654 pixeli interiori Rîșca.",
+      "Am reprodus clip-ul Rîșca pornind din intermediarul proiectat, cu aceeași grilă, masca UAT la centrul pixelului și umplere cu 0 în exterior. Reproiectarea din granula geografică și masca originală a produsului rămân nedeterminate.",
+      "În T06, regulile produsului se verifică împreună cu datamask și cu setările exportului. Convenția de lucru Rîșca se aplică numai fișierului Rîșca.",
       "Descărcarea ediției documentate ↗",
       "Copernicus DEM",
       "Copernicus / ESA / Uniunea Europeană; DLR și Airbus; acces Copernicus Data Space Ecosystem",
@@ -321,9 +324,11 @@ window.CARTO_SEARCH_INDEX = [
       "Global · 30 m",
       "Copernicus DEM GLO-30 / GLO-90 — licență gratuită specifică produsului · Licență / termeni ↗ · Documentul licenței ↗",
       "produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved",
+      "Intermediar reproiectat EPSG:3844; decupare Rîșca și optimizare GeoTIFF fără modificarea valorilor interioare; warp-ul, granulele și conversia verticală upstream rămân nedeterminate.",
       "R1, R2, R6; T06; Raster Styling · T06 — datele atelierului",
       "Niciun pachet educațional. Model digital al elevației — Rîșca: GeoTIFF, EPSG:3844, 812716 bytes",
-      "Ediția exactă, datum-ul vertical și rețeta originală de reproiectare rămân de confirmat. Rezoluția nominală GLO-30 diferă de pasul efectiv al subsetului EPSG:3844.",
+      "Produsul Copernicus GLO-30 este un DSM în metri, cu referință verticală EGM2008 (EPSG:3855). În derivatul Stereo70, fișierul declară CRS-ul orizontal; referința verticală efectivă, ediția, granulele și rețeta upstream rămân nedeterminate. O diferență verticală constantă nu modifică panta.",
+      "Intermediarul cop30m_3844-002.tif coincide în toți cei 376.159 pixeli interiori din Rîșca.",
       "Condiții de acces: Cont gratuit CDSE, înregistrare pentru Copernicus Contributing Missions (CCM) și acceptarea termenilor produsului. Alege GLO-30 DGED; o vizualizare sau un export implicit GLO-90 nu este produsul cerut.",
       "Instrucțiuni oficiale de acces ↗",
       "Arii naturale protejate — sursă oficială de context T06",
@@ -363,6 +368,17 @@ window.CARTO_SEARCH_INDEX = [
       "Nu este întregul cub zilnic sau un pachet T01–T06.",
       "Extinderea prealocată până în 2050 nu este acoperire observată.",
       "Exporterul Python original nu este distribuit și nu se execută în aplicație; regenerarea completă nu a fost verificată în acest pachet.",
+      "ANM daily grids · Tmax JJA 2025 față de 1991–2020, sectorul Prutului",
+      "Administrația Națională de Meteorologie / MeteoRomania (producător). UVT / EOCube.ro (procesare și găzduire).",
+      "open-v1; extragere 2026-12-10, frontieră max_temp 2026-12-09 · Iunie–august 2025 și iunie–august 1991–2020",
+      "Fereastră în nord-estul României și dincolo de Prut. Extindere raster 26,65–27,86° E și 47,04–47,90° N. · 121 × 86 pixeli de 0,01°",
+      "ANM / MeteoRomania, Departamentul de Climatologie. Procesare și găzduire UVT – EOCube.ro. CC BY 4.0.",
+      "Selecție dreptunghiulară, medii JJA și diferență pe grila nativă. COG Δ/B/A păstrat din ClimaANM. PNG colorate la rezoluție nativă pe domeniul comun, fără contururi externe.",
+      "Studiu climatic L12, zarr-cloud-data.html#studiu-climatic. Datele au fost extrase separat de snapshotul educațional.",
+      "Niciun pachet educațional. Rezultat Δ/B/A: GeoTIFF COG, EPSG:4326, 71408 bytes; Normala JJA 1991–2020: PNG, EPSG:4326, 7272 bytes; Media JJA 2025: PNG, EPSG:4326, 8068 bytes; Anomalia JJA: PNG, EPSG:4326, 11042 bytes",
+      "Software separat: Clima ANM 1.1.0, DOI de versiune 10.5281/zenodo.24622456.",
+      "Fișa reproductibilă și stilul QML sunt publicate împreună cu GeoTIFF-ul în studiul L12.",
+      "Rezultatul prezintă o diferență sezonieră în °C.",
       "Licențe",
       "Cod propriu: MIT. Explicații, exerciții și reconstrucții originale: Creative Commons Attribution 4.0 International (CC BY 4.0). Datele, interfețele, imaginile și bibliotecile terțe își păstrează licențele; această schemă nu le relicențiază.",
       "Surse și atribuiri",
@@ -455,7 +471,7 @@ window.CARTO_SEARCH_INDEX = [
       "Alegi între vector și raster după fenomen.",
       "Identifici geometria, atributele și semnificația unei valori lipsă.",
       "Leagă teoria de practică",
-      "L14 · Analiza datelor geospațiale · T05 · Populație și servicii publice",
+      "L14 · Analiza datelor geospațiale · T05 · Populație și servicii publice · T07 · Proximitate și overlay",
       "Pregătire recomandată",
       "2.1 · Definiția hărții · 1.1 · Coordonatele geografice",
       "Același spațiu, reprezentat diferit",
@@ -533,6 +549,7 @@ window.CARTO_SEARCH_INDEX = [
       "Ce putem face cu date vectoriale?",
       "Selectează una dintre cele 14 operații. Schema intrare → operație → ieșire ilustrează efectul principal; descrierea și linkul QGIS precizează condițiile reale. Numai operațiile efectuate în T01–T06 primesc legătură către un pas din tutorial.",
       "Clip modifică geometria la mască; Select by location doar selectează entități; Join attributes by location adaugă câmpuri după o relație spațială. Distinct de un join obișnuit după ID.",
+      "T07 · Proximitate și overlay aplică bufferul, dizolvarea și intersecția la grila sintetică a Orașului Atlas.",
       "Ce putem face cu date raster?",
       "Operațiile raster schimbă întinderea, grila, valorile sau modelul de date. Pentru calcule celulă cu celulă verificăm alinierea rasterelor, CRS-ul, rezoluția și NoData.",
       "Hillshade este umbrire sintetică, nu altitudine. Slope exprimă înclinarea; aspect, direcția pantei maxime. Contours transformă niveluri egale din DEM în izolinii vectoriale — o legătură conceptuală cu teoria din manual. T06 lucrează cu DEM și hillshade →.",
@@ -578,7 +595,7 @@ window.CARTO_SEARCH_INDEX = [
       "Alegi ghidat operația potrivită pentru întrebarea și scena oferite.",
       "Verifici rezultatul pe scenă și explici limitele interpretării.",
       "Leagă teoria de practică",
-      "Date geospațiale",
+      "Date geospațiale · T07 · Proximitate și overlay",
       "Cunoștințe necesare",
       "Date geospațiale · 1.2 · Lecția integrală: sisteme de referință · L20 · Calculator GIS",
       "Pregătire recomandată",
@@ -612,6 +629,7 @@ window.CARTO_SEARCH_INDEX = [
       "T05 pune servicii punctuale peste grid; T06 combină DEM, pierdere forestieră și, în pașii finali, vectori de context.",
       "Ce susține rezultatul?",
       "Starea bazelor sportive din T04 nu stabilește răspundere juridică. Suprapunerea din T05 nu calculează accesibilitate.",
+      "T07 · Proximitate și overlay aplică bufferul, dizolvarea și intersecția la grila sintetică a Orașului Atlas.",
       "O hartă nu demonstrează automat o relație cauzală. O suprapunere vizuală este punctul de plecare al unei analize, nu neapărat rezultatul final al acesteia. De exemplu, punctele serviciilor lângă celule populate nu demonstrează accesul real; pierderea forestieră peste hillshade nu explică de ce s-a produs.",
       "Întrebările mai puternice cer date și metode suplimentare: rețele și timpi de deplasare pentru accesibilitate, documente și verificări de teren pentru situații juridice sau cauze ale schimbărilor de mediu.",
       "Aplică modelul în QGIS",
@@ -648,9 +666,9 @@ window.CARTO_SEARCH_INDEX = [
     "description": "De la prima hartă la integrarea datelor vectoriale și raster",
     "paragraphs": [
       "De la prima hartă la integrarea datelor vectoriale și raster",
-      "Șase tutoriale formează un traseu practic progresiv. Fiecare exercițiu adaugă o competență și păstrează distincția dintre ceea ce arată harta și ceea ce datele nu pot demonstra.",
+      "T01–T06 formează traseul progresiv. T07 extinde analiza vectorială cu un exercițiu opțional. Fiecare exercițiu adaugă o competență și păstrează distincția dintre ceea ce arată harta și ceea ce datele nu pot demonstra.",
       "De la T01 la T06",
-      "Șase exerciții, un singur flux de lucru",
+      "Alege un atelier",
       "Prima hartă tematică în QGIS: unitățile de învățământ din București",
       "Construiește o hartă descriptivă a unităților școlare din București, de la tabelul de atribute și categorii până la layout și export.",
       "încărcare GeoPackage",
@@ -687,7 +705,12 @@ window.CARTO_SEARCH_INDEX = [
       "Clip Raster by Mask Layer",
       "Singleband pseudocolor",
       "hillshade",
-      "Fiecare atelier oferă sursele originale, edițiile documentate, pregătirea datelor și checkpoint-uri. Nu ai nevoie de fișiere primite de la profesor. Descarcă de la furnizori și creează propriile produse derivate, fără să suprascrii originalele. Consultă registrul public al datelor. Platforma nu distribuie pachete pentru T01–T06; subseturile aplicațiilor interactive sunt separate. QGIS țintă: 3.44 LTR, interfață în engleză.",
+      "Proximitate și overlay în Orașul Atlas",
+      "Estimează câți copii din grila Orașului Atlas locuiesc la cel mult 500 m în linie dreaptă de o școală.",
+      "dizolvare și intersecție",
+      "ponderare areală",
+      "efectul de margine",
+      "Fiecare atelier oferă sursele originale, edițiile documentate, pregătirea datelor și checkpoint-uri. Nu ai nevoie de fișiere primite de la profesor. Descarcă de la furnizori și creează propriile produse derivate, fără să suprascrii originalele. Consultă registrul public al datelor. T07 oferă direct intrările sintetice Orașul Atlas. Pentru T01–T06, subseturile aplicațiilor interactive sunt separate. QGIS țintă: 3.44 LTR, interfață în engleză.",
       "Înțelege analiza datelor geospațiale → Vezi fluxul de lucru QGIS →"
     ]
   },
@@ -919,7 +942,7 @@ window.CARTO_SEARCH_INDEX = [
       "Verifici legenda și limitele unei hărți exploratorii.",
       "De ce ai nevoie",
       "QGIS 3.44 LTR; comenzile sunt prezentate conform interfeței în engleză. Datele se descarcă de la furnizori, nu dintr-un pachet al platformei. Nu este necesară participarea la un curs pentru pașii de bază.",
-      "CRS de lucru: EPSG:4326 pentru cele trei straturi din ediția descrisă; fără reproiecție pentru calculul raportului atributar.",
+      "CRS de lucru: Circumscripțiile și școlile asociate rămân în CRS-ul sursă verificat. Raportul elevi/sală este atributar. Proiectul și cadrul hărții finale folosesc EPSG:3844. Măsoară în plan în metri; folosește o bară de scară în kilometri.",
       "Organizare locală recomandată: atelier_T02/data_raw/ pentru originale, data_processed/ pentru produse derivate, project/ pentru proiectul propriu și output/ pentru exporturi. Nu suprascrie datele originale; salvează separat produsele procesării și notează sursa, numele fișierului, ediția, data descărcării și parametrii utilizați.",
       "Surse originale și fișiere de lucru",
       "Numele istorice de mai jos sunt repere pentru pașii existenți, nu fișiere livrate separat. O copie locală de curs este opțională. Edițiile și datele de acces din registru nu garantează identitatea copiei istorice din capturi. Pentru surse revizuite, consemnează ediția aleasă: valorile, schema sau numărul obiectelor pot varia; metoda rămâne reproductibilă dacă adaptezi câmpurile după documentație.",
@@ -1008,7 +1031,7 @@ window.CARTO_SEARCH_INDEX = [
       "Alegeți Properties.",
       "Verificați secțiunea Information sau Source.",
       "Repetați verificarea pentru layerul punctelor și pentru limita administrativă.",
-      "În acest set de date, straturile sunt în EPSG:4326 - WGS 84. Pentru acest tutorial, este suficient ca straturile să se suprapună corect. Nu vom calcula arii sau distanțe reale în metri.",
+      "Păstrează CRS-ul sursă al fiecărui strat. Calculul elevi/sală folosește atribute. Pentru harta finală și verificarea distanței, setează proiectul și cadrul hărții la EPSG:3844.",
       "Dacă punctele, poligoanele și limita administrativă nu se suprapun, verificați CRS-ul proiectului din colțul dreapta-jos al ferestrei QGIS și folosiți Zoom to Layer pentru fiecare strat.",
       "Inspectarea tabelului de atribute",
       "În panoul Layers, faceți clic dreapta pe:",
@@ -1153,7 +1176,7 @@ window.CARTO_SEARCH_INDEX = [
       "Elemente obligatorii în layout",
       "Adăugați următoarele elemente:",
       "Legendă Păstrați clasele indicatorului elevi per sală de clasă, punctele școlilor și limita administrativă. Eliminați intrările inutile.",
-      "Scară grafică Adăugați o scară grafică discretă.",
+      "Scară grafică În Item Properties, verifică EPSG:3844 pentru cadrul hărții. Leagă bara de acest cadru și folosește stilul Single Box, kilometri, zero segmente la stânga și două segmente la dreapta, câte 1 km. În Project Properties → General → Measurements, alege metoda planimetrică (None/Planimetric) și metri. Verifică în export că o linie de referință de 1.000 m în grila Stereo70 are lungimea unei diviziuni de 1 km.",
       "Nord Adăugați un simbol de nord simplu.",
       "Sursa datelor",
       "Notă metodologică",
@@ -1213,6 +1236,7 @@ window.CARTO_SEARCH_INDEX = [
       "Poligoanele circumscripțiilor, punctele asociate și limita municipiului sunt încărcate și suprapuse; CRS-ul fiecăruia este consemnat.",
       "Previzualizarea expresiei din §16 produce NULL pentru Număr săli de clasă zero/NULL și un raport zecimal pentru cazurile valide.",
       "Graduated clasifică raportul, nu numărul brut de elevi; punctele școlilor rămân deasupra, iar legenda numește indicatorul Elevi per sală de clasă.",
+      "În layout verifică CRS-ul cadrului EPSG:3844 și bara legată de acest cadru, cu două segmente de câte 1 km. Cu metoda planimetrică, un segment-test de 1.000 m trebuie să corespundă unei diviziuni de 1 km.",
       "Rezultat de referință",
       "T02_02 arată punctele peste circumscripțiile clasificate; T02_03 oferă varianta după schimburi. Pragurile claselor depind de ediție și de metoda aleasă.",
       "Limita de interpretare",
@@ -1250,7 +1274,7 @@ window.CARTO_SEARCH_INDEX = [
       "Compari simbolurile fixe cu cele bazate pe numărul de paturi.",
       "De ce ai nevoie",
       "QGIS 3.44 LTR; comenzile sunt prezentate conform interfeței în engleză. Datele se descarcă de la furnizori, nu dintr-un pachet al platformei. Nu este necesară participarea la un curs pentru pașii de bază.",
-      "CRS de lucru: EPSG:4326 documentat pentru sursa ADIZMB; verifică fiecare strat. Contextul administrativ poate fi EPSG:3844; proiect EPSG:4326, afișare dinamică.",
+      "CRS de lucru: Punctele medicale rămân în EPSG:4326; Limita_IF are EPSG:3844. Proiectul și cadrul hărții finale folosesc EPSG:3844. Măsoară în plan în metri; folosește o bară de scară în kilometri.",
       "Organizare locală recomandată: atelier_T03/data_raw/ pentru originale, data_processed/ pentru produse derivate, project/ pentru proiectul propriu și output/ pentru exporturi. Nu suprascrie datele originale; salvează separat produsele procesării și notează sursa, numele fișierului, ediția, data descărcării și parametrii utilizați.",
       "Surse originale și fișiere de lucru",
       "Numele istorice de mai jos sunt repere pentru pașii existenți, nu fișiere livrate separat. O copie locală de curs este opțională. Edițiile și datele de acces din registru nu garantează identitatea copiei istorice din capturi. Pentru surse revizuite, consemnează ediția aleasă: valorile, schema sau numărul obiectelor pot varia; metoda rămâne reproductibilă dacă adaptezi câmpurile după documentație.",
@@ -1367,8 +1391,8 @@ window.CARTO_SEARCH_INDEX = [
       "Verificarea CRS-ului",
       "CRS înseamnă Coordinate Reference System, adică sistemul de coordonate folosit pentru poziționarea datelor pe hartă.",
       "Pentru fiecare layer, faceți clic dreapta pe numele layerului, alegeți Properties, apoi consultați secțiunea Information sau Source. Verificați dacă datele se suprapun corect pe hartă.",
-      "În acest tutorial nu calculăm distanțe reale, arii sau timpi de acces. Prin urmare, cel mai important este ca toate straturile să se afișeze corect împreună. Dacă un layer apare deplasat sau nu este vizibil, folosiți Zoom to Layer și verificați CRS-ul proiectului din colțul din dreapta jos al ferestrei QGIS.",
-      "Dacă QGIS reproiectează datele „din mers”, acest lucru este suficient pentru scopul vizual al exercițiului.",
+      "Simbolizarea și filtrele folosesc atributele. Distanța planimetrică de referință se verifică la exportul layoutului. Dacă un layer apare deplasat sau nu este vizibil, folosiți Zoom to Layer și verificați CRS-ul proiectului din colțul din dreapta jos al ferestrei QGIS.",
+      "Punctele medicale sunt în EPSG:4326, iar stratul Limita_IF din pachetul verificat este în EPSG:3844. Păstrează CRS-urile sursă și setează proiectul și cadrul hărții finale în EPSG:3844. QGIS reproiectează afișarea punctelor.",
       "Inspectarea tabelelor de atribute",
       "În acest tutorial lucrăm cu trei tabele diferite. Nu trebuie să memorăm toate câmpurile, ci să înțelegem care sunt câmpurile utile pentru hartă și care sunt doar informații de identificare.",
       "12.1. Cabinete Medicină de Familie",
@@ -1499,7 +1523,7 @@ window.CARTO_SEARCH_INDEX = [
       "Setați pagina la A4 landscape. Dacă legenda ocupă prea mult spațiu, puteți folosi A3 landscape. Adăugați harta cu instrumentul Add Map și ajustați extinderea astfel încât București–Ilfov să fie vizibil complet.",
       "Layoutul final trebuie să conțină următoarele elemente:",
       "Legendă Păstrați doar cele trei niveluri medicale și limita administrativă. Dacă ați folosit simboluri proporționale pentru spitale, explicați clar ce reprezintă dimensiunea simbolurilor.",
-      "Scară grafică Adăugați o scară grafică discretă. Ea ajută cititorul să înțeleagă dimensiunea spațiului reprezentat.",
+      "Scară grafică În Item Properties, verifică EPSG:3844 pentru cadrul hărții. Leagă bara de acest cadru și folosește stilul Single Box, kilometri, zero segmente la stânga și două segmente la dreapta, câte 1 km. În Project Properties → General → Measurements, alege metoda planimetrică (None/Planimetric) și metri. Verifică în export că o linie de referință de 1.000 m în grila Stereo70 are lungimea unei diviziuni de 1 km.",
       "Nord Adăugați un simbol de nord simplu, fără să îl faceți dominant.",
       "Sursa datelor",
       "Notă metodologică",
@@ -1544,6 +1568,7 @@ window.CARTO_SEARCH_INDEX = [
       "Toate cele trei straturi sunt punctuale și au câmpurile folosite la filtre; verifică valorile 0/1 și NULL separat.",
       "După testul Contract Ecograf = 1, revenirea fără filtru restaurează harta generală; orice filtru păstrat este numit în titlu/legendă.",
       "Spitalele sunt deasupra celorlalte puncte, cu simbol distinct; legenda explică paturile numai dacă dimensiunea simbolului folosește acel atribut.",
+      "În layout verifică CRS-ul cadrului EPSG:3844 și bara legată de acest cadru, cu două segmente de câte 1 km. Cu metoda planimetrică, un segment-test de 1.000 m trebuie să corespundă unei diviziuni de 1 km.",
       "Rezultat de referință",
       "T03_01 arată ierarhia straturilor, iar T03_02 simbolurile pentru paturi. T03_03 este o selecție filtrată, nu totalitatea serviciilor.",
       "Limita de interpretare",
@@ -1581,7 +1606,7 @@ window.CARTO_SEARCH_INDEX = [
       "Formulezi o notă cartografică fără concluzii juridice nejustificate.",
       "De ce ai nevoie",
       "QGIS 3.44 LTR; comenzile sunt prezentate conform interfeței în engleză. Datele se descarcă de la furnizori, nu dintr-un pachet al platformei. Nu este necesară participarea la un curs pentru pașii de bază.",
-      "CRS de lucru: Baze sportive EPSG:4326; proiect EPSG:4326 pentru afișare. Numai calculul opțional de arie transformă geometria în EPSG:3844.",
+      "CRS de lucru: Bazele sportive rămân în EPSG:4326; contextul rămâne în CRS-ul său. Aria opțională se calculează în EPSG:3844. Proiectul și cadrul hărții finale folosesc EPSG:3844. Măsoară în plan în metri; folosește o bară de scară în kilometri.",
       "Organizare locală recomandată: atelier_T04/data_raw/ pentru originale, data_processed/ pentru produse derivate, project/ pentru proiectul propriu și output/ pentru exporturi. Nu suprascrie datele originale; salvează separat produsele procesării și notează sursa, numele fișierului, ediția, data descărcării și parametrii utilizați.",
       "Surse originale și fișiere de lucru",
       "Numele istorice de mai jos sunt repere pentru pașii existenți, nu fișiere livrate separat. O copie locală de curs este opțională. Edițiile și datele de acces din registru nu garantează identitatea copiei istorice din capturi. Pentru surse revizuite, consemnează ediția aleasă: valorile, schema sau numărul obiectelor pot varia; metoda rămâne reproductibilă dacă adaptezi câmpurile după documentație.",
@@ -1676,7 +1701,7 @@ window.CARTO_SEARCH_INDEX = [
       "Alegeți Properties.",
       "Verificați secțiunea Information sau Source.",
       "Repetați verificarea pentru layerul Limită Administrativă.",
-      "În aceste date, straturile sunt în EPSG:4326 - WGS 84. Pentru afișare și simbolizare, acest lucru este suficient. Pentru calcul de arie, vom folosi o expresie care transformă geometria în EPSG:3844, potrivit pentru calcule metrice în România.",
+      "Bazele sportive sunt în EPSG:4326. Păstrează sursele în CRS-urile lor și setează proiectul și cadrul final în EPSG:3844. În calculul opțional de arie, expresia transformă geometria în EPSG:3844 și rezultatul se exprimă în hectare.",
       "Inspectarea tabelului de atribute",
       "Faceți clic dreapta pe layerul bazelor sportive.",
       "Alegeți Open Attribute Table.",
@@ -1801,7 +1826,7 @@ window.CARTO_SEARCH_INDEX = [
       "Elemente obligatorii în layout",
       "Adăugați:",
       "Legendă Păstrați categoriile câmpului Stare și limita administrativă. Dacă folosiți o hartă alternativă după Tip proprietate, legenda trebuie să reflecte acest lucru.",
-      "Scară grafică Adăugați o scară grafică discretă.",
+      "Scară grafică În Item Properties, verifică EPSG:3844 pentru cadrul hărții. Leagă bara de acest cadru și folosește stilul Single Box, kilometri, zero segmente la stânga și două segmente la dreapta, câte 1 km. În Project Properties → General → Measurements, alege metoda planimetrică (None/Planimetric) și metri. Verifică în export că o linie de referință de 1.000 m în grila Stereo70 are lungimea unei diviziuni de 1 km.",
       "Nord Adăugați un simbol de nord simplu.",
       "Sursa datelor",
       "Notă metodologică",
@@ -1859,6 +1884,7 @@ window.CARTO_SEARCH_INDEX = [
       "Stratul principal este poligonal; categoriile Stare corespund valorilor reale din tabel, cu NULL tratat distinct.",
       "Filtrul ILIKE selectează după textul câmpului Tip proprietate; revenirea la toate obiectele nu șterge sursa.",
       "În varianta opțională, aria în hectare provine din geometrie proiectată în metri; harta principală rămâne după Stare, cu nota metodologică.",
+      "În layout verifică CRS-ul cadrului EPSG:3844 și bara legată de acest cadru, cu două segmente de câte 1 km. Cu metoda planimetrică, un segment-test de 1.000 m trebuie să corespundă unei diviziuni de 1 km.",
       "Rezultat de referință",
       "T04_02 este harta principală după Stare; T04_03 compară proprietatea. Categoriile și numărul poligoanelor pot varia în revizii.",
       "Limita de interpretare",
@@ -2537,6 +2563,54 @@ window.CARTO_SEARCH_INDEX = [
     ]
   },
   {
+    "id": "T07",
+    "href": "tutorials/t07.html",
+    "description": "Estimează câți copii din grila Orașului Atlas locuiesc la cel mult 500 m în linie dreaptă de o școală.",
+    "paragraphs": [
+      "Estimează câți copii din grila Orașului Atlas locuiesc la cel mult 500 m în linie dreaptă de o școală.",
+      "Ce vei ști să faci",
+      "Compari intersecțiile înainte și după dizolvare.",
+      "Calculezi populația estimată în zona de 500 m.",
+      "Leagă teoria de practică",
+      "Date geospațiale · L14 · Analiza datelor geospațiale",
+      "Cunoștințe necesare",
+      "T01n · Prima hartă după proprietate · 1.2 · Lecția integrală: sisteme de referință · L14 · Analiza datelor geospațiale",
+      "Pregătire recomandată",
+      "T05 · Populație și servicii publice",
+      "Prerechizitele descriu pregătirea necesară; accesul la resursă rămâne liber.",
+      "Cerințe și rezultat",
+      "Înainte de atelier, parcurge lucrul cu straturi și tabelul de atribute din T01, 1.2 · Coordonatele rectangulare și L14 · Operații vectoriale. Vei calcula și compara două estimări pentru aceeași grilă, cu și fără dizolvarea zonelor.",
+      "Descarcă intrările",
+      "scoli.geojson · 24 de școli în oraș și 3 în localitățile vecine",
+      "limita_oras.geojson · conturul Orașului Atlas",
+      "grila_populatie.geojson · 120 de celule kilometrice și populația pe celulă",
+      "README.json · descriere, CRS și licență",
+      "Date sintetice, fictive, din Fable · manual, U18 „Analiză spațială și overlay”, §18.9–18.10. Coordonate convenționale în Stereo 70, EPSG:3844. Licență a datelor CC0, conform README-ului U18.",
+      "Pregătește grila și verifică intrările",
+      "Salvează cele trei fișiere GeoJSON într-un dosar nou. Deschide un proiect QGIS nou și adaugă-le prin Add Vector Layer. Setează proiectul la EPSG:3844.",
+      "În Layer Properties → Information, verifică EPSG:3844 pe fiecare strat. Dacă importul a ignorat declarația CRS din GeoJSON, atribuie EPSG:3844 stratului prin Set Layer CRS. Coordonatele fișierelor sunt deja în metri Stereo 70.",
+      "În Processing Toolbox, folosește Field calculator pe grila întreagă. Creează câmpul zecimal arie_orig cu expresia area($geometry). Salvează rezultatul ca strat nou pentru intersecții. Funcția area dă aria plană în m² pentru acest CRS.",
+      "Etalon: 120 de celule a câte 1 000 000 m², 27 de școli și suma pop_0_14 de 45 238. Citește suma cu Basic statistics for fields.",
+      "Construiește zonele de 500 m",
+      "În Processing Toolbox → Buffer, alege scoli, distanță 500 m, 32 de segmente pe sfert de cerc și debifează dizolvarea. Lasă capetele și îmbinările rotunde. Păstrează cele 27 de zone ca strat separat.",
+      "Etalon: fiecare zonă are circa 785 083 m². Suma ariilor este 21,197 km² și include suprapunerile.",
+      "Dizolvă zonele înainte de intersecție",
+      "Rulează Dissolve pe zonele rezultate din Buffer. Lasă lista câmpurilor de dizolvare goală și păstrează părțile distincte în același obiect. Obții un obiect multipoligonal de 18,064 km². În Intersection, alege grila cu arie_orig drept Input și zona dizolvată drept Overlay. Păstrează cel puțin id, pop_0_14 și arie_orig din grilă.",
+      "Etalon: 41 de fragmente în intersecție.",
+      "Ponderează populația după arie",
+      "Pe intersecție, adaugă prin Field calculator câmpul zecimal p014_est cu expresia:",
+      "Ponderea presupune că populația este uniform distribuită în interiorul fiecărei celule. Împarte aria fragmentului la aria întregii celule, pentru că atributul pop_0_14 descrie întreaga celulă. Dacă tai grila după limita orașului, calculează arie_orig înainte de tăiere. Păstrează zecimalele până la total.",
+      "Etalon: suma p014_est pe întreaga grilă este circa 16 088.",
+      "Repetă fără dizolvare și măsoară dublarea",
+      "Repetă Intersection și calculul ponderat cu bufferele inițiale, fără dizolvare. În ambele rezultate, selectează \"id\" = 'C0505' și citește suma p014_est pentru selecție. Dacă instrumentul de statistici include tot stratul, filtrează id înainte de calcul.",
+      "Etalon: fără dizolvare obții 99 de fragmente în loc de 41 și circa 19 360 copii, cu aproximativ 3 273 în plus. În C0505, cele opt fragmente nedizolvate însumează 1,417 km² și dau circa 1 550 de copii într-o celulă de 1 km² care are doar 1 094. După dizolvare obții un singur fragment de 1 km² și 1 094 de copii.",
+      "Interpretează rezultatul și verifică marginea",
+      "Rezultatul estimează proximitatea în linie dreaptă. Pentru accesibilitate ai nevoie de trasee, bariere și informații despre capacitatea școlilor. Comparația se face pe aceeași grilă sintetică, cu toate școlile disponibile.",
+      "Pentru o estimare doar în oraș, intersectează zona dizolvată cu limita_oras, apoi intersectează rezultatul cu grila întreagă și păstrează același numitor. Repetă după ce filtrezi școlile la \"in_oras\" = true, înainte de buffer. În oraș rezultă circa 15 783 copii cu toate școlile și 15 599 doar cu cele din oraș. Școlile vecine contribuie astfel la acoperirea estimată a aproximativ 184 de copii.",
+      "Extensie: rulează Clip pe grilă, cu limita orașului. QGIS returnează 98 de celule, cu suma brută 43 799. Aplicarea aceleiași ponderi arată aproximativ 40 772. Explică de ce sumele diferă."
+    ]
+  },
+  {
     "id": "workflow",
     "href": "workflow.html",
     "description": "De la fișierul sursă la produsul cartografic",
@@ -2591,8 +2665,6 @@ window.CARTO_SEARCH_INDEX = [
       "Convertești grade zecimale și DMS și verifici semnele.",
       "Leagă teoria de practică",
       "L03 · Laborator Proiecții & CRS · L04 · Măsurători geospațiale",
-      "Pregătire recomandată",
-      "2.1 · Definiția hărții",
       "Un punct. Două coordonate.",
       "Latitudine 44,43° N",
       "Longitudine 26,1° E",
@@ -2832,7 +2904,7 @@ window.CARTO_SEARCH_INDEX = [
       "Statistică și analiză egal-arie la scara Europei",
       "Northing (Y), Easting (X)",
       "Zonele României la meridianul 24°E",
-      "UTM 34N și Gauss–Krüger 4 acoperă banda 18°–24°E; UTM 35N și Gauss–Krüger 5 banda 24°–30°E. Zonele se întind și în afara conturului României.",
+      "UTM 34N și Gauss–Krüger 4 acoperă banda 18°–24°E; UTM 35N și Gauss–Krüger 5 banda 24°–30°E. Zonele se întind și în afara conturului României. Grila schematică plasează longitudinile la distanțe egale; conturul simplificat provine din Natural Earth 1:50m (domeniu public).",
       "Transformă coordonate",
       "Introdu valori în ordinea de afișare est, nord sau longitudine, latitudine. Selectează orice pereche din catalog; calculul folosește Proj4js local.",
       "Intrare",
@@ -3104,6 +3176,25 @@ window.CARTO_SEARCH_INDEX = [
       "Ce urmărim",
       "Legătura conceptuală",
       "Într-un proiect GIS, aceste elemente corespund conceptual compoziției cartografice și informațiilor marginale.",
+      "U03 · Harta și scara",
+      "O hartă micșorează, selectează și simbolizează realitatea. Ce distanță de pe teren încape într-un cadru de 100 mm dacă treci de la 1:10 000 la 1:50 000?",
+      "De la raport la distanță",
+      "Pe o hartă la 1:N, scara numerică este raportul dhartă / dteren = 1 / N. Folosește aceeași unitate pentru cele două distanțe. Înmulțește distanța pe hartă cu N pentru a obține distanța pe teren.",
+      "1:10 000. 100 mm × 10 000 = 1 000 000 mm = 1 km. Cadrul pătrat cuprinde 1 km².",
+      "1:50 000. 100 mm × 50 000 = 5 000 000 mm = 5 km. Cadrul pătrat cuprinde 25 km².",
+      "Fracția 1/10 000 este mai mare decât 1/50 000. La aceeași dimensiune a cadrului, scara mai mare arată un teritoriu mai restrâns. La scară mai mică, selecția și simplificarea pot păstra lizibilă informația necesară.",
+      "Fig. 3.1. Cadrul B cuprinde de cinci ori mai mult teren pe fiecare latură și de 25 de ori mai multă suprafață. Sursă: Marius Budileanu, Explorare geospațială · CC BY 4.0.",
+      "Când rămâne corectă bara grafică?",
+      "Bara gradată exprimă distanțele de pe teren. La 1:25 000, 1 km ocupă 40 mm. Micșorează uniform harta și bara la 50%. Același kilometru ocupă 20 mm, iar scara numerică efectivă devine 1:50 000. Valoarea numerică tipărită trebuie actualizată. Bara rămâne valabilă dacă a fost calibrată pentru acel cadru și este redimensionată uniform împreună cu el. După o deformare diferită pe orizontală și verticală, o singură bară nu mai justifică măsurarea în toate direcțiile.",
+      "Fig. 3.2. Marcajele de teren ale barei rămân valabile la redimensionarea comună. Raportul 1:25 000 păstrat ca text pe copie a devenit incorect. Sursă: Marius Budileanu, Explorare geospațială · CC BY 4.0.",
+      "Rezoluția, tiparul și ecranul",
+      "Rezoluția spațială a rasterului descrie pasul grilei pe teren. Rezoluția de tipar descrie câte puncte încap într-un inch. În modelul L01, la 300 dpi un punct ocupă 25,4 / 300 ≈ 0,0847 mm pe hârtie, echivalent cu aproximativ 0,847 m la 1:10 000 și 4,233 m la 1:50 000. Valorile descriu punctul de tipar proiectat pe teren. Grila sursă din laborator are celule de 10 m la ambele scări.",
+      "Zoomul mărește afișarea datelor existente. Pentru o scară fizică măsurabilă pe ecran ai nevoie de dimensiunea fizică a afișării. O celulă mai fină nu garantează o poziție mai exactă.",
+      "Prezice, apoi verifică în L01",
+      "Înainte să deschizi laboratorul, notează ce se va întâmpla cu distanța pentru 100 mm și cu pasul grilei sursă când schimbi numai numitorul A de la 10 000 la 50 000. În L01 setează A la 50 000 și apasă „Aplică / Rulează”. Compară rândul „100 mm → 1:…” și cele două panouri cu celule.",
+      "Verifică predicția în L01 · activitate interactivă",
+      "Alegere corectă. 100 mm trec de la 1 km la 5 km pe teren. Celula sursă rămâne de 10 m. Numitorul se aplică distanței de pe hartă.",
+      "Eroare tipică. „Terenul acoperit scade la o cincime.” Aceasta ar descrie lungimea pe hartă dacă distanța pe teren ar rămâne fixă. Aici lungimea de 100 mm este fixă, deci distanța pe teren se înmulțește cu cinci.",
       "Selectează un element",
       "Titlul hărții",
       "Identifică obiectul sau tema reprezentată și face parte din informația exterioară cadrului.",
@@ -3117,7 +3208,13 @@ window.CARTO_SEARCH_INDEX = [
       "Termeni ai lecției",
       "Treci cu indicatorul sau focalizează un termen pentru definiția și trimiterea din manual.",
       "Vezi conceptul într-un atelier QGIS"
-    ]
+    ],
+    "focus": {
+      "code": "U03",
+      "title": "Harta și scara",
+      "href": "lesson.html?id=map-exterior#u03",
+      "description": "O hartă micșorează, selectează și simbolizează realitatea. Ce distanță de pe teren încape într-un cadru de 100 mm dacă treci de la 1:10 000 la 1:50 000?"
+    }
   },
   {
     "id": "map-frame",
@@ -3173,6 +3270,16 @@ window.CARTO_SEARCH_INDEX = [
       "Ce urmărim",
       "Legătura conceptuală",
       "Straturile tematice și ordinea lor vizuală sunt o analogie utilă pentru lucrul în GIS, fără a reproduce interfața unui program.",
+      "Citește relieful prin curbe de nivel",
+      "O curbă unește puncte cu aceeași altitudine. Echidistanța este diferența de cotă dintre curbe normale consecutive. În modelul Regiunea Atlas este 10 m. Curbele principale, îngroșate, apar din 50 în 50 m. Între curba de 450 m și cea de 500 m sunt cinci intervale de 10 m, cu patru curbe normale intermediare. Curbele ajutătoare întrerupte au convenția indicată în legendă.",
+      "Citește întâi cotele date. În jurul Dealului Mare, cotele cresc spre interior. Ultima curbă este la 510 m, iar punctul de cotă marchează 514,9 m. De-a lungul văii, vârful „V”-ului arată spre amonte.",
+      "Fig. 4.4. Urmărește curbele de la 450 m la 500 m, apoi citește cota Dealului Mare. „V”-ul din vale indică direcția spre amonte. Sursă: Marius Budileanu, Explorare geospațială · CC BY 4.0.",
+      "Compară pante pe aceeași hartă",
+      "Compară aceeași echidistanță și aceeași scară, pe direcții aproximativ perpendiculare pe curbe. Curbele apropiate indică o pantă mai mare. Pentru o diferență de nivel e și distanța orizontală d, panta în procente este 100 × e/d, iar unghiul este arctan(e/d).",
+      "Exemplu. La 1:50 000, 2 mm între curbe vecine înseamnă 100 m orizontali. Cu e = 10 m, panta medie pe segment este 10%, adică aproximativ 5,7°.",
+      "Pe profil, poziționezi fiecare intersecție cu o curbă după distanța de la A și cota curbei. Linia A–B de 6 083 m depășește 500 m fără a ajunge la curba de 510 m. Modelul dă 503,4 m de-a lungul liniei. Exagerarea verticală ×10 ajută lectura, iar panta se calculează folosind distanțele reale de pe cele două axe.",
+      "Fig. 4.5. Intersecțiile cu curbele fixează cote cunoscute ale profilului. Cota de 503,4 m vine din modelul terenului și precizează intervalul citit dintre 500 și 510 m. Sursă: Marius Budileanu, Explorare geospațială · CC BY 4.0.",
+      "Segmentul de 2 mm este mai abrupt. La 4 mm, distanța orizontală este 200 m și aceeași urcare de 10 m înseamnă 5% (aproximativ 2,9°). Între 450 m și 500 m diferența este 50 m, nu 40 m: numeri intervalele, inclusiv cele de la capete.",
       "Selectează un element",
       "Caroiajul / rețeaua",
       "Sprijină localizarea și citirea coordonatelor în interiorul hărții.",
@@ -3217,7 +3324,7 @@ window.CARTO_SEARCH_INDEX = [
       "Meridian central 0°",
       "Latitudinea reperului 30°",
       "Azimutală",
-      "Reconstrucție azimutală echidistantă polară. Domeniu afișat: −90° < φ ≤ 90°.",
+      "Reconstrucție azimutală echidistantă polară. Domeniu afișat: −90° < φ ≤ 90°. În aspect polar nordic, meridianul central pornește în sus, iar estul se desfășoară în sens antiorar.",
       "Aceeași rețea, două proiecții",
       "Rețea geografică",
       "Ecuator",
@@ -3225,7 +3332,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "În QGIS",
       "O proiecție este doar una dintre componentele unui CRS; QGIS folosește CRS-ul proiectului pentru afișare și poate exporta un strat în alt CRS.",
@@ -3261,6 +3368,14 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Clasifică după criterii diferite",
+      "Familia. Azimutală pe un plan, cilindrică, conică sau convențională, construită prin alte reguli. Familia descrie organizarea rețelei.",
+      "Aspectul. Poziția formei auxiliare față de axa Pământului. La cilindru, axele coincid în aspect normal, sunt perpendiculare în aspect transversal și înclinate în aspect oblic. Pentru un plan azimutal, centrul poate fi polar, ecuatorial sau oblic.",
+      "Contactul. În schema tangentă, forma auxiliară atinge modelul. În schema secantă, îl intersectează. Paralelele sau liniile standard se identifică din definiția proiecției.",
+      "Construcția. Proiecțiile de perspectivă au un punct de vedere geometric (la infinit, pe sferă sau în centru, după caz). Cele neperspective sunt definite printr-o regulă matematică fără această construcție optică.",
+      "Proprietatea. Conforme: păstrează unghiurile local. Echivalente: păstrează ariile. Echidistante: păstrează distanțe numai pe liniile sau față de punctele specificate. Afilactice: acceptă compromisuri între deformări. În toate cazurile, verifică ce se deformează la distanță de liniile sau punctele de referință.",
+      "Compară Mercator și cilindrica Lambert. Ambele au familie cilindrică și aspect normal. Mercator păstrează unghiurile locale, iar Lambert păstrează ariile. Cercurile mici de test ilustrează schimbarea formei. Panourile se încadrează independent, așa că dimensiunea lor pe ecran nu măsoară factorul de arie între proiecții.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Ortografică polară",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3269,7 +3384,7 @@ window.CARTO_SEARCH_INDEX = [
       "Meridian central 0°",
       "Latitudinea reperului 30°",
       "Azimutală",
-      "Razele proiectante sunt paralele; laboratorul redă cazul polar. Domeniu afișat: Emisfera nordică, φ ≥ 0°.",
+      "Razele proiectante sunt paralele; laboratorul redă cazul polar. Domeniu afișat: Emisfera nordică, φ ≥ 0°. În aspect polar nordic, meridianul central pornește în sus, iar estul se desfășoară în sens antiorar.",
       "Aceeași rețea, două proiecții",
       "Rețea geografică",
       "Ecuator",
@@ -3277,7 +3392,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3308,6 +3423,12 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Ortografică polară · o emisferă văzută de la distanță",
+      "Razele paralele proiectează emisfera vizibilă pe planul tangent la Polul Nord. Ecuatorul formează orizontul. De-a lungul unei paralele, lungimea se păstrează în aspect polar. Distanțele în direcție radială se comprimă spre margine, iar ariile sunt deformate.",
+      "ρ = R cos φ, pentru 0 ≤ φ ≤ π/2.",
+      "Pe sferă, R este raza, φ este latitudinea, λ diferența de longitudine față de meridianul central, iar ρ este distanța pe plan față de pol. În formule, unghiurile sunt în radiani. Motorul folosește R = 1 și normalizează λ între −180° inclusiv și 180° exclusiv. În SVG, axa verticală este orientată în jos: x = −ρ sin λ, y = −ρ cos λ. Meridianul central pornește în sus, iar estul este în sens antiorar.",
+      "În laborator, fixează meridianul central la 0° și reperul la 60° N. Reperul se află pe meridianul central la ρ/R = 0,500, la jumătate din raza orizontului. La ecuator ajunge pe contur.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Ortografică polară",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3316,7 +3437,7 @@ window.CARTO_SEARCH_INDEX = [
       "Meridian central 0°",
       "Latitudinea reperului 30°",
       "Azimutală",
-      "Razele proiectante sunt paralele; laboratorul redă cazul polar. Domeniu afișat: Emisfera nordică, φ ≥ 0°.",
+      "Razele proiectante sunt paralele; laboratorul redă cazul polar. Domeniu afișat: Emisfera nordică, φ ≥ 0°. În aspect polar nordic, meridianul central pornește în sus, iar estul se desfășoară în sens antiorar.",
       "Aceeași rețea, două proiecții",
       "Rețea geografică",
       "Ecuator",
@@ -3324,7 +3445,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3353,6 +3474,12 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Stereografică polară · unghiuri locale, arii variabile",
+      "Razele pornesc de la Polul Sud către planul tangent la Polul Nord. Proiecția este conformă: direcțiile se întâlnesc local la aceleași unghiuri. Scara crește spre exterior, astfel că ariile nu se păstrează. Polul opus centrului nu are imagine finită.",
+      "c = π/2 − φ, ρ = 2R tan(c/2), cu c distanța unghiulară față de pol.",
+      "Pe sferă, R este raza, φ este latitudinea, λ diferența de longitudine față de meridianul central, iar ρ este distanța pe plan față de pol. În formule, unghiurile sunt în radiani. Motorul folosește R = 1 și normalizează λ între −180° inclusiv și 180° exclusiv. În SVG, axa verticală este orientată în jos: x = −ρ sin λ, y = −ρ cos λ. Meridianul central pornește în sus, iar estul este în sens antiorar.",
+      "Modelul afișează numai latitudinile de la 0° la 90° N. La 60° N, ρ/R ≈ 0,536. Compară cu 0,500 în ortografică folosind coordonatele normalizate; cele două imagini se potrivesc separat în panourile lor.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Stereografică polară",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3361,7 +3488,7 @@ window.CARTO_SEARCH_INDEX = [
       "Meridian central 0°",
       "Latitudinea reperului 30°",
       "Azimutală",
-      "Punctul de vedere se află pe sferă, diametral opus planului tangent. Domeniu afișat: φ > −90°; afișare în emisfera nordică.",
+      "Punctul de vedere se află pe sferă, diametral opus planului tangent. Domeniu afișat: φ > −90°; afișare în emisfera nordică. În aspect polar nordic, meridianul central pornește în sus, iar estul se desfășoară în sens antiorar.",
       "Aceeași rețea, două proiecții",
       "Rețea geografică",
       "Ecuator",
@@ -3369,7 +3496,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3400,6 +3527,12 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Centrală polară · marile cercuri devin drepte",
+      "Razele ies din centrul sferei către planul tangent la Polul Nord. Planul oricărui cerc mare trece prin centrul sferei, iar intersecția lui cu planul hărții este o dreaptă. Proprietatea permite trasarea unui arc de cerc mare vizibil. Distanțele, ariile și unghiurile locale se deformează în general.",
+      "ρ = R tan(π/2 − φ), pentru 0 < φ ≤ π/2.",
+      "Pe sferă, R este raza, φ este latitudinea, λ diferența de longitudine față de meridianul central, iar ρ este distanța pe plan față de pol. În formule, unghiurile sunt în radiani. Motorul folosește R = 1 și normalizează λ între −180° inclusiv și 180° exclusiv. În SVG, axa verticală este orientată în jos: x = −ρ sin λ, y = −ρ cos λ. Meridianul central pornește în sus, iar estul este în sens antiorar.",
+      "Reperul de la 60° N are ρ/R ≈ 0,577. Când scazi latitudinea spre ecuator, raza tinde la infinit. Limita la 15° N în desen menține rețeaua în cadru și lasă ecuatorul în afara imaginii.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Centrală polară",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3408,7 +3541,7 @@ window.CARTO_SEARCH_INDEX = [
       "Meridian central 0°",
       "Latitudinea reperului 30°",
       "Azimutală",
-      "Punctul de perspectivă este în centrul sferei; ecuatorul tinde la infinit. Domeniu afișat: φ > 0°; afișare de la 15°.",
+      "Punctul de perspectivă este în centrul sferei; ecuatorul tinde la infinit. Domeniu afișat: φ > 0°; afișare de la 15°. În aspect polar nordic, meridianul central pornește în sus, iar estul se desfășoară în sens antiorar.",
       "Aceeași rețea, două proiecții",
       "Rețea geografică",
       "Ecuator",
@@ -3416,7 +3549,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3445,6 +3578,13 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Postel și Lambert azimutală · distanță ori arie",
+      "Aici, c = π/2 − φ este distanța unghiulară față de Polul Nord. Cele două reguli pun punctele pe aceeași direcție radială, la distanțe diferite.",
+      "Postel. ρ = Rc. Păstrează distanța de la centru la punct. În afara centrului, scara de-a lungul paralelelor crește.",
+      "Lambert azimutală. ρ = 2R sin(c/2). Păstrează aria. Scara radială scade, iar cea de-a lungul paralelelor crește, deformând forma.",
+      "Pe sferă, R este raza, φ este latitudinea, λ diferența de longitudine față de meridianul central, iar ρ este distanța pe plan față de pol. În formule, unghiurile sunt în radiani. Motorul folosește R = 1 și normalizează λ între −180° inclusiv și 180° exclusiv. În SVG, axa verticală este orientată în jos: x = −ρ sin λ, y = −ρ cos λ. Meridianul central pornește în sus, iar estul este în sens antiorar.",
+      "Compară la 60° N: ρ/R ≈ 0,524 în Postel și 0,518 în Lambert. În ambele cazuri desenul se oprește la 75° S. Polul opus are direcție radială nedefinită.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Postel polară",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3453,7 +3593,7 @@ window.CARTO_SEARCH_INDEX = [
       "Meridian central 0°",
       "Latitudinea reperului 30°",
       "Azimutală",
-      "Reconstrucție azimutală echidistantă polară. Domeniu afișat: −90° < φ ≤ 90°.",
+      "Reconstrucție azimutală echidistantă polară. Domeniu afișat: −90° < φ ≤ 90°. În aspect polar nordic, meridianul central pornește în sus, iar estul se desfășoară în sens antiorar.",
       "Aceeași rețea, două proiecții",
       "Rețea geografică",
       "Ecuator",
@@ -3461,7 +3601,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3490,6 +3630,15 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Cilindrice normale · unde se păstrează scara",
+      "Meridianele sunt verticale și echidistante. Felul în care se distribuie paralelele schimbă distorsiunile.",
+      "Pătratică. x = Rλ, y = Rφ. Distanțele sunt corecte pe meridiane și de-a lungul ecuatorului. Forma și aria se deformează spre poli.",
+      "Lambert cilindrică. x = Rλ, y = R sin φ. Conservă ariile. Paralelele se îndesesc spre poli, unde deformarea formei crește.",
+      "Mercator sferică. x = Rλ, y = R ln tan(π/4 + φ/2). Conservă unghiurile local. La 60° N, factorul liniar este sec 60° = 2, iar factorul local de arie este 4. Polii nu au coordonate finite. Vizualizarea se oprește la ±80°.",
+      "Gall stereografică. x = Rλ/√2, y = R(1 + 1/√2) tan(φ/2). Are scară adevărată la ±45°, cu deformări de formă și arie în rest. Vizualizarea se oprește la ±80°.",
+      "Pentru rețelele pe sferă, R este raza, φ latitudinea și λ diferența de longitudine față de meridianul central. Unghiurile din formule sunt în radiani, iar x și y au unitatea lui R. Motorul folosește raza unitară și schimbă semnul lui y pentru axa SVG orientată în jos.",
+      "În comparație, alege Mercator și Lambert cilindrică. La aceeași latitudine de 60° N, y/R ≈ 1,317 la Mercator și 0,866 la Lambert. Sunt coordonate sferice normalizate. Pentru măsurători în sisteme de referință folosește L03 · Proiecții și CRS.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Mercator",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3506,7 +3655,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3537,6 +3686,10 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Conica lui Ptolemeu · recunoaște familia în schemă",
+      "Meridianele unei rețele conice normale sunt drepte convergente spre vârful comun. Paralelele sunt arce de cerc concentrice. Proiecțiile conice pot avea o paralelă standard în cazul tangent sau două în cazul secant. Proprietatea depinde de metodă: conica simplă păstrează distanțele pe meridiane, Lambert conformă păstrează unghiurile local, iar Albers păstrează ariile.",
+      "În demonstrație, exemplul Ptolemeu este o schemă conceptuală. Urmărește cele trei arce la razele 90, 165 și 240 unități SVG, toate măsurate din același vârf. Sunt dimensiuni ale desenului, fără corespondență cu latitudini sau distanțe pe teren.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Conică Ptolemeu",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3553,7 +3706,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3582,6 +3735,12 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Mollweide calculată și Eckert trapeziformă conceptuală",
+      "În rețelele pseudocilindrice din lecție, paralelele sunt drepte orizontale, iar meridianul central este drept. Meridianele laterale au forme diferite. Mollweide păstrează ariile, în timp ce unghiurile și formele se deformează, mai ales la periferie.",
+      "Unghiul auxiliar θ rezolvă 2θ + sin(2θ) = π sin φ. Apoi x = (2√2/π)Rλ cos θ, y = √2R sin θ. La poli, x = 0 și y = ±√2R.",
+      "Pentru rețelele pe sferă, R este raza, φ latitudinea și λ diferența de longitudine față de meridianul central. Unghiurile din formule sunt în radiani, iar x și y au unitatea lui R. Motorul folosește raza unitară și schimbă semnul lui y pentru axa SVG orientată în jos.",
+      "La ecuator și diferența de longitudine de 90°, x/R = ±√2 în funcție de direcție, iar y = 0. Compară cu exemplul Eckert I/II: schema trapeziformă are meridiane frânte la ecuator și poli reprezentați prin segmente. Desenul comun nu distinge proprietățile variantelor I și II.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Mollweide",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3598,7 +3757,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3627,6 +3786,10 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Van der Grinten I și globulara · două construcții circulare",
+      "Van der Grinten I reprezintă globul întreg în cerc. Este o proiecție de compromis, cu exagerarea ariilor spre poli. Globulara ilustrează construcția unei emisfere. Axele drepte și conturul circular apar în ambele schițe, dar diviziunile de pe margine și arcele paralelelor sunt diferite.",
+      "Comută între „Globulară” și „Grinten”. Găsește ecuatorul orizontal și meridianul central vertical. Ele sunt diametre ale aceluiași contur SVG cu raza de 170 unități. Aici raza caracterizează desenul și nu permite măsurători geografice sau compararea ariilor.",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Globulară",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3635,7 +3798,7 @@ window.CARTO_SEARCH_INDEX = [
       "Meridian central 0°",
       "Latitudinea reperului 30°",
       "Convențională",
-      "Schemă conceptuală bazată pe figura istorică.",
+      "Schemă globulară: cadru circular, axe drepte și diviziuni la intervale unghiulare egale pe margine.",
       "Aceeași rețea, două proiecții",
       "Rețea geografică",
       "Ecuator",
@@ -3643,7 +3806,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3674,6 +3837,10 @@ window.CARTO_SEARCH_INDEX = [
       "Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.",
       "Legătura conceptuală",
       "Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.",
+      "Proiecții derivate · decuparea în lobi",
+      "O reprezentare întreruptă împarte globul în regiuni, fiecare cu propria orientare. Poziția tăieturilor schimbă continuitatea hărții. Proprietățile în interiorul lobilor depind de metoda folosită. Distanțele dintre puncte din lobi diferiți nu se citesc traversând o întrerupere a hărții.",
+      "Exemplul stelat din manual pornește de la Postel polară. Schița din laborator arată zece vârfuri și două cercuri centrate în același punct. Ea ilustrează ideea de lobi, fără puncte geografice proiectate sau proprietăți măsurabile pe conturul stelat. În Postel, separat, distanța de la pol este R(π/2 − φ).",
+      "Verifică în demonstrația lecției · Compară rețelele",
       "Rețea geografică → rețea cartografică",
       "Stelată",
       "Familie geometricăToateAzimutalăCilindricăConicăConvenționalăDerivată",
@@ -3690,7 +3857,7 @@ window.CARTO_SEARCH_INDEX = [
       "Cercuri geografice de test",
       "Proiecția A",
       "Proiecția B",
-      "Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.",
+      "Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.",
       "Catalogul exemplelor",
       "Referințe la manual",
       "Năstase, A. & Cernea, D. (1974). Cartografie generală – manual practic. Universitatea din București. Explicațiile și schemele din lecție sunt interpretări didactice proprii; scanurile nu sunt redistribuite.",
@@ -3768,9 +3935,9 @@ window.CARTO_SEARCH_INDEX = [
       "Clase 5",
       "ClasificareInterval egalCuantile",
       "Legendă",
-      "Atribut numeric: densitatea populației. 5 clase, intervale egale.",
+      "Atribut numeric: densitatea populației. Intervale egale. Limitele superioare sunt incluse.",
       "Același set de date, reprezentări diferite",
-      "Tonul suprafeței redă clasa populației fictive.",
+      "Tonul suprafeței redă densitatea populației fictive, în unități de populație/u². Aria vine din aceleași poligoane: 1 u² este pătratul unei unități de coordonată din schema sintetică. Limitele superioare ale claselor sunt incluse.",
       "Exercițiu comparativ separat: aici același set fictiv rămâne intenționat neschimbat între metode. Exemplele individuale de mai sus folosesc fiecare altă geografie și altă temă.",
       "În QGIS",
       "O valoare numerică, precum densitatea populației, este împărțită în clase și redată printr-o rampă de culori. În QGIS, clasificarea Graduated se aplică unui atribut al poligoanelor; legenda explică intervalele alese.",
@@ -4108,9 +4275,10 @@ window.CARTO_SEARCH_INDEX = [
       "Exagerare verticală 2×",
       "Afișare",
       "Curbe de nivel",
-      "Relief umbrit",
+      "Tente hipsometrice",
       "Cote",
       "Principiul machetei",
+      "Tentele hipsometrice atribuie câte o culoare unui interval de altitudine. Umbrirea reliefului se poate explora separat în laboratorul L11, unde lumina depinde de orientarea suprafeței.",
       "Alegi curbele de nivel.",
       "Transferi fiecare nivel pe o foaie.",
       "Decupezi contururile.",
@@ -4666,7 +4834,7 @@ window.CARTO_SEARCH_INDEX = [
       "Manual QGIS: Blending Modes ↗ Normal, familii de blending și măștile copiilor unui grup",
       "Normal, familii de blending și măștile copiilor unui grup",
       "Inspector de teren și resampling",
-      "Explorează un plan înclinat, o movilă sau un plan orizontal sintetic. Schimbă exagerarea verticală și iluminarea; selectează celula și parametrul derivat. Compară sursa cu rezultatul. Modul categoric permite numai nearest neighbour.",
+      "Explorează un plan înclinat, o movilă sau un plan orizontal sintetic. Ajustează exagerarea pentru pantă și umbrire. Altitudinile sursă, vecinătatea și resamplingul altitudinilor rămân în metri. Selectează celula și rezultatul dorit. Compară sursa cu rezultatul. Modul categoric permite numai nearest neighbour.",
       "Grilă 7×7, pas orizontal 30 m, altitudini în metri. Factorul vertical este o exagerare controlată a modelului sintetic (1 = m/m), nu o calibrare a unui DEM real. Horn 3×3 din motorul raster existent calculează gradientul est/nord. Pantă = atan(normă gradient); procent = 100 × normă. Aspectul indică coborârea: 0° nord, 90° est, sens orar. Hillshade folosește iluminarea existentă, azimut orar de la nord, altitudine deasupra orizontului.",
       "Marginile și vecinătățile 3×3 incomplete rămân necunoscute; aspectul terenului plat este nedefinit. Bilinear cere patru centre valide, inclusiv la margine, fără înlocuirea NoData cu zero. Grila resamplată 12×12 păstrează extentul de 210 m; un pas mai fin nu adaugă observații. Codurile tematice nu sunt altitudini. Subseturile reale și semantica zero/NoData din laboratorul existent rămân separate.",
       "Experimentele RO/EN necesită JavaScript. Metoda, limitele și navigarea rămân disponibile.",
@@ -6536,6 +6704,32 @@ window.CARTO_SEARCH_INDEX = [
       "Populație și școli: T05 · Populație și servicii publice → Proiect final · Populație și școli",
       "Relief și pierdere forestieră: L11 · Raster Styling → L15 · Analiză raster → T06 · Relief și pierdere forestieră → Proiect final · Relief și pierdere forestieră",
       "Recomandarea nu blochează accesul și nu certifică executarea activităților. Introducerile și revenirile la resursele integrale au obiective diferite.",
+      "Opt teme pentru orientare",
+      "Alege tema de care ai nevoie în parcurs. U03 include o lecție completă și un experiment ghidat.",
+      "U01 · Ce este informația geospațială",
+      "Etapa 1 · lectura opțională 2.3; analiză în etapa 6",
+      "2.3 · Importanța hărților · L14 · Analiza datelor geospațiale",
+      "U02 · Pământul și poziția geografică",
+      "Etapa 1 · lecția de start, cu experimentul de coordonate în pagină",
+      "1.1 · Coordonatele geografice · Exersează conversia coordonatelor",
+      "U03 · Harta și scara",
+      "Etapa 1 · lecția 2.4; experimentul L01 în etapa 2",
+      "Deschide lecția · L01 · Scară și rezoluție",
+      "U04 · Anatomia hărții",
+      "Etapa 1 · cadrul și interiorul; L11 pentru aprofundare",
+      "2.6 · Elementele din interiorul cadrului · L11 · Raster Styling",
+      "U05 · Modelele datelor geospațiale",
+      "Etapa 2 · vector și raster; experimentul L20 în etapa 6",
+      "Date geospațiale · L20 · Calculator GIS",
+      "U06 · De la sferă la plan: proiecții și CRS",
+      "Etapa 5 · proiecții și CRS, după introducerea X/Y din etapa 2",
+      "3.1 · De la Pământ la hartă · L03 · Laborator Proiecții & CRS",
+      "U07 · Simbolizare și metode calitative",
+      "Etapa 3 · simbolizare și fond calitativ; L07 pentru aprofundare",
+      "4.4 · Metoda semnelor · L07 · Stilizare & etichetare",
+      "U08 · Prima hartă în QGIS",
+      "Etapele 3–4 · orientare în flux și nucleul T01",
+      "WFi · Orientare în fluxul QGIS · T01n · Prima hartă după proprietate",
       "Ramuri pentru explorare liberă",
       "Alege o temă și consultă cunoștințele necesare fiecărei resurse. Ramurile nu sunt o succesiune obligatorie.",
       "Vector și structuri de date",
@@ -6725,6 +6919,9 @@ window.CARTO_SEARCH_INDEX = [
       "T04 · Baze sportive",
       "Compară două clasificări calitative și filtre; aria este o extensie metrică.",
       "Compari starea și proprietatea pe aceleași poligoane.",
+      "T07 · Proximitate și overlay",
+      "Estimează proximitatea folosind buffere dizolvate și ponderare areală.",
+      "Compari intersecțiile înainte și după dizolvare.",
       "Avansat · Compari metode, verifici calitatea și ipotezele și justifici un flux de lucru. Nivelul nu presupune programare.",
       "L09 · Topologie",
       "Alege reguli în funcție de model și validează reparații.",
@@ -7288,7 +7485,23 @@ window.CARTO_SEARCH_INDEX = [
       "Schimbă numitorul scării și distanța în ambele sensuri. Compară un cadru de tipar cu lățimea de 100 mm la două scări, apoi agregă aceeași suprafață sintetică. Selectează celule pentru a inspecta valorile.",
       "Distanță pe hartă (mm) = distanță pe teren (m) × 1000 / numitor. Pixeli tipăriți = lățime în mm / 25,4 × DPI, rotunjit la întreg. Regiunea este un plan cartezian sintetic în metri, fără un datum geodezic. Suprafața are 12×12 celule de 10 m. Agregarea folosește media blocului; nearest alege celula de la centrul blocului (la egalitate, dreapta/jos).",
       "Cadrul este un model de tipar, nu o scară fizică exactă a ecranului: aceasta necesită calibrare. Extentul și selecția detaliilor se schimbă; geometria sursă nu este simplificată. Simbolul are 1 mm în model, etichetele apar de la 0,5 mm. Zoom nu creează detaliu nou. Rezoluția nu este acuratețe pozițională.",
+      "Experimentul U03 · Schimbă numitorul, măsoară din nou",
+      "Pornește cu numitorul A = 10 000, B = 50 000, Hartă → teren = 100 mm și 300 DPI. Notează ce prezici pentru distanță și pentru pasul celulelor sursă. Schimbă numai A la 50 000 și apasă „Aplică / Rulează”.",
+      "Deschide starea de pornire (100 mm)",
+      "U03 experiment · Change the denominator and measure again",
+      "Start with scale denominator A = 10,000, B = 50,000, Map → ground = 100 mm and 300 DPI. Predict the ground distance and source cell size. Change only A to 50,000 and select “Apply / Run”.",
+      "Open the starting state (100 mm)",
       "Experimentele RO/EN necesită JavaScript. Metoda, limitele și navigarea rămân disponibile.",
+      "Citește rândul „100 mm → 1:…” (conversia folosește A), aria acoperită de cadre și „Pixel pe teren A / B”. Cu A = 10 000, latura cadrului acoperă 1 000 m și pixelul de tipar reprezintă 0,847 m la sol. După schimbare citești 5 000 m și 4,233 m pentru A. Celula raster sursă rămâne de 10 m.",
+      "Care afirmație corespunde observației tale? Deschide alegerea ca să vezi explicația.",
+      "Alegere justificată. Numitorul se aplică distanței de pe hartă. Grila sursă este independentă de scara de tipar.",
+      "Revizuiește alegerea. Ai împărțit distanța la cinci. Pentru aceiași 100 mm pe hartă, înmulțești distanța pe teren cu cinci.",
+      "Înapoi la U03 · Harta și scara · Continuă cu introducerea X/Y",
+      "Read the “100 mm → 1:…” row (it uses scale A), compare frame coverage and read “Ground pixel A / B”. With A = 10,000, the frame is 1,000 m wide on the ground and the printed pixel represents 0.847 m. After the change, A shows 5,000 m and 4.233 m. The source raster cell stays 10 m wide.",
+      "Which statement matches your observation? Open your choice to read the explanation.",
+      "Correct. The denominator multiplies the map distance. The source grid is independent of print scale.",
+      "Reconsider. You divided the distance by five. For the same 100 mm on the map, the ground distance is multiplied by five.",
+      "Return to U03 · The map and its scale (Romanian) · Continue to the X/Y introduction (Romanian)",
       "L20 · Calculator GIS · Calitate și incertitudine · Catalogul laboratoarelor"
     ]
   },
@@ -7361,7 +7574,7 @@ window.CARTO_SEARCH_INDEX = [
       "Calculează și inspectează rasterele aprobate",
       "Alege DEM sau Forest Loss Rîșca, operația și parametrii, apoi Rulează. Rasterele sunt încărcate numai la cerere prin serviciul existent. Selectează o celulă din previzualizare sau introdu un index nativ și inspectează rezultatul.",
       "Procesare în worker pe toate celulele native, mascate de conturul Rîșca. L20 evaluează expresii în blocuri de maximum 512 celule, cu maximum 40 noduri AST; parserul nu este duplicat. Grilele sunt verificate pentru CRS, affine/extent/origine/pas, dimensiuni, tip numeric și mască. Grilele rotite ori incompatibile sunt refuzate, fără resampling implicit. Horn 3×3 reutilizează L11. Aria celulei = valoarea absolută a determinantului affine; hectare = pixeli selectați × aria celulei / 10000.",
-      "Forest Loss: codificarea anilor este citită din metadatele existente; 0 înseamnă fără pierdere detectată, nu un an. Clip-ul local nu a recodat produsul. Filtrul existent analizează numai anii pozitivi; celulele zero și cele excluse sunt grupate în sumar și nu pot fi numite toate NoData. 2013 și 2014 se combină prin OR, fără dublă numărare; aceeași celulă are un singur cod de an. Sumarul folosește grila completă, dar imaginile 16×12 sunt doar eșantioane nearest ale centrelor native, nu un raster resamplat pentru analiză. Numărul pixelilor cu an de pierdere nu reprezintă toți pixelii terestri valizi. Preview nu înlocuiește harta completă; overlay nu demonstrează cauzalitate. Datele complete de atelier nu sunt distribuite aici.",
+      "Copernicus GLO-30 este un model digital al suprafeței (DSM): cotele în metri pot include coronamentul și construcțiile. Panta derivată descrie suprafața reprezentată la achiziție. Sursa GLO-30 folosește EGM2008; referința verticală a subsetului rămâne nedeterminată. Anul detectării pierderii poate fi anterior sau ulterior. Pierderea acoperirii arboricole poate include recoltări, incendii sau alte perturbări; o defrișare implică o schimbare durabilă a folosinței. Codurile indică anul detectării. Compară anii cu prudență: disponibilitatea imaginilor și metoda de detecție se schimbă în timp. Subsetul local nu include stratul de acoperire din 2000 pentru a calcula o rată raportată la acoperirea inițială. În produsul Hansen lossyear, 0 indică lipsa pierderii detectate. În subsetul Rîșca, codul brut 0 este NoData pentru analiza locală, conform convenției autorului. Exteriorul UAT este exclus separat. Banda TIFF nu declară tag NoData. Codurile 1–24 indică 2001–2024; inspectorul distinge codul brut 0 de exterior. 2013 și 2014 se combină prin OR, fără dublă numărare; aceeași celulă are un singur cod de an. Sumarul folosește grila completă, dar imaginile 16×12 sunt doar eșantioane nearest ale centrelor native, nu un raster resamplat pentru analiză. Numărul pixelilor cu an de pierdere nu reprezintă toți pixelii terestri valizi. Preview nu înlocuiește harta completă; overlay nu demonstrează cauzalitate. Datele complete de atelier nu sunt distribuite aici.",
       "Interactivitatea RO/EN necesită JavaScript. Metoda și navigarea rămân disponibile.",
       "Catalogul laboratoarelor · Surse și licențe"
     ]
@@ -7459,7 +7672,69 @@ window.CARTO_SEARCH_INDEX = [
       "Layout A [90,161,324] este configurația documentată; B și C sunt ipotetice. Obiectele, transferul și volumul decomprimat sunt modelate. Traficul real către cloud este zero; volumul decomprimat nu este memoria browserului. Mediane comprimate și ipoteze de latență/debit produc estimări, nu benchmark-uri. Regula de citire se referă la layout-ul comprimat demonstrat; sharding Zarr v3 poate permite acces separat la inner chunks.",
       "Tendința afișată este o regresie liniară descriptivă pe anii compleți; nu se calculează semnificație statistică.",
       "Metadate și licențe · F5 · Zarr · F6 · NetCDF vs Zarr",
-      "Interactivitatea necesită JavaScript. Metoda, limitele și navigarea rămân disponibile dacă JavaScript este dezactivat sau eșuează."
+      "Interactivitatea necesită JavaScript. Metoda, limitele și navigarea rămân disponibile dacă JavaScript este dezactivat sau eșuează.",
+      "Hartă pentru o zi sau serie pentru un punct?",
+      "Compară două cereri pe layout-ul A al cubului, cu blocuri [90, 161, 324] pe axele timp, latitudine și longitudine. Folosește Tmax în ambele cereri.",
+      "Înainte să testezi, prezice care cerere atinge mai multe chunk-uri. Harta de la 15 iulie 2025 traversează toate sectoarele pentru o singură zi. Seria la Iași (27,6014° E, 47,1585° N) traversează timpul pentru un singur pixel, cu filtrul până la 15 octombrie 2026 activ.",
+      "Harta atinge 1 × 9 = 9 chunk-uri. Seria atinge 267 × 1 = 267. Prima cerere traversează spațiul, a doua traversează timpul.",
+      "Snapshotul ANM a fost exportat la 16 octombrie 2026. Include medii agregate și cuantizate, o hartă zilnică pentru ultima zi a fiecărei variabile și rezumate pentru localități. La 15 iulie 2025, fundalul hărții arată media anuală din 2025 și eticheta precizează acest lucru. Texturile sau seriile marcate ilustrativ sunt sintetice.",
+      "Geometria selecției este calculată din configurația chunk-urilor. Traficul și durata sunt estimări locale. Pentru layout-ul A, volumele folosesc mediane istorice pe sector. ClimaANM citește efectiv cubul.",
+      "Continuă cu studiul climatic Tmax, vara 2025"
+    ]
+  },
+  {
+    "id": "climaanm-prut-jja-2025",
+    "parentId": "zarr-cloud-data",
+    "title": "Studiu climatic · Tmax în vara 2025",
+    "href": "zarr-cloud-data.html#studiu-climatic",
+    "keywords": [
+      "ClimaANM Tmax 2025",
+      "Tmax vara 2025",
+      "anomalia termică",
+      "JJA 2025",
+      "Prut",
+      "Iași"
+    ],
+    "description": "Compară vara 2025 cu normala verilor 1991–2020 pe grila ANM din nord-estul României, în sectorul Prutului. În fiecare celulă, indicatorul este media temperaturilor maxime zilnice din iunie, iulie și august (JJA).",
+    "paragraphs": [
+      "Studiu climatic · Tmax în vara 2025",
+      "Compară vara 2025 cu normala verilor 1991–2020 pe grila ANM din nord-estul României, în sectorul Prutului. În fiecare celulă, indicatorul este media temperaturilor maxime zilnice din iunie, iulie și august (JJA).",
+      "Înapoi la L12 · comparația chunk-urilor · Date și metode",
+      "Pornește de la același reper numerotat în hărțile A și B. Prezice dacă B − A va fi pozitiv, negativ sau zero, apoi deschide vederea Δ și verifică valorile. La reperul 3 verifică dacă există o diferență calculabilă.",
+      "A · Normala Tmax, JJA 1991–2020",
+      "B · Media Tmax, JJA 2025",
+      "Scară comună pentru A și B, în °C",
+      "Δ · Anomalia Tmax, JJA 2025 minus normala 1991–2020",
+      "Scară divergentă pentru Δ, cu zero neutru",
+      "Roșu înseamnă B mai mare decât A, albastru înseamnă B mai mic, iar tonul neutru marchează zero.",
+      "Hașură gri · celule fără date pe domeniul comun, inclusiv dincolo de marginea acoperirii ANM. Limitele de culoare cuprind toate valorile valide.",
+      "Reper",
+      "A (°C)",
+      "B (°C)",
+      "Δ (°C)",
+      "1 · Iași 27,605° E · 47,155° N",
+      "28,324",
+      "29,388",
+      "1,064",
+      "2 · Al doilea reper 27,615° E · 47,055° N",
+      "26,711",
+      "26,636",
+      "−0,075",
+      "3 · Marginea estică 27,775° E · 47,705° N",
+      "Fără date",
+      "La Iași, A este 28,324 °C, iar B este 29,388 °C. Δ este +1,064 °C. Vara 2025 a avut acolo maxime zilnice în medie mai ridicate față de normală. La reperul 2, Δ este −0,075 °C. Aceste abateri descriu un singur sezon. O tendință climatică se estimează dintr-o serie multianuală.",
+      "Date și metode",
+      "ClimaANM calculează mai întâi media Tmax din zilele valide ale fiecărei veri și fiecărei celule, apoi media pe ani a acelor valori sezoniere. O vară are 92 de zile. Un pixel sezonier intră în calcul cu cel puțin 83 de zile valide (90%). Motorul exclude sezoanele care depășesc frontiera datelor. În A, fiecare vară validă are aceeași pondere, iar verile lipsă sunt omise fără un prag separat de ani. B folosește doar vara 2025. Δ se calculează acolo unde ambele benzi au valori.",
+      "În GeoTIFF, normala A are 8.761 de celule valide. Dintre ele, 7.467 au valori și în B. Hărțile web afișează acest domeniu comun, iar banda 3 păstrează normala completă din fereastră.",
+      "Dreptunghi cerut: 26,65–27,85° E și 47,05–47,90° N. Fereastra raster aliniată de ClimaANM are 121 × 86 celule de 0,01°, în EPSG:4326, cu margini 26,65–27,86° E și 47,04–47,90° N. Nordul este sus. Cele trei imagini păstrează grila nativă, pixel cu pixel, fără reducerea rezoluției sau contururi externe.",
+      "Extragere pentru studiu la 10 decembrie 2026 din cubul anm-daily-grids (open-v1), cu Tmax disponibil până la 9 decembrie 2026. Date de la Administrația Națională de Meteorologie (ANM / MeteoRomania), cu procesare și găzduire UVT – EOCube.ro, CC BY 4.0. Colecția EOCube · CC BY 4.0",
+      "Software: Marius Budileanu, Clima ANM 1.1.0 (2026), rețeta 01_anomalie_termica. DOI 10.5281/zenodo.24622456",
+      "Descarcă și refă studiul",
+      "GeoTIFF cu cele trei benzi · 1 Δ, 2 B, 3 A",
+      "Stil QGIS QML pentru Δ",
+      "reproducere.json · Fișa ClimaANM cu aria și parametrii de rulare",
+      "Date și metode (RO/EN)",
+      "Deschide rasterul în QGIS. Păstrează QML în același dosar și încarcă stilul pentru banda 1 (Δ) din Layer Properties → Symbology, dacă este nevoie. Pentru refacere, în ClimaANM 1.1.0 folosește Încarcă fișă de reproducere în pagina Start sau comanda indicată în fișă, cu o cale către fișier."
     ]
   },
   {
@@ -7485,5 +7760,404 @@ window.CARTO_SEARCH_INDEX = [
       "Proiecții & CRS · Calitate și incertitudine · Licențe și atribuiri",
       "Interactivitatea necesită JavaScript. Metoda, limitele și navigarea rămân disponibile dacă JavaScript este dezactivat sau eșuează."
     ]
+  }
+];
+window.CARTO_SEARCH_GLOSSARY = [
+  {
+    "terms": [
+      "actualitate",
+      "temporal currency"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "acuratețe",
+      "accuracy"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "areal",
+      "area of occurrence"
+    ]
+  },
+  {
+    "terms": [
+      "asociere atributară",
+      "Join"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "asociere spațială",
+      "Spatial Join"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "atribut",
+      "attribute"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "calotă sferică",
+      "spherical cap"
+    ]
+  },
+  {
+    "terms": [
+      "cartodiagramă",
+      "cartodiagram"
+    ]
+  },
+  {
+    "terms": [
+      "cartogramă",
+      "choropleth map"
+    ]
+  },
+  {
+    "terms": [
+      "cerc mare",
+      "great circle"
+    ]
+  },
+  {
+    "terms": [
+      "cerc mic",
+      "small circle"
+    ]
+  },
+  {
+    "terms": [
+      "clasificare",
+      "classification"
+    ],
+    "lessonId": "method-choropleth"
+  },
+  {
+    "terms": [
+      "COG",
+      "Cloud Optimized GeoTIFF"
+    ],
+    "lessonId": "formats-interoperability"
+  },
+  {
+    "terms": [
+      "colatitudine",
+      "colatitude"
+    ]
+  },
+  {
+    "terms": [
+      "completitudine",
+      "completeness"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "consistență logică",
+      "logical consistency"
+    ],
+    "lessonId": "topology"
+  },
+  {
+    "terms": [
+      "datum"
+    ],
+    "lessonId": "earth-to-map"
+  },
+  {
+    "terms": [
+      "decupare",
+      "Clip"
+    ],
+    "lessonId": "T05"
+  },
+  {
+    "terms": [
+      "dreptunghi de încadrare",
+      "bounding box"
+    ],
+    "lessonId": "formats-interoperability"
+  },
+  {
+    "terms": [
+      "elipsoid",
+      "ellipsoid"
+    ],
+    "lessonId": "earth-to-map"
+  },
+  {
+    "terms": [
+      "entitate",
+      "feature"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "etichetă",
+      "label"
+    ],
+    "lessonId": "styling-labeling"
+  },
+  {
+    "terms": [
+      "extindere spațială",
+      "extent"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "fond calitativ",
+      "qualitative area map"
+    ]
+  },
+  {
+    "terms": [
+      "fus sferic",
+      "spherical lune"
+    ]
+  },
+  {
+    "terms": [
+      "generalizare",
+      "generalization"
+    ],
+    "lessonId": "map-definition"
+  },
+  {
+    "terms": [
+      "GeoJSON"
+    ],
+    "lessonId": "formats-interoperability"
+  },
+  {
+    "terms": [
+      "GeoPackage"
+    ],
+    "lessonId": "formats-interoperability"
+  },
+  {
+    "terms": [
+      "hartă",
+      "map"
+    ]
+  },
+  {
+    "terms": [
+      "incertitudine",
+      "uncertainty"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "intersecție",
+      "Intersection"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "istoricul prelucrării",
+      "lineage / provenance",
+      "lineage",
+      "provenance"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "izolinie",
+      "isoline"
+    ]
+  },
+  {
+    "terms": [
+      "latitudine",
+      "latitude"
+    ]
+  },
+  {
+    "terms": [
+      "linie de mișcare",
+      "flow line"
+    ]
+  },
+  {
+    "terms": [
+      "longitudine",
+      "longitude"
+    ]
+  },
+  {
+    "terms": [
+      "metadate",
+      "metadata"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "metoda punctului",
+      "dot density mapping"
+    ]
+  },
+  {
+    "terms": [
+      "NoData"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "NULL"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "pantă",
+      "Slope"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "pixel",
+      "pixel / cell",
+      "cell"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "precizie",
+      "precision"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "proiecție cartografică",
+      "map projection"
+    ]
+  },
+  {
+    "terms": [
+      "raster"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "reeșantionare",
+      "resampling"
+    ],
+    "lessonId": "T06"
+  },
+  {
+    "terms": [
+      "reproiectare",
+      "reprojection"
+    ],
+    "lessonId": "rectangular-coordinates"
+  },
+  {
+    "terms": [
+      "rețea cartografică",
+      "projected graticule"
+    ]
+  },
+  {
+    "terms": [
+      "rețea geografică",
+      "geographic graticule"
+    ]
+  },
+  {
+    "terms": [
+      "rezoluție",
+      "spatial resolution"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "scară",
+      "map scale"
+    ],
+    "lessonId": "map-exterior"
+  },
+  {
+    "terms": [
+      "simbologie",
+      "symbology"
+    ],
+    "lessonId": "styling-labeling"
+  },
+  {
+    "terms": [
+      "sistem de referință de coordonate",
+      "coordinate reference system (CRS)",
+      "coordinate reference system"
+    ],
+    "lessonId": "rectangular-coordinates"
+  },
+  {
+    "terms": [
+      "strat",
+      "layer"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "topologie",
+      "topology"
+    ],
+    "lessonId": "topology"
+  },
+  {
+    "terms": [
+      "trapez sferic",
+      "spherical trapezoid"
+    ]
+  },
+  {
+    "terms": [
+      "umbrirea reliefului",
+      "Hillshade"
+    ],
+    "lessonId": "raster-styling"
+  },
+  {
+    "terms": [
+      "vector"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "zonă sferică",
+      "spherical zone"
+    ]
+  },
+  {
+    "terms": [
+      "zonă tampon",
+      "Buffer"
+    ],
+    "lessonId": "geospatial-data"
   }
 ];

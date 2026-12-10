@@ -16,7 +16,7 @@ eq(model.activePath.length,24,'Approved full common path');
 ok(model.segments['T01@core'].available,'Approved core integrated in Lot 5.3');
 eq(JSON.parse(JSON.stringify(model.segments['T01@core'].anchors)),['t01-core'],'Core has a real target');
 const search={window:{}};vm.runInNewContext(fs.readFileSync(path.join(root,'data/search-index.js'),'utf8'),search);
-eq(search.window.CARTO_SEARCH_INDEX.length,90,'Canonical search inventory');
+eq(search.window.CARTO_SEARCH_INDEX.length,92,'Canonical search and section inventory');
 ok(!JSON.stringify(search.window.CARTO_SEARCH_INDEX).includes('L12 Zarr Cloud Data Lab rămâne planificat'),'No obsolete L12 claim in generated search');
 const generated=fs.readFileSync(path.join(root,'tutorials/t01.html'),'utf8');
 for(const obsolete of ['Și un cadru EPSG:4326 poate avea scară grafică în km','Și un cadru geografic poate avea scară în km','EPSG:4326 poate avea scară grafică folosind unități și metodă de calcul adecvate']){

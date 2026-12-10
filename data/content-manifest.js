@@ -19,7 +19,7 @@ window.CARTO_CONTENT = {
     { id: 'methods', number: 4, label: '4. METODE DE REPREZENTARE', lessons: ['method-diagrams','method-choropleth','method-cartodiagram','method-signs','method-areas','method-qualitative','method-flows','method-isolines','method-dots','relief-models'] },
     { id: 'geospatial-data', label: '5. DATE GEOSPAȚIALE', lessons: ['geospatial-data'] },
     { id: 'analysis', label: '6. ANALIZA DATELOR GEOSPAȚIALE', lessons: ['analysis'] },
-    { id: 'practice', label: '7. ATELIERE QGIS · PRACTICĂ', lessons: ['tutorials','T01','T02','T03','T04','T05','T06','workflow'] },
+    { id: 'practice', label: '7. ATELIERE QGIS · PRACTICĂ', lessons: ['tutorials','T01','T02','T03','T04','T05','T06','T07','workflow'] },
     { id: 'challenges', label: 'PROVOCĂRI GIS · PRACTICĂ', lessons: ['challenges'] }
   ],
   lessons: [
@@ -37,6 +37,7 @@ window.CARTO_CONTENT = {
     { id:'T04', source_section:'', title:'T04 · Baze sportive', part:'Ateliere QGIS', href:'tutorials/t04.html', source_pages:[], figures:[], keywords:['T04','baze sportive','stare','proprietate','categorized','filtru'], status:'implemented' },
     { id:'T05', source_section:'', title:'T05 · Populație și servicii publice', part:'Ateliere QGIS', href:'tutorials/t05.html', source_pages:[], figures:[], keywords:['T05','grid','CRS','EPSG:3844','EPSG:4326','Clip','populație','servicii'], status:'implemented' },
     { id:'T06', source_section:'', title:'T06 · Relief și pierdere forestieră', part:'Ateliere QGIS', href:'tutorials/t06.html', source_pages:[], figures:[], keywords:['T06','Suceava','raster','DEM','hillshade','forest loss','Clip Raster by Mask Layer'], status:'implemented' },
+    { id:'T07', source_section:'', title:'T07 · Proximitate și overlay', part:'Ateliere QGIS', href:'tutorials/t07.html', source_pages:[], figures:[], keywords:['T07','Orașul Atlas','proximitate','overlay','buffer','dizolvare','intersecție','ponderare areală','Stereo 70'], status:'implemented' },
     { id:'workflow', source_section:'', title:'Fluxul de lucru în QGIS', part:'Practică', href:'workflow.html', source_pages:[], figures:[], keywords:['flux','QGIS','date','CRS','atribute','filtrare','processing','simbolizare','layout','export'], status:'implemented' },
     { id:'coordinates', source_section:'2.1', title:'Coordonatele geografice', short_title:'Coordonatele geografice', part:'Generalități', href:'coordinates.html', source_pages:[{printed:'19–21',pdf:'21–23'}], figures:[{number:'Fig. 10',page:20,caption:'Coordonatele geografice'}], content_types:['concept','figură','formulă','exercițiu','context istoric'], interactive_components:['globe','coordinate-converter','prime-meridian-table','quiz'], qgis_correspondence:true, modern_sources_status:'verified', status:'implemented', theme:'coordonate', keywords:['longitudine','latitudine','colatitudine','meridian origine','Greenwich','DMS'] },
     { id:'rectangular-coordinates', source_section:'', title:'Coordonatele rectangulare', short_title:'Coordonatele rectangulare', part:'Extensie contemporană', href:'lesson.html?id=rectangular-coordinates', source_pages:[], figures:[], content_types:['concept','exemplu','qgis'], interactive_components:['metric-grid','crs-catalogue','zone-selector','transform-lab'], qgis_correspondence:true, modern_sources_status:'verified', status:'implemented', theme:'coordonate', keywords:['coordonate rectangulare','easting','northing','CRS','EPSG','Stereo70','UTM','transformare'] },
@@ -87,7 +88,7 @@ window.CARTO_CONTENT = {
 
 const cartoLessonsById = Object.fromEntries(window.CARTO_CONTENT.lessons.map(lesson => [lesson.id, lesson]));
 for (const lesson of window.CARTO_CONTENT.lessons) {
-  if (!['analysis','tutorials','workflow'].includes(lesson.id) && !/^T0[1-6]$/.test(lesson.id)) continue;
+  if (!['analysis','tutorials','workflow'].includes(lesson.id) && !/^T0[1-7]$/.test(lesson.id)) continue;
   lesson.content_types ??= lesson.id==='analysis'?['concept','qgis']:['tutorial'];
   lesson.interactive_components ??= [];
   lesson.qgis_correspondence ??= true;
@@ -233,7 +234,7 @@ window.CARTO_CONTENT.companion.p07=['zarr-cloud-data','georeferencing-lab'];
   chapters.forEach((group,index)=>{
     group.number=index+1;group.kind='chapter';
     const theory=content.lessons.filter(l=>l.editorial_number?.startsWith((index+1)+'.')).sort((a,b)=>Number(a.editorial_number.split('.')[1])-Number(b.editorial_number.split('.')[1])).map(l=>l.id);
-    group.lessons = index<4 ? theory : index===4 ? ['geospatial-data'] : index===5 ? ['analysis'] : ['tutorials','workflow','T01','T02','T03','T04','T05','T06','final-project'];
+    group.lessons = index<4 ? theory : index===4 ? ['geospatial-data'] : index===5 ? ['analysis'] : ['tutorials','workflow','T01','T02','T03','T04','T05','T06','T07','final-project'];
     if(group.id==='methods')group.lessons.push('transparency-blending');
     group.laboratories=labs[group.id].map(labId);group.lessons.push(...group.laboratories);
     if(group.id==='analysis')group.lessons.push('challenges');
@@ -249,7 +250,7 @@ window.CARTO_CONTENT.companion.p07=['zarr-cloud-data','georeferencing-lab'];
     lesson.source_part=lesson.part;
     lesson.canonicalSection=group?.id||null;
     lesson.navigationOrder=group?.lessons.indexOf(lesson.id)??null;
-    lesson.kind=lesson.lab_id?(lesson.id==='analysis'?'mixed':'laboratory'):/^T0[1-6]$/.test(lesson.id)?'workshop':lesson.editorial_number||lesson.id==='geospatial-data'?'lesson':lesson.id==='final-project'?'project':lesson.id==='workflow'||lesson.id==='transparency-blending'?'extension':lesson.id==='challenges'?'collection':'reference';
+    lesson.kind=lesson.lab_id?(lesson.id==='analysis'?'mixed':'laboratory'):/^T0[1-7]$/.test(lesson.id)?'workshop':lesson.editorial_number||lesson.id==='geospatial-data'?'lesson':lesson.id==='final-project'?'project':lesson.id==='workflow'||lesson.id==='transparency-blending'?'extension':lesson.id==='challenges'?'collection':'reference';
     lesson.thematicLabel=group?.label||'Orientare';
     lesson.editorial_part=group?.kind==='chapter'?group.label:undefined;
     if(lesson.companion?.category?.startsWith('Laborator v3'))lesson.companion.category='Laborator interactiv';

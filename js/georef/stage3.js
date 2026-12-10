@@ -3,7 +3,7 @@
 // punctul recomandat, curba RMSE față de eroarea reală și exportul PNG + world file.
 import { Viewer } from './viewer.js';
 import { TRANSFORMS, fitTransform } from './transforms.js';
-import { evaluate, denseTruth } from './diagnose.js';
+import { evaluate, denseTruth, compareErrorMagnitudes } from './diagnose.js';
 import { frameRaster, rectify, worldFile, drawMorph, jacobian, monteCarlo, convexHull, inverseConsistency } from './rectify.js';
 
 const $ = (s) => document.querySelector(s);
@@ -84,7 +84,7 @@ export function createStage3(get, hooks) {
     if(!model||key!==checkKey){checkKey=key;inverseCheck=model?inverseConsistency(model,Rfull,denseTruth(scene).map(p=>[p.col,-p.row])):null;}
     ev.inverseCheck=inverseCheck;
     for(const id of ["#x-png","#x-pgw","#x-copy","#r-play","#go-rect"])$(id).disabled=!model||!inverseCheck?.safe;
-    const ck = key + '|' + store.undoStack.length;
+    const ck = JSON.stringify([key, store.points, store.undoStack.length, window.CARTO_P07?.lang]);
     if (ck !== chartKey) { chartKey = ck; renderChart(); }
     if (!model) { rectCanvas = null; rasterKey = ''; mc = null; nextBest = null; mcKey = ''; v.setSource(null); renderInfo(); return; }
     runMC();
@@ -343,6 +343,19 @@ export function createStage3(get, hooks) {
     const ink = cssVar('--ink'), muted = cssVar('--muted'), line = cssVar('--line');
     const dark = (document.documentElement.dataset.theme === 'dark') || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
     const COLS = dark ? ['#2a9fc6', '#8e72e0', '#ec4a87'] : ['#0a7fa8', '#6b4fbf', '#d81b60'];
+    const last = series.at(-1);
+    const comparison = compareErrorMagnitudes(last?.rmse,last?.truth);
+    const descriptions = {
+      missing: 'Comparația cere o ajustare validă și un eșantion de referință al simulării.',
+      bothZero: 'RMSE la GCP și eroarea reală medie sunt practic zero pentru această simulare.',
+      fitZero: 'RMSE la GCP este practic zero. Simularea arată totuși eroare între punctele de control.',
+      truthZero: 'Eroarea reală medie este practic zero. RMSE la GCP măsoară abaterile față de coordonatele introduse.',
+      comparable: 'RMSE la GCP și eroarea reală medie au același ordin de mărime în această simulare.',
+      fitHigher: `RMSE la GCP este de ${nf(comparison.ratio,1)} ori mai mare decât eroarea reală medie.`,
+      truthHigher: `Eroarea reală medie este de ${nf(comparison.ratio,1)} ori mai mare decât RMSE la GCP.`
+    };
+    $('#chart-note').textContent = descriptions[comparison.kind]
+      + (Number.isFinite(last?.chk) ? '' : ' RMSE de verificare este indisponibil fără puncte independente cu coordonate.');
     const vals = series.flatMap(s => [s.rmse, s.chk, s.truth]).filter(x => Number.isFinite(x) && x > 0);
     if (!vals.length) { c.fillStyle = muted; c.font = '14px MapSans, sans-serif'; c.fillText('Graficul apare după primele puncte cu coordonate.', padL, H / 2); return; }
     let lo = Math.pow(10, Math.floor(Math.log10(Math.min(...vals)))), hi = Math.pow(10, Math.ceil(Math.log10(Math.max(...vals))));
@@ -396,15 +409,7 @@ export function createStage3(get, hooks) {
       chartHover = best; drawChart();
     };
     cv.onpointerleave = () => { chartHover = null; drawChart(); };
-    // the divergence sentence
-    const last = series[series.length - 1];
-    const note = $('#chart-note');
-    if (last && last.rmse >= 0 && last.truth > 0) {
-      const ratio = last.truth / Math.max(last.rmse, 1e-6);
-      note.textContent = last.rmse < 1e-6 ? 'RMSE este zero, deci nu spune nimic despre calitatea rectificării: uită-te la eroarea reală și la punctele de verificare.'
-        : ratio > 3 ? `Eroarea reală este de ${nf(ratio, 1)} ori mai mare decât RMSE: punctele sunt potrivite bine, dar spațiul dintre ele nu.`
-          : 'RMSE și eroarea reală sunt apropiate: reziduurile spun, de data aceasta, adevărul despre rectificare.';
-    } else note.textContent = '';
+
   }
 
   async function exportPNG() {

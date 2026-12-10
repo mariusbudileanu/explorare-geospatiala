@@ -6,6 +6,13 @@ function validateLearning(content,model,operations=[]) {
   const alias=id=>content.lessons.find(l=>l.id===id)?.canonical_id;
   const exists=id=>ids.has(id)||Object.hasOwn(segments,id);
   const checkRef=(id,owner)=>{if(!exists(id))fail(`Unknown ID ${id} in ${owner}`);if(alias(id))fail(`Alias ${id} in ${owner}`);};
+  const unitCodes=new Set();
+  for(const unit of model.orientationUnits||[]){
+    if(unitCodes.has(unit.code))fail('Duplicate orientation unit '+unit.code);
+    unitCodes.add(unit.code);
+    checkRef(unit.ref,unit.code);
+    if(unit.practice)checkRef(unit.practice,unit.code);
+  }
   const nodes={...model.items,...segments};
   for(const [id,item] of Object.entries(nodes)){
     if(!exists(id))fail('Unknown learning item '+id);

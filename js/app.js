@@ -44,7 +44,15 @@
   setNav(narrow.matches);
   document.body.classList.add('nav-enhanced');
   narrow.addEventListener('change', event => setNav(event.matches));
-  $('#nav-toggle').addEventListener('click', () => setNav(!document.body.classList.contains('nav-collapsed')));
+  const toggle = $('#nav-toggle');
+  toggle.addEventListener('click', event => {
+    const wasCollapsed = document.body.classList.contains('nav-collapsed');
+    setNav(!wasCollapsed);
+    if (narrow.matches && wasCollapsed && event.detail === 0) $('#chapter-nav a')?.focus();
+  });
+  $('#sidebar')?.addEventListener('focusout', event => {
+    if (narrow.matches && event.relatedTarget !== toggle && !event.currentTarget.contains(event.relatedTarget)) setNav(true);
+  });
   $('#chapter-nav').addEventListener('click', event => { if (event.target.closest('a') && narrow.matches) setNav(true); });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && narrow.matches && !document.body.classList.contains('nav-collapsed')) { setNav(true); $('#nav-toggle').focus(); } });
   function setTheme(dark) {

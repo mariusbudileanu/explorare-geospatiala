@@ -21,6 +21,11 @@ const refs=JSON.parse(read('tests/qa/p03-reference.json'));let maxTerrainError=0
 for(const v of refs.terrain){const grid=M.terrainGrid('flat'),z=grid.values;for(let r=0;r<7;r++)for(let x=0;x<7;x++)z[r*7+x]=100+v.gx*x*30-v.gy*r*30;const a=R.horn(grid,true),i=24,degree=a.values[i]*180/Math.PI,percent=Math.tan(a.values[i])*100,aspect=Math.hypot(a.east[i],a.north[i])<1e-12?null:(Math.atan2(-a.east[i],-a.north[i])*180/Math.PI+360)%360,shade=S.illumination(a.east[i],a.north[i],v.azimuth,v.altitude);for(const [actual,expected] of [[degree,v.degrees],[percent,v.percent],[shade,v.shade]]){near(actual,expected,1e-10,'Independent terrain gradient/lighting');maxTerrainError=Math.max(maxTerrainError,Math.abs(actual-expected));}if(v.aspect===null)eq(aspect,null,'Flat aspect undefined');else near(aspect,v.aspect,1e-10,'Downslope azimuth');}
 const plane=M.terrain('plane',1,false);near(plane.percent[24],100*Math.hypot(.1,.2),1e-10,'Plane gradient 0.1 / 0.2 expressed as percent');
 near(plane.aspect[24],206.565051177078,1e-10,'Public model downslope southwest');near(M.terrain('plane',2,false).percent[24],2*plane.percent[24],1e-10,'Declared vertical exaggeration scales gradient');
+const exaggerated=M.terrain('plane',2,false);
+eq([plane.grid.values[24],exaggerated.grid.values[24]],[91,91],'ERR-031: centre remains 91 m at 1× and 2×');
+eq(Array.from(exaggerated.grid.values),Array.from(plane.grid.values),'All source elevations remain invariant');
+for(const method of ['nearest','bilinear'])eq(M.resample(exaggerated.grid,method),M.resample(plane.grid,method),'Elevation resampling invariant '+method);
+ok(Math.abs(exaggerated.shade[24]-plane.shade[24])>1,'Hillshade changes with exaggerated derivatives');
 eq(plane.degrees[0],null,'Horn boundary unknown');eq(M.terrain('flat',1,false).aspect[24],null,'UI flat aspect');eq(M.terrain('plane',1,true).degrees[24],null,'NoData centre');eq(M.terrain('plane',1,true).degrees[16],null,'NoData neighbor');
 const grid=M.terrainGrid('plane');near(R.bilinear(grid,Array.from(grid.values),60,150),95.5,1e-10,'Independent bilinear linear plane');eq(M.resample(grid).length,144,'Resampled output shape');eq(M.resample(grid,'bilinear')[0],null,'Bilinear unsupported boundary');throws(()=>M.resample(M.terrainGrid('categories'),'bilinear',true),'No categorical interpolation');throws(()=>M.resample({...grid,width:8}),'Reject unsupported resampling grid');
 eq(M.terrain('categories',1,false).degrees,Array(49).fill(null),'Category codes never produce physical slope');
@@ -42,6 +47,7 @@ const server=http.createServer((req,res)=>{const rel=decodeURIComponent(new URL(
 (async()=>{await new Promise(r=>server.listen(0,'127.0.0.1',r));const base=`http://127.0.0.1:${server.address().port}/explorare-geospatiala/`,browser=await playwright().chromium.launch(browserOptions()),out=path.join(root,'tmp/qa/p03'),errors=[],missing=[],external=[],timings=[];fs.mkdirSync(out,{recursive:true});const routes={L01:'scale-resolution.html',L05:'classification-lab.html',L11:'raster-styling.html',L14:'analysis.html'},layouts=[];
 try{
  for(const [id,route] of Object.entries(routes)){
+  if(process.argv.includes('--lot1') && id!=='L11')continue;
   const page=await browser.newPage();page.on('pageerror',e=>errors.push(id+': '+e.message));page.on('response',r=>{if(r.url().startsWith(base)&&r.status()>=400)missing.push(r.url());});page.on('request',r=>{if(!r.url().startsWith(base)&&!r.url().startsWith('data:'))external.push(r.url());});
   await page.goto(base+route);const s=page.locator('[data-p03-lab='+id+']');await s.locator('.p03-interactive').waitFor({state:'visible',timeout:5000}).catch(async()=>{throw Error(id+' init '+await s.locator('.p03-fallback').innerText()+' '+errors.join(' | '));});await inspectNavigation(page,manifest(),base);checks++;
   await s.locator('[data-key=lang]').selectOption('en');eq(await s.getAttribute('lang'),'en','RO/EN scope');ok((await s.locator('[data-p03-text=method]').innerText()).length>70,'Translated method');
@@ -52,6 +58,21 @@ try{
    await s.locator('[data-key=values]').fill('[1]');await s.locator('[data-action=apply]').click();ok((await s.locator('.p03-error').innerText()).length>0,'Bounded data validation');await s.locator('[data-key=preset]').selectOption('uniform');eq(await s.locator('.p03-error').innerText(),'','Valid restore clears error');
   }
   if(id==='L11'){
+   const contour=()=>s.locator('.p03-results tbody tr').evaluateAll(rows=>Object.fromEntries(rows.map(row=>[row.cells[0].textContent,row.cells[1].textContent])));
+   await s.locator('[data-key=scene]').selectOption('plane');
+   await s.locator('[data-key=output]').selectOption('elevation');
+   await s.locator('[data-cell="24"]').click();
+   await s.locator('[data-key=z]').fill('1');await s.locator('[data-action=apply]').click();
+   const one=await contour();
+   await s.locator('[data-key=z]').fill('2');await s.locator('[data-action=apply]').click();
+   const two=await contour();
+   eq(one['Elevation / code'],two['Elevation / code'],'ERR-031 actual centre text invariant');
+   near(Number(one['Elevation / code']),91,1e-10,'ERR-031 actual centre remains 91 m');
+   eq(one['3×3 neighbours (rows N→S)'],two['3×3 neighbours (rows N→S)'],'Actual inspector neighbours invariant');
+   ok(one.Slope!==two.Slope&&one.Hillshade!==two.Hillshade,'Visible derived values respond to exaggeration');
+   console.log(JSON.stringify({ERR031:{one,two,downloadControls:await s.locator('[download]').count()}}));
+   if(process.argv.includes('--lot1')){eq(errors,[],'No runtime errors');return;}
+
    for(const scene of ['hill','flat','categories','plane']){await s.locator('[data-key=scene]').selectOption(scene);eq(await s.locator('.p03-error').innerText(),'','Terrain '+scene);if(scene==='categories')eq(await s.locator('[data-key=resampling] option').count(),1,'Category nearest only');}
    await s.locator('[data-key=output]').selectOption('aspect');await s.locator('[data-key=resampling]').selectOption('bilinear');await s.locator('[data-key=hole]').selectOption('true');await s.locator('[data-cell="24"]').focus();await page.keyboard.press('Enter');ok((await s.locator('.p03-results').innerText()).includes('NoData'),'NoData inspection');
   }

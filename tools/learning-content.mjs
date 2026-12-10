@@ -6,7 +6,7 @@ import {validateLearning} from './validate-learning.cjs';
 import {decorateNavigation} from './navigation-content.mjs';
 export function buildLearning(root,{check=false}={}) {
   const context={window:{}};vm.createContext(context);
-  for(const file of ['data/content-manifest.js','data/glossary.js','data/learning-model.js','data/learning-pages.js','data/p01-content.js','data/p02-content.js','data/p03-content.js','data/p04-content.js','data/p05-content.js','data/p06-content.js','data/diagnostic-scenes.js','js/diagnostic-content.js','js/learning.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+  for(const file of ['data/content-manifest.js','data/glossary.js','data/learning-model.js','data/learning-pages.js','data/p01-content.js','data/p02-content.js','data/p03-content.js','data/lesson-supplements.js','data/p04-content.js','data/p05-content.js','data/p06-content.js','data/diagnostic-scenes.js','js/diagnostic-content.js','js/learning.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
   const {CARTO_CONTENT:manifest,CARTO_LEARNING:model,CARTO_LEARNING_UI:ui,CARTO_LEARNING_PAGES:pages}=context.window;
   const graphErrors=validateLearning(manifest,model,JSON.parse(fs.readFileSync(path.join(root,'data/processing-operations.json'),'utf8')));
   if(graphErrors.length)throw Error(graphErrors.join('\n'));
@@ -146,7 +146,7 @@ export function buildLearning(root,{check=false}={}) {
     if(id==='T01')html=html.replace('</section><!-- workshop-core:end -->',ui.scopeTail('T01@core',prefix)+'</section><!-- workshop-core:end -->');
 
     if(id==='earth-to-map')html=html.replace(/<nav class="geo-next"[^>]*>[\s\S]*?<\/nav>/g,'');
-    if(id==='home')return html.replace(/(<section class="overview-section")/,mark('home',ui.companionHome()+ui.home())+'$1');
+    if(id==='home')return html.replace(/(<section class="overview-section")/,mark('home',ui.home()+ui.companionHome())+'$1');
     if(['digital-companion','gis-lab'].includes(id))return html;
     if(!model.items[id]||(!model.items[id].level&&!manifest.chapterFor(id)))return html;
     const main=html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];if(!main)throw Error('Missing main: '+id);
@@ -162,8 +162,13 @@ export function buildLearning(root,{check=false}={}) {
   for(const [id,page] of Object.entries(pages)){
     const record=manifest.lessons.find(l=>l.id===id);
     const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    let body=page.body.replace('{{levels}}',ui.levels()).replace('{{stages}}',ui.stages()).replace('{{inventory}}',ui.inventory()).replace('{{glossary}}',ui.glossary());
+    let body=page.body.replace('{{levels}}',ui.levels()).replace('{{stages}}',ui.stages()).replace('{{reading-guide}}',ui.readingGuide()).replace('{{orientation}}',ui.orientation()).replace('{{inventory}}',ui.inventory()).replace('{{glossary}}',ui.glossary());
     body=body.replace('{{companion-hub}}',ui.companionHub()).replace('{{branches}}',ui.branches());
+    if(id==='scale-resolution'){
+      const experiment=context.window.CARTO_LESSON_SUPPLEMENTS.scaleExperiment;
+      body=body.replace('<p class="p03-fallback">',experiment('before')+'<p class="p03-fallback">');
+      body=body.replace('data-search-exclude hidden></div>', 'data-search-exclude hidden></div>'+experiment('after'));
+    }
     if(body.includes('{{diagnostic-content}}'))body=body.replace('{{diagnostic-content}}',context.window.CARTO_DIAGNOSTIC_CONTENT.content());
     body=body.replace(/\{\{operation:([\w-]+)\}\}/g,(_,id)=>{const op=JSON.parse(fs.readFileSync(path.join(root,'data/processing-operations.json'),'utf8')).find(o=>o.id===id&&o.qgis_url);if(!op)throw Error('Unknown project operation '+id);return '<a data-project-operation="'+id+'" href="geospatial-data.html?operation='+id+'">'+escape(op.name_ro)+'</a> (<a href="'+escape(op.qgis_url)+'" target="_blank" rel="noopener noreferrer">documentația QGIS</a>)';});
     body=body.replace(/\{\{prepare:(medical|population|raster)\}\}/g,(_,name)=>ui.projectPreparation(name));
@@ -182,6 +187,7 @@ export function buildLearning(root,{check=false}={}) {
     const item=manifest.lessons.find(l=>l.href===file),id=item?.id;
     // Query-selected lessons receive the same markup after their existing renderer.
     let html=id==='coordinates'?original.replace('<body>','<body data-page-id="coordinates">'):original;
+    if(file==='lesson.html')html=html.replace(/<!-- reading-guide:start -->[\s\S]*?<!-- reading-guide:end -->/,'<!-- reading-guide:start -->'+ui.readingGuide()+'<!-- reading-guide:end -->');
     if(id==='styling-labeling'){
       html=html.replace(/<!-- map-design-entry:start -->[\s\S]*?<!-- map-design-entry:end -->/,'');
       html=html.replace(/<!-- map-design:start -->[\s\S]*?<!-- map-design:end -->/,'');
@@ -202,7 +208,14 @@ export function buildLearning(root,{check=false}={}) {
       });
       if(sections!==1)throw Error('Missing or duplicate workshop level section: '+id);
     }
-    if(id==='tutorials')html=html.replace(/(<div class="workshop-card-top"><span class="workshop-id">)(T0[1-6])(<\/span><span>)[^<]+( · [^<]+<\/span>)/g,(_,a,key,b,d)=>a+key+b+model.levels[model.items[key].level].label+d);
+    if(id==='analysis'||id==='geospatial-data'){
+      html=html.replace(/<!-- atlas-workshop:start -->[\s\S]*?<!-- atlas-workshop:end -->/g,'');
+      const link='<p><a href="tutorials/t07.html">T07 · Proximitate și overlay</a> aplică bufferul, dizolvarea și intersecția la grila sintetică a Orașului Atlas.</p>';
+      const anchor=id==='analysis'?'operatii':'vector-lab';
+      const section=new RegExp('(<section\\b[^>]*id="'+anchor+'"[^>]*>[\\s\\S]*?)(</section>)');
+      html=html.replace(section,(_,body,end)=>body+'<!-- atlas-workshop:start -->'+link+'<!-- atlas-workshop:end -->'+end);
+    }
+    if(id==='tutorials')html=html.replace(/(<div class="workshop-card-top"><span class="workshop-id">)(T0[1-7])(<\/span><span>)[^<]+( · [^<]+<\/span>)/g,(_,a,key,b,d)=>a+key+b+model.levels[model.items[key].level].label+d);
     write(file,p07(p06(p05(p04(p03(p02(p01(insert(assets(html,prefix),id,prefix),id),id),id),id),id),id),id));
   }
 }

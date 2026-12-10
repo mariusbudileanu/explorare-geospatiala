@@ -29,7 +29,7 @@ from osgeo import ogr, osr, gdal
 
 sys.stdout.reconfigure(encoding="utf-8")
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "tmp/qa/lot52"
+OUT = Path(os.environ.get("QA_LOT52_OUTPUT", ROOT / "tmp/qa/lot52"))
 SOURCES = Path(sys.argv[1]) if len(sys.argv) > 1 and not sys.argv[1].startswith("--") else OUT / "sources"
 OUT.mkdir(parents=True, exist_ok=True)
 app = QgsApplication([], False)
@@ -252,6 +252,98 @@ def verify_suceava(data_root, project):
     return {"status": "PASS representative original-data ROI, not full-county recomputation or GUI3.44", "original_files": before, "metadata": metadata, "extent": extent, "grid": "200x200; 30m; EPSG:3844", "loss_2013_2014_pixels": int(reference.sum()), "valid_no_loss_pixels": int((arrays["loss"] == 0).sum()), "mapped_pixel_area_m2": 900, "interpretation": "Descriptive mapped cells, not an unbiased estimate of true forest loss; no causality/legal conclusion", "reprojection": "Sources already EPSG:3844; Warp aligns grids, not a test of the upstream geographic-to-Stereo70 conversion", "datamask": "Hansen separate datamask not present locally; no-loss0 is not proof of valid mapped land without that mask"}
 
 
+def verify_course_layout(project, name, layers, frame_layer=None):
+    """Compare a projected kilometre and the exported scale-bar segment."""
+    import numpy as np
+    from qgis.PyQt.QtGui import QImage
+    from qgis.core import QgsLineSymbol, QgsDistanceArea, QgsRectangle, QgsSingleSymbolRenderer
+    target = QgsCoordinateReferenceSystem("EPSG:3844")
+    project.setCrs(target)
+    project.setEllipsoid("NONE")
+    frame_layer = frame_layer or layers[0]
+    transform = QgsCoordinateTransform(frame_layer.crs(), target, project)
+    extent = transform.transformBoundingBox(frame_layer.extent())
+    centre = extent.center()
+    a = QgsPointXY(centre.x()-500, centre.y())
+    b = QgsPointXY(centre.x()+500, centre.y())
+    distance = QgsDistanceArea()
+    distance.setSourceCrs(project.crs(),project.transformContext())
+    distance.setEllipsoid("NONE")
+    measured = distance.measureLine(a,b)
+    check(abs(measured-1000)<1e-8, name + " planimetric distance in metres")
+
+    ref_color, bar_color = "#ab00dc", "#003ddc"
+    reference = QgsVectorLayer("LineString?crs=EPSG:3844", "Probă · segment planimetric 1 km", "memory")
+    line = QgsFeature(reference.fields())
+    line.setGeometry(QgsGeometry.fromPolylineXY([a,b]))
+    reference.dataProvider().addFeatures([line])
+    reference.setRenderer(QgsSingleSymbolRenderer(QgsLineSymbol.createSimple({
+        "line_color":ref_color,"line_width":"0.5","capstyle":"flat"
+    })))
+    layout = QgsLayout(project)
+    layout.initializeDefaults()
+    layout.pageCollection().pages()[0].setPageSize("A4",QgsLayoutItemPage.Landscape)
+    item = QgsLayoutItemMap(layout)
+    item.setCrs(target)
+    item.setLayers([reference,*layers])
+    item.setKeepLayerSet(True)
+    layout.addLayoutItem(item)
+    item.attemptMove(QgsLayoutPoint(15,18))
+    item.attemptResize(QgsLayoutSize(267,145))
+    extent.scale(1.13)
+    item.zoomToExtent(extent)
+    check(item.crs().authid()=="EPSG:3844", name + " map frame CRS")
+
+    scale = QgsLayoutItemScaleBar(layout)
+    scale.setStyle("Single Box")
+    scale.setLinkedMap(item)
+    scale.setUnits(Qgis.DistanceUnit.Kilometers)
+    scale.setUnitsPerSegment(1)
+    scale.setNumberOfSegments(2)
+    scale.setNumberOfSegmentsLeft(0)
+    scale.setUnitLabel("km")
+    scale.setFillColor(QColor(bar_color))
+    scale.setFillColor2(QColor(bar_color))
+    scale.setFont(layout_font)
+    layout.addLayoutItem(scale)
+    scale.attemptMove(QgsLayoutPoint(15,170))
+    title = QgsLayoutItemLabel(layout)
+    title.setText(name+" · probă de scară Stereo70. Segmentul violet reprezintă 1.000 m în plan.")
+    title.setFont(layout_font)
+    layout.addLayoutItem(title)
+    title.adjustSizeToText()
+    title.attemptMove(QgsLayoutPoint(15,8))
+
+    output=OUT/"course-layouts"
+    output.mkdir(exist_ok=True)
+    exporter=QgsLayoutExporter(layout)
+    image_settings=QgsLayoutExporter.ImageExportSettings()
+    image_settings.dpi=220
+    png=output/(name.lower()+"-3844.png")
+    pdf=output/(name.lower()+"-3844.pdf")
+    check(exporter.exportToImage(str(png),image_settings)==QgsLayoutExporter.Success,name+" PNG export")
+    check(exporter.exportToPdf(str(pdf),QgsLayoutExporter.PdfExportSettings())==QgsLayoutExporter.Success,name+" PDF export")
+    image=QImage(str(png)).convertToFormat(QImage.Format_RGB32)
+    ptr=image.bits(); ptr.setsize(image.bytesPerLine()*image.height())
+    bgra=np.frombuffer(ptr,np.uint8).reshape((image.height(),image.width(),4))
+    def width(color,y0,y1):
+        rgb=QColor(color)
+        selected=bgra[y0:y1,:,:3]
+        _,xs=np.where(np.all(np.abs(selected.astype(np.int16)-[rgb.blue(),rgb.green(),rgb.red()])<=3,axis=-1))
+        check(xs.size>0, name+" inspect exported colour "+color)
+        return int(xs.max()-xs.min()+1)
+    ppm=image_settings.dpi/25.4
+    reference_px=width(ref_color,int(18*ppm),int(163*ppm))
+    scale_px=width(bar_color,int(169*ppm),int(196*ppm))/2
+    expected_px=(267/item.extent().width())*1000*ppm
+    check(abs(reference_px-expected_px)<=3 and abs(scale_px-expected_px)<=3,name+" exported 1 km segment within 3 px")
+    return dict(sources=[{"layer":layer.name(),"crs":layer.crs().authid()} for layer in layers],
+        project=project.crs().authid(),frame=item.crs().authid(),method="planimetric in metres",
+        reference_m=1000,measured_m=measured,segment_km=scale.unitsPerSegment(),segments=scale.numberOfSegments(),
+        map_extent_width_m=item.extent().width(),map_scale=item.scale(),dpi=image_settings.dpi,
+        expected_px=expected_px,exported_reference_px=reference_px,exported_scale_segment_px=scale_px,tolerance_px=3,
+        png=png.name,pdf=pdf.name)
+
 def run_checks():
     print("PyQGIS ready", flush=True)
     before = {p: hashlib.sha256(p.read_bytes()).hexdigest() for p in SOURCES.rglob("*.gpkg")}
@@ -393,6 +485,14 @@ def run_checks():
     check(len(areas) == 157 and all(v is not None and math.isfinite(v) and v >= 0 for v in areas), "Metric hectares on original sports polygons")
     report["T04"] = {"features": 157, "states": dict(collections.Counter(f["Stare"] for f in sports.getFeatures())), "ownership": dict(collections.Counter(f["Tip proprietate"] for f in sports.getFeatures())), "area_ha_range": [min(areas), max(areas)]}
 
+    medical_boundary = load("medical","Limita_IF")
+    sports_boundary = load("sports","Limită Administrativă")
+    report["course_layouts"] = {
+        "T02": verify_course_layout(project,"T02",[catchment,school,boundary]),
+        "T03": verify_course_layout(project,"T03",[hospitals,secondary,load("medical","Cabinete Medicină de Familie (Primary Care)"),medical_boundary],medical_boundary),
+        "T04": verify_course_layout(project,"T04",[sports,sports_boundary],sports_boundary),
+    }
+    print(json.dumps(report["course_layouts"],ensure_ascii=False),flush=True)
     print("T02-T04 PASS", flush=True)
     # Original national grid, but processing/attribute checks are scoped to București.
     census_file = SOURCES / "census2021-original.gpkg"

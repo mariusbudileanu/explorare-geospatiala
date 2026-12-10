@@ -293,7 +293,7 @@ function renderSummary() {
   const warn = [];
   if (!ev.model) warn.push(ev.msg || 'Transformarea nu poate fi calculată.');
   else if (ev.redundancy === 0 && state.type !== 'tps') warn.push('Redundanță zero: transformarea trece exact prin puncte, iar RMSE = 0 nu măsoară nimic. Adaugă puncte.');
-  else if (state.type === 'tps') warn.push('TPS trece exact prin toate GCP-urile: RMSE este mereu 0. Judecă rezultatul doar după punctele de verificare.');
+  else if (state.type === 'tps') warn.push('TPS interpolează GCP-urile într-o ajustare validă. RMSE la GCP este practic zero; evaluează acuratețea cu puncte independente.');
   if (ev.model && !ev.nC) warn.push('Nu ai niciun punct de verificare: fără el nu poți estima eroarea în afara GCP-urilor.');
   $('#summary-note').innerHTML = warn.map(w => `<span>${esc(w)}</span>`).join('');
   $('#summary-note').hidden = !warn.length;
@@ -479,7 +479,20 @@ async function startExercise(n, showTab) {
     toast('Exercițiul 3: patru GCP-uri în centru. Urmărește elipsele de la margini și punctul recomandat.');
   }
   onPointsChanged('type');
-  $('.panes').scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  focusGuideTarget($(n === 1 ? '#h-diag' : '#tab-rect'));
+}
+
+function focusGuideTarget(element) {
+  if (!element.matches('button, input, select, summary, a[href]')) element.tabIndex = -1;
+  element.focus({ preventScroll: true });
+  element.scrollIntoView({
+    block: 'center',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
+  });
+  const highlight = element.closest('.pane') || element;
+  highlight.classList.remove('flash');
+  void highlight.offsetWidth;
+  highlight.classList.add('flash');
 }
 
 // ---------------------------------------------------------------- Wiring
@@ -585,13 +598,14 @@ async function init() {
   guide.open = closed !== 'closed';
   listen(guide,'toggle', () => { try { localStorage.setItem('georef-lab:guide', guide.open ? 'open' : 'closed'); } catch (e) { /* ignore */ } });
   document.querySelectorAll('[data-show]').forEach(b => listen(b,'click', () => {
-    const sel = b.dataset.show;
-    if (sel === '#ed-title-h' && !store.selected) toast('Selectează întâi un punct: clic pe un rând din tabel sau pe un punct din scanare.');
-    const el = $(sel); if (!el) return;
-    el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    el.setAttribute('tabindex','-1');el.focus({preventScroll:true});
-    const target = sel.startsWith('#cv') ? el.closest('.pane') : el;
-    target.classList.remove('flash'); void target.offsetWidth; target.classList.add('flash');
+    let target = b.dataset.show;
+    if (target === '#guide-summary') guide.open = true;
+    if (target === '#go-rect') showTab('ref');
+    if (target === '#ed-title-h' && store.selected) target = '#ed-x';
+    if (target === '#ed-title-h') {
+      toast('Selectează întâi un punct: clic pe un rând din tabel sau pe un punct din scanare.');
+    }
+    focusGuideTarget($(target));
   }));
   document.querySelectorAll('[data-ex]').forEach(b => listen(b,'click', () => startExercise(+b.dataset.ex, showTab)));
 

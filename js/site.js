@@ -42,9 +42,9 @@
     {key:'gall',name:'Gali stereografică',family:'Cilindrică',class:'stereografică · normală',section:'17.4',page:130,exact:true,figure:'§ 17.4',note:'Reconstrucție matematică modernă a formei cilindrice.'},
     {key:'conic-schematic',name:'Conică Ptolemeu',family:'Conică',class:'dreaptă',section:'18.1',page:135,exact:false,figure:'Fig. 91',note:'Schemă conceptuală; consultați construcția istorică.'},
     {key:'mollweide',name:'Mollweide',family:'Convențională',class:'pseudocilindrică',section:'19.1',page:138,exact:true,figure:'Fig. 93',note:'Reconstrucție matematică a rețelei Mollweide.'},
-    {key:'eckert-schematic',name:'Eckert trapeziformă',family:'Convențională',class:'pseudocilindrică',section:'19.2',page:140,exact:false,figure:'§ 19.2',note:'Schemă conceptuală; formula nu este simulată.'},
-    {key:'grinten-schematic',name:'Grinten',family:'Convențională',class:'circulară',section:'20.1',page:144,exact:false,figure:'Fig. 96',note:'Schemă conceptuală bazată pe figura istorică.'},
-    {key:'globular-schematic',name:'Globulară',family:'Convențională',class:'circulară',section:'20.2',page:147,exact:false,figure:'Fig. 98',note:'Schemă conceptuală bazată pe figura istorică.'},
+    {key:'eckert-schematic',name:'Eckert trapeziformă',family:'Convențională',class:'pseudocilindrică',section:'19.2',page:140,exact:false,figure:'§ 19.2',note:'Schemă Eckert I/II: paralele orizontale, meridian central drept și meridiane laterale frânte la ecuator.'},
+    {key:'grinten-schematic',name:'Grinten',family:'Convențională',class:'circulară',section:'20.1',page:144,exact:false,figure:'Fig. 96',note:'Schemă Van der Grinten I: cadru circular, ecuator și meridian central drepte, rețea laterală curbată.'},
+    {key:'globular-schematic',name:'Globulară',family:'Convențională',class:'circulară',section:'20.2',page:147,exact:false,figure:'Fig. 98',note:'Schemă globulară: cadru circular, axe drepte și diviziuni la intervale unghiulare egale pe margine.'},
     {key:'star-schematic',name:'Stelată',family:'Derivată',class:'derivată din Postel',section:'21.1',page:150,exact:false,figure:'Fig. 101',note:'Schemă conceptuală cu lobi; manualul o derivă din Postel.'}
   ];
 
@@ -116,9 +116,33 @@
     renderNav();
     const sidebarPosition = initSidebarPosition();
     const narrow = matchMedia('(max-width:900px)');
-    const setNav = collapsed => { sidebarPosition.save(); document.body.classList.toggle('nav-collapsed', collapsed); $('#nav-toggle')?.setAttribute('aria-expanded', String(!collapsed)); if (!collapsed) sidebarPosition.restore(); };
+    const toggle = $('#nav-toggle');
+    const setNav = collapsed => {
+      sidebarPosition.save();
+      document.body.classList.toggle('nav-collapsed', collapsed);
+      toggle?.setAttribute('aria-expanded', String(!collapsed));
+      toggle?.setAttribute('aria-label', collapsed ? 'Deschide cuprinsul' : 'Restrânge cuprinsul');
+      if (!collapsed) sidebarPosition.restore();
+    };
     setNav(narrow.matches); narrow.addEventListener('change', event => setNav(event.matches));
-    $('#nav-toggle')?.addEventListener('click', () => setNav(!document.body.classList.contains('nav-collapsed')));
+    const sidebar = $('#sidebar');
+    toggle?.addEventListener('click', event => {
+      const wasCollapsed = document.body.classList.contains('nav-collapsed');
+      setNav(!wasCollapsed);
+      // A pointer opening keeps the stored scroll position. With the keyboard,
+      // enter the visible part of the drawer without moving away from that position.
+      if (!narrow.matches || !wasCollapsed || event.detail !== 0 || !sidebar) return;
+      const {top,bottom} = sidebar.getBoundingClientRect();
+      const entry = $$('a[href],summary', sidebar).find(element => {
+        const rect = element.getBoundingClientRect();
+        return rect.height > 0 && rect.top >= top && rect.bottom <= bottom;
+      });
+      if (entry) entry.focus({preventScroll:true});
+      else $('#chapter-nav a')?.focus();
+    });
+    sidebar?.addEventListener('focusout', event => {
+      if (narrow.matches && event.relatedTarget !== toggle && !event.currentTarget.contains(event.relatedTarget)) setNav(true);
+    });
     $('#chapter-nav')?.addEventListener('click', event => { if (event.target.closest('a') && narrow.matches) setNav(true); });
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&narrow.matches&&!document.body.classList.contains('nav-collapsed')){setNav(true);$('#nav-toggle')?.focus();}});
     document.body.classList.add('nav-enhanced');
@@ -199,10 +223,10 @@
     <article class="about-principle"><h3>Laboratoarele interactive</h3><p>Simulările teoretice folosesc exemple sintetice. Provocări GIS și Raster Styling folosesc subseturi reale cu metadate, metode și limite explicite. Proximitatea nu măsoară singură accesibilitatea, iar suprapunerea spațială nu demonstrează cauzalitate.</p></article>
     <article class="about-principle"><h3>Domeniul resursei</h3><p>Platforma este o resursă educațională pentru fundamente și aplicații GIS. Nu este manual oficial QGIS, nu înlocuiește documentația ANCPI și nu este un manual complet de geodezie.</p></article>
     <article class="about-principle"><h3>Autor și afiliere</h3><p><strong>Marius Budileanu</strong><br>Universitatea din București, Facultatea de Geografie</p><p>Platforma și codul au fost dezvoltate cu asistență AI; conținutul academic, datele și rezultatele au fost revizuite și validate de autor.</p></article>
-    <article class="about-principle"><h3>Statut și QGIS</h3><p>Versiunea <strong>4.0.0 — publicată</strong>, cu data publicării <strong>2026-10-23</strong>. <a href="https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v4.0.0">GitHub Release v4.0.0</a> identifică versiunea fixă. DOI-ul specific versiunii va fi consemnat după atribuire și verificare.</p><p>Țintă: <strong>QGIS 3.44 LTR</strong>. Nu este declarată o versiune patch neverificată. Comenzile tutorialelor folosesc în principal interfața în engleză, explicată în română. Unele verificări numerice folosesc un runtime GDAL/QGIS separat, fără a schimba versiunea țintă.</p></article>
+    <article class="about-principle"><h3>Statut și QGIS</h3><p>Versiunea <strong>5.0.0 — publicată</strong>, cu data <strong>2026-12-10</strong>. <a href="https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v5.0.0">GitHub Release v5.0.0</a> identifică ediția fixă și consemnează citarea de versiune după arhivare.</p><p>Țintă: <strong>QGIS 3.44 LTR</strong>. Nu este declarată o versiune patch neverificată. Comenzile tutorialelor folosesc în principal interfața în engleză, explicată în română. Unele verificări numerice folosesc un runtime GDAL/QGIS separat, fără a schimba versiunea țintă.</p></article>
     </div></section>
     <section id="licente" class="lesson-section"><h2>Licențe și resurse terțe</h2><p>Codul propriu: <a href="LICENSE">MIT</a>. Conținutul educațional original: <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">Creative Commons Attribution 4.0 International (CC BY 4.0) ↗</a>. Datele externe, interfețele și imaginile terțe, publicația istorică și bibliotecile software își păstrează propriile drepturi. Licența platformei nu le relicențiază.</p><p><a href="resources.html#registrul-datelor">Registrul datelor</a> · <a href="resources.html#atribuiri">Surse și atribuiri</a></p></section>
-    <section id="cum-citezi" class="lesson-section"><h2>Cum citezi această resursă</h2><p>Budileanu, M. (2026). <em>Explorare geospațială</em>.</p><p>Metadatele <a href="CITATION.cff">CITATION.cff</a> descriu versiunea publicată 4.0.0, cu data 2026-10-23. <a href="https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v4.0.0">GitHub Release v4.0.0</a> identifică versiunea fixă. <a href="https://doi.org/10.5281/zenodo.23422847">DOI-ul de concept</a> identifică familia de versiuni. DOI-ul specific versiunii va fi consemnat după atribuire și verificare. <a href="https://mariusbudileanu.github.io/explorare-geospatiala/">Accesează resursa</a>.</p></section>
+    <section id="cum-citezi" class="lesson-section"><h2>Cum citezi această resursă</h2><p>Budileanu, M. (2026). <em>Explorare geospațială</em>.</p><p>Consultă <a href="CITATION.cff">CITATION.cff</a> pentru ediția 5.0.0 din 2026-12-10 și <a href="https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v5.0.0">GitHub Release v5.0.0</a> pentru snapshotul fix și DOI-ul de versiune după arhivare. <a href="https://doi.org/10.5281/zenodo.23422847">DOI-ul de concept</a> identifică familia de versiuni. Pentru studiul climatic, citează separat <a href="https://doi.org/10.5281/zenodo.24622456">Clima ANM 1.1.0</a>.</p></section>
     <section class="lesson-section"><h2>Cod și feedback</h2><p><a href="https://github.com/mariusbudileanu/explorare-geospatiala">Repository GitHub</a> · <a href="https://github.com/mariusbudileanu/explorare-geospatiala/issues">Raportează o problemă</a></p></section>` + lessonTail(lesson).replace(/<div class="filter-empty"[\s\S]*?<\/div>$/, '');
   }
 
@@ -212,7 +236,7 @@
     if (lesson.id === 'map-classification') special = classificationMarkup();
     else if (['map-exterior','map-frame','map-interior'].includes(lesson.id)) special = anatomyMarkup();
     else special = genericConceptMarkup(lesson);
-    $('#lesson-root').innerHTML = lessonIntro(lesson,text[1]) + `<nav class="lesson-jump"><a href="#straturi">Straturi</a><a href="#exploreaza">Explorează</a><a href="#surse">Sursa originală</a></nav>` + layerCards(lesson,text) + special + sourceGallery(lesson) + lessonTail(lesson);
+    $('#lesson-root').innerHTML = lessonIntro(lesson,text[1]) + `<nav class="lesson-jump"><a href="#straturi">Straturi</a><a href="#exploreaza">Explorează</a><a href="#surse">Sursa originală</a></nav>` + layerCards(lesson,text) + (window.CARTO_LESSON_SUPPLEMENTS?.mapLesson(lesson.id)||'') + special + sourceGallery(lesson) + lessonTail(lesson);
     if (lesson.id === 'map-classification') initClassification();
     if (['map-exterior','map-frame','map-interior'].includes(lesson.id)) initAnatomy(lesson.id);
   }
@@ -339,15 +363,50 @@
     const historical=`Manualul organizează sistemele de proiecție după deformări, poziția suprafeței, modul de construcție și utilizare; secțiunea curentă este ${lesson.source_section}.`;
     const modern='Laboratorul desenează rețele numai pentru formule implementate. Exemplele fără formulă verificată sunt marcate „schemă conceptuală”.';
     const gis='Alegerea unei proiecții într-un flux GIS depinde de scop și teritoriu. Această lecție arată forme geometrice, nu recomandă un CRS.';
-    $('#lesson-root').innerHTML=lessonIntro(lesson,'Explorează familia, clasificarea istorică și forma rețelei cartografice; apoi compară două reprezentări ale aceleiași rețele.')+`<nav class="lesson-jump"><a href="#straturi">Straturi</a><a href="#exploreaza">Laborator</a><a href="#comparatie">Comparație</a><a href="#catalog">Catalog</a><a href="#surse">Original</a></nav>`+layerCards(lesson,[historical,modern,gis])+projectionLabMarkup(selected)+projectionComparisonMarkup()+`<section id="catalog" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">SECȚIUNILE 13–21</span><h2>Catalogul exemplelor</h2></div></div><div class="projection-catalog">${projectionCatalog.map(item=>`<article class="projection-entry" data-filterable data-content-type="concept" data-level="detailed" data-source="textbook" data-theme="proiectii"><strong>${item.section} · ${item.name}</strong><span>${item.family} · ${item.class}<br>${item.exact?'Rețea matematică disponibilă':'Schemă conceptuală'}</span></article>`).join('')}</div></section>`+sourceGallery(lesson)+lessonTail(lesson);initProjectionLab(selected);initProjectionComparison();
+    $('#lesson-root').innerHTML=lessonIntro(lesson,'Explorează familia, clasificarea istorică și forma rețelei cartografice; apoi compară două reprezentări ale aceleiași rețele.')+`<nav class="lesson-jump"><a href="#straturi">Straturi</a><a href="#exploreaza">Laborator</a><a href="#comparatie">Comparație</a><a href="#catalog">Catalog</a><a href="#surse">Original</a></nav>`+layerCards(lesson,[historical,modern,gis])+(window.CARTO_PROJECTION_LESSONS?.(lesson.id)||'')+projectionLabMarkup(selected)+projectionComparisonMarkup()+`<section id="catalog" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">SECȚIUNILE 13–21</span><h2>Catalogul exemplelor</h2></div></div><div class="projection-catalog">${projectionCatalog.map(item=>`<article class="projection-entry" data-filterable data-content-type="concept" data-level="detailed" data-source="textbook" data-theme="proiectii"><strong>${item.section} · ${item.name}</strong><span>${item.family} · ${item.class}<br>${item.exact?'Rețea matematică disponibilă':'Schemă conceptuală'}</span></article>`).join('')}</div></section>`+sourceGallery(lesson)+lessonTail(lesson);initProjectionLab(selected);initProjectionComparison();
   }
 
-  function projectionLabMarkup(selected){return `<section id="exploreaza" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">LABORATOR DE PROIECȚII</span><h2>Rețea geografică → rețea cartografică</h2></div><span class="live-badge"><span class="status-dot"></span> Matematic / conceptual</span></div>${contentCard('figură,formulă','essential','modern','proiectii','interactive-card projection-lab',`<div class="interactive-header"><h3 id="projection-title"></h3><span id="projection-accuracy" class="source-tag modern"></span></div><div class="interactive-body"><div class="control-panel"><label>Familie geometrică<select id="projection-family"><option>Toate</option><option>Azimutală</option><option>Cilindrică</option><option>Conică</option><option>Convențională</option><option>Derivată</option></select></label><label>Clasificare istorică<select id="projection-class"><option>Toate</option><option>perspectivă</option><option>neperspectivă</option><option>ortografică</option><option>stereografică</option><option>centrală</option><option>polară</option><option>ecuatorială</option><option>oblică</option><option>normală</option><option>pseudocilindrică</option><option>circulară</option></select></label><label>Exemplu<select id="projection-select">${projectionCatalog.map(item=>`<option value="${item.key}" ${item.key===selected?'selected':''}>${item.section} · ${item.name}</option>`).join('')}</select></label><label for="projection-lon">Meridian de referință <output id="projection-lon-out">0°</output><input id="projection-lon" type="range" min="-90" max="90" step="15" value="0"></label><label for="projection-lat">Latitudine de referință <output id="projection-lat-out">30°</output><input id="projection-lat" type="range" min="-60" max="60" step="15" value="30"></label></div><div class="viz-panel"><svg id="projection-svg" class="projection-stage" viewBox="0 0 560 430" role="img" aria-label="Rețea cartografică interactivă"></svg></div><div class="result-panel"><span id="projection-section" class="source-tag historical"></span><h3 id="projection-family-label"></h3><p id="projection-note"></p><div class="stat-list"><div><span>Familie</span><strong id="projection-family-result"></strong></div><div><span>Clasificare</span><strong id="projection-class-result"></strong></div></div><button id="projection-source" class="outline-button full-button">Vezi figura originală ↗</button></div></div>`)}</section>`;}
+  function projectionLabMarkup(selected){return `<section id="exploreaza" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">LABORATOR DE PROIECȚII</span><h2>Rețea geografică → rețea cartografică</h2></div><span class="live-badge"><span class="status-dot"></span> Matematic / conceptual</span></div>${contentCard('figură,formulă','essential','modern','proiectii','interactive-card projection-lab',`<div class="interactive-header"><h3 id="projection-title"></h3><span id="projection-accuracy" class="source-tag modern"></span></div><div class="interactive-body"><div class="control-panel"><label>Familie geometrică<select id="projection-family"><option>Toate</option><option>Azimutală</option><option>Cilindrică</option><option>Conică</option><option>Convențională</option><option>Derivată</option></select></label><label>Clasificare istorică<select id="projection-class"><option>Toate</option><option>perspectivă</option><option>neperspectivă</option><option>ortografică</option><option>stereografică</option><option>centrală</option><option>polară</option><option>ecuatorială</option><option>oblică</option><option>normală</option><option>pseudocilindrică</option><option>circulară</option></select></label><label>Exemplu<select id="projection-select">${projectionCatalog.map(item=>`<option value="${item.key}" ${item.key===selected?'selected':''}>${item.section} · ${item.name}</option>`).join('')}</select></label><label for="projection-lon">Meridian de referință <output id="projection-lon-out">0°</output><input id="projection-lon" type="range" min="-90" max="90" step="15" value="0"></label><label for="projection-lat">Latitudine de referință <output id="projection-lat-out">30°</output><input id="projection-lat" type="range" min="-60" max="60" step="15" value="30"></label></div><div class="viz-panel"><svg id="projection-svg" class="projection-stage" viewBox="0 0 560 430" role="img" aria-label="Rețea cartografică interactivă" aria-describedby="projection-note"></svg></div><div class="result-panel"><span id="projection-section" class="source-tag historical"></span><h3 id="projection-family-label"></h3><p id="projection-note"></p><div class="stat-list"><div><span>Familie</span><strong id="projection-family-result"></strong></div><div><span>Clasificare</span><strong id="projection-class-result"></strong></div></div><button id="projection-source" class="outline-button full-button">Vezi figura originală ↗</button></div></div>`)}</section>`;}
 
   const projectionEngine=window.CARTO_PROJECTIONS;
   if(projectionEngine)projectionCatalog.forEach(item=>{if(item.exact)Object.assign(projectionEngine.definitions[item.key],item);});
 
-  function schematicSvg(key){if(key==='conic-schematic')return `<path class="outline" d="M90 360L280 55L470 360Z"/><path class="grat-line" d="M135 288Q280 352 425 288M180 215Q280 255 380 215M225 142Q280 164 335 142"/><path class="grat-line" d="M280 55L180 360M280 55L230 360M280 55L330 360M280 55L380 360"/><text class="projection-label" x="280" y="400" text-anchor="middle">schemă conceptuală conică</text>`;if(key==='star-schematic'){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,b=a+Math.PI/10;d+=`${i?'L':'M'}${280+190*Math.cos(a)} ${210+190*Math.sin(a)}L${280+80*Math.cos(b)} ${210+80*Math.sin(b)}`;}return `<path class="outline" d="${d}Z"/><circle class="grat-line" cx="280" cy="210" r="45"/><circle class="grat-line" cx="280" cy="210" r="80"/><text class="projection-label" x="280" y="415" text-anchor="middle">schemă conceptuală stelată</text>`;}return `<circle class="outline" cx="280" cy="210" r="185"/><ellipse class="grat-line" cx="280" cy="210" rx="185" ry="62"/><ellipse class="grat-line" cx="280" cy="210" rx="62" ry="185"/><path class="grat-line" d="M110 138Q280 210 450 138M110 282Q280 210 450 282M208 40Q280 210 208 380M352 40Q280 210 352 380"/><text class="projection-label" x="280" y="415" text-anchor="middle">schemă conceptuală circulară</text>`;}
+  function schematicSvg(key) {
+    const label = text => `<text class="projection-label" x="280" y="415" text-anchor="middle">${text}</text>`;
+    if (key === 'conic-schematic') {
+      const apex = '280 55', outerRadius = 315, halfAngle = Math.PI * 34 / 180;
+      const point = (r,a) => [280 + r * Math.sin(a), 55 + r * Math.cos(a)].join(' ');
+      const arc = r => `${point(r,-halfAngle)}A${r} ${r} 0 0 0 ${point(r,halfAngle)}`;
+      const parallels = [90,165,240].map(r => `<path class="grat-line" data-parallel d="M${arc(r)}"/>`).join('');
+      const meridians = [-2/3,-1/3,0,1/3,2/3].map(f => `<path class="grat-line" data-meridian d="M${apex}L${point(outerRadius,f*halfAngle)}"/>`).join('');
+      return `<path class="outline" d="M${apex}L${arc(outerRadius)}Z"/>${parallels}${meridians}${label('Ptolemeu · schemă conică')}`;
+    }
+    if (key === 'eckert-schematic') {
+      const meridians = [-.75,-.5,-.25,0,.25,.5,.75].map(f => `<path class="grat-line" data-meridian d="M${280+102.5*f} 55L${280+205*f} 210L${280+102.5*f} 365"/>`).join('');
+      const parallels = [-104,-52,0,52,104].map(y => {
+        const halfWidth = 205 - Math.abs(y)*102.5/155;
+        return `<path class="grat-line" data-parallel d="M${280-halfWidth} ${210+y}H${280+halfWidth}"/>`;
+      }).join('');
+      return `<path class="outline" d="M177.5 55H382.5L485 210L382.5 365H177.5L75 210Z"/>${parallels}${meridians}${label('Eckert I/II · schemă pseudocilindrică trapeziformă')}`;
+    }
+    if(key==='star-schematic'){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,b=a+Math.PI/10;d+=`${i?'L':'M'}${280+190*Math.cos(a)} ${210+190*Math.sin(a)}L${280+80*Math.cos(b)} ${210+80*Math.sin(b)}`;}return `<path class="outline" d="${d}Z"/><circle class="grat-line" cx="280" cy="210" r="45"/><circle class="grat-line" cx="280" cy="210" r="80"/><text class="projection-label" x="280" y="415" text-anchor="middle">schemă conceptuală stelată</text>`;}
+    const radius = 170, grinten = key === 'grinten-schematic';
+    const curveRadius = (halfChord,bow) => (halfChord**2+bow**2)/(2*Math.abs(bow));
+    const meridians = [-.75,-.5,-.25,.25,.5,.75].map(f => {
+      const r = curveRadius(radius,f*radius);
+      return `<path class="grat-line" data-meridian d="M280 40A${r} ${r} 0 0 ${f>0?1:0} 280 380"/>`;
+    }).join('');
+    const parallels = [-2/3,-1/3,1/3,2/3].map(f => {
+      // Globular construction spaces intersections on the outer meridian by angular increments.
+      const y = grinten ? f*radius : radius*Math.sin(f*Math.PI/2);
+      const halfChord = Math.sqrt(radius**2-y**2);
+      const bow = grinten ? .42*f*radius : y - f*radius;
+      const r = curveRadius(halfChord,bow);
+      return `<path class="grat-line" data-parallel d="M${280-halfChord} ${210+y}A${r} ${r} 0 0 ${f<0?0:1} ${280+halfChord} ${210+y}"/>`;
+    }).join('');
+    const axes = '<path class="grat-line" data-axis="equator" d="M110 210H450"/><path class="grat-line" data-axis="central" d="M280 40V380"/>';
+    return `<circle class="outline" cx="280" cy="210" r="${radius}"/>${meridians}${parallels}${axes}${label(grinten?'Van der Grinten I · schemă circulară':'Globulară · schemă circulară')}`;
+  }
 
   function graticuleSvg(key,options={}){
     const item=projectionCatalog.find(p=>p.key===key);
@@ -373,6 +432,7 @@
     $('#projection-lat').closest('label').firstChild.textContent='Latitudinea reperului ';
     const draw=()=>{
       const item=projectionCatalog.find(p=>p.key===select.value),refLat=+$('#projection-lat').value,center=+$('#projection-lon').value;
+      svg.setAttribute("aria-label", item.name + (item.exact ? " · rețea calculată" : " · schemă conceptuală"));
       svg.innerHTML=graticuleSvg(item.key,{center,grid:true,equator:true,central:true,reference:true,refLat,refLon:0});
       $('#projection-title').textContent=item.name;
       $('#projection-accuracy').textContent=item.exact?'Proiecție calculată':'Schemă conceptuală';
@@ -381,7 +441,10 @@
       $('#projection-lat').closest('label').hidden=!item.exact;
       $('#projection-section').textContent=`§ ${item.section} · ${item.figure}`;
       $('#projection-family-label').textContent=item.family;
-      $('#projection-note').textContent=item.note+(item.exact?` Domeniu afișat: ${projectionEngine.definitions[item.key].domain}.`:'');
+      const orientation = item.family === 'Azimutală' && item.class.includes('polară') && item.exact
+        ? ' În aspect polar nordic, meridianul central pornește în sus, iar estul se desfășoară în sens antiorar.'
+        : '';
+      $('#projection-note').textContent=item.note+(item.exact?` Domeniu afișat: ${projectionEngine.definitions[item.key].domain}.`:'')+orientation;
       $('#projection-family-result').textContent=item.family;$('#projection-class-result').textContent=item.class;
       $('#projection-lon-out').textContent=`${center}°`;$('#projection-lat-out').textContent=`${refLat}°`;
     };
@@ -392,7 +455,7 @@
     draw();
   }
 
-  function projectionComparisonMarkup(){return `<section id="comparatie" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">MOD COMPARAȚIE</span><h2>Aceeași rețea, două proiecții</h2></div></div>${contentCard('exemplu','essential','modern','proiectii','shared-card',`<div class="comparison-options"><label><input id="compare-grid" type="checkbox" checked> Rețea geografică</label><label><input id="compare-equator" type="checkbox" checked> Ecuator</label><label><input id="compare-central" type="checkbox" checked> Meridian central</label><label><input id="compare-test" type="checkbox"> Cercuri de test</label><label for="compare-lon">λ referință <output id="compare-lon-out">0°</output><input id="compare-lon" type="range" min="-90" max="90" step="15" value="0"></label><label for="compare-lat">φ referință <output id="compare-lat-out">30°</output><input id="compare-lat" type="range" min="-60" max="60" step="15" value="30"></label></div><div class="comparison-panels"><div class="comparison-pane"><label for="projection-a">Proiecția A</label><select id="projection-a"></select><svg id="projection-a-svg" viewBox="0 0 560 430"></svg></div><div class="comparison-pane"><label for="projection-b">Proiecția B</label><select id="projection-b"></select><svg id="projection-b-svg" viewBox="0 0 560 430"></svg></div></div><p class="small">Punctul de referință și cercurile de test sunt sincronizate. Site-ul nu formulează afirmații despre conservarea deformărilor dincolo de clasificarea tipărită în manual.</p>`)}</section>`;}
+  function projectionComparisonMarkup(){return `<section id="comparatie" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">MOD COMPARAȚIE</span><h2>Aceeași rețea, două proiecții</h2></div></div>${contentCard('exemplu','essential','modern','proiectii','shared-card',`<div class="comparison-options"><label><input id="compare-grid" type="checkbox" checked> Rețea geografică</label><label><input id="compare-equator" type="checkbox" checked> Ecuator</label><label><input id="compare-central" type="checkbox" checked> Meridian central</label><label><input id="compare-test" type="checkbox"> Cercuri de test</label><label for="compare-lon">λ referință <output id="compare-lon-out">0°</output><input id="compare-lon" type="range" min="-90" max="90" step="15" value="0"></label><label for="compare-lat">φ referință <output id="compare-lat-out">30°</output><input id="compare-lat" type="range" min="-60" max="60" step="15" value="30"></label></div><div class="comparison-panels"><div class="comparison-pane"><label for="projection-a">Proiecția A</label><select id="projection-a"></select><svg id="projection-a-svg" viewBox="0 0 560 430"></svg></div><div class="comparison-pane"><label for="projection-b">Proiecția B</label><select id="projection-b"></select><svg id="projection-b-svg" viewBox="0 0 560 430"></svg></div></div><p class="small">Punctul de referință și cercurile de test sunt sincronizate. Observă forma cercurilor în fiecare rețea. Panourile își ajustează separat încadrarea, așa că dimensiunea pe ecran nu măsoară factorul de arie între proiecții.</p>`)}</section>`;}
 
   function initProjectionComparison(){
     const exact=projectionCatalog.filter(p=>p.exact),options=exact.map(p=>`<option value="${p.key}">${p.name}</option>`).join('');
@@ -418,15 +481,45 @@
   const palette=['#dceaf2','#accbdd','#75a8c5','#3f80a9','#1f587e','#173f5c','#102e45'];const categories={munte:'#9c8065',deal:'#bd9e6d','câmpie':'#accb8c',urban:'#9c7aa8',litoral:'#79aebb'};
   const polyPoints=polygon=>polygon.map(([x,y])=>`${x*5},${y*4}`).join(' ');const centroid=polygon=>[polygon.reduce((s,p)=>s+p[0],0)/polygon.length*5,polygon.reduce((s,p)=>s+p[1],0)/polygon.length*4];
   function breaks(values,count,method){const sorted=[...values].sort((a,b)=>a-b),min=sorted[0],max=sorted.at(-1);if(method==='quantile')return Array.from({length:count+1},(_,i)=>sorted[Math.min(sorted.length-1,Math.floor(i*sorted.length/count))]);return Array.from({length:count+1},(_,i)=>min+(max-min)*i/count);}
-  function regionBase(fillFn){return demo.regions.map(region=>`<polygon class="demo-region" data-region="${region.id}" points="${polyPoints(region.polygon)}" fill="${fillFn(region)}"><title>${region.name}</title></polygon>`).join('');}
+  function regionBase(fillFn, label = region => region.name){return demo.regions.map((region,i)=>`<polygon class="demo-region" data-region="${region.id}" points="${Array.isArray(region.polygon)?polyPoints(region.polygon):""}" fill="${fillFn(region,i)}"><title>${esc(label(region,i))}</title></polygon>`).join('');}
   function drawMethod(mode){const attr=$('#demo-attribute').value,count=+$('#demo-classes').value,method=$('#demo-classification').value,maxSize=+$('#demo-size').value,dotValue=+$('#demo-dot').value,values=demo.regions.map(r=>r[attr]),limits=breaks(values,count,method);let svg='',legend='',note='';const classIndex=value=>Math.min(count-1,Math.max(0,limits.slice(1).findIndex(limit=>value<=limit)));if(mode==='choropleth'){svg=regionBase(r=>palette[classIndex(r[attr])]);legend=Array.from({length:count},(_,i)=>`<span><i style="background:${palette[i]}"></i>${fmt(limits[i])}–${fmt(limits[i+1])}</span>`).join('');note='Poligoanele sunt colorate după clasa valorii.';}else if(mode==='qualitative'){svg=regionBase(r=>categories[r.category]);legend=Object.entries(categories).map(([name,color])=>`<span><i style="background:${color}"></i>${name}</span>`).join('');note='Culoarea indică o categorie nominală, nu o ordine cantitativă.';}else if(mode==='symbols'){svg=regionBase(()=> 'var(--surface-alt)');svg+=demo.points.filter(p=>Number.isFinite(p.value)&&p.value>0).map(p=>{const r=Math.sqrt(p.value/130)*maxSize;return `<circle cx="${p.x*5}" cy="${p.y*4}" r="${r}" fill="var(--blue)" fill-opacity=".45" stroke="var(--blue)"><title>${p.name}: ${p.value}</title></circle>`;}).join('');legend=`<span><i style="border-radius:50%;background:var(--blue)"></i>aria simbolului ∝ valoarea</span>`;note='Pozițiile și valorile sunt fictive; aria cercului este proporțională cu valoarea.';}else if(mode==='dots'){svg=regionBase(()=> 'var(--surface-alt)');for(const region of demo.regions){const [cx,cy]=centroid(region.polygon),n=Math.max(1,Math.round(region[attr]/dotValue));for(let i=0;i<n;i++){const a=(i*137.5)*Math.PI/180,rad=3+4*Math.sqrt(i);svg+=`<circle cx="${cx+Math.cos(a)*rad}" cy="${cy+Math.sin(a)*rad}" r="2.5" fill="var(--blue)"/>`;}}legend=`<span><i style="border-radius:50%;background:var(--blue)"></i>1 punct = ${dotValue} unități</span>`;note='Punctele sunt distribuite determinist în jurul centrului fiecărei regiuni; nu indică locații reale.';}else if(mode==='flows'){svg=regionBase(()=> 'var(--surface-alt)');svg+=demo.flows.filter(f=>Number.isFinite(f.value)&&f.value>0).map(f=>{const [x1,y1]=[f.from[0]*5,f.from[1]*4],[x2,y2]=[f.to[0]*5,f.to[1]*4],w=f.value/18;return `<defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="var(--blue)"/></marker></defs><path d="M${x1} ${y1} Q${(x1+x2)/2} ${Math.min(y1,y2)-25} ${x2} ${y2}" fill="none" stroke="var(--blue)" stroke-width="${w}" stroke-opacity=".7" marker-end="url(#arrow)"><title>${f.value} unități</title></path>`;}).join('');legend='<span><i style="background:var(--blue)"></i>grosime proporțională cu valoarea</span>';note='Liniile leagă origini și destinații fictive; grosimea este proporțională.';}else if(mode==='isolines'){svg=isolineSvg();legend=[20,40,60,80].map((v,i)=>`<span><i style="border-top:2px solid ${palette[i+2]};height:1px"></i>${v}</span>`).join('');note='Izoliniile sunt generate prin marching squares din suprafața sintetică inclusă în proiect.';}$('#method-demo-svg').innerHTML=svg;$('#method-legend').innerHTML=legend;$('#method-demo-note').textContent=note;$('#method-demo-title').textContent={choropleth:'Cartogramă didactică',qualitative:'Fond calitativ',symbols:'Simboluri proporționale',dots:'Metoda punctului',flows:'Linii de mișcare',isolines:'Izolinii'}[mode];$('#demo-classes-out').textContent=count;$('#demo-size-out').textContent=maxSize;$('#demo-dot-out').textContent=dotValue;$('#attribute-control').hidden=['symbols','flows','isolines','qualitative'].includes(mode);$('#classes-control').hidden=mode!=='choropleth';$('#classification-control').hidden=mode!=='choropleth';$('#size-control').hidden=mode!=='symbols';$('#dot-control').hidden=mode!=='dots';}
   function isolineSvg(){const grid=demo.surface,rows=grid.length,cols=grid[0].length,sx=420/(cols-1),sy=300/(rows-1),ox=50,oy=55;let svg=`<rect x="${ox}" y="${oy}" width="420" height="300" fill="var(--surface-alt)" stroke="var(--line)"/>`;const cases={1:[[3,2]],2:[[2,1]],3:[[3,1]],4:[[0,1]],5:[[0,3],[2,1]],6:[[0,2]],7:[[0,3]],8:[[3,0]],9:[[0,2]],10:[[3,2],[0,1]],11:[[0,1]],12:[[3,1]],13:[[2,1]],14:[[3,2]]};const edgePoint=(edge,x,y,t)=>{const v=[grid[y][x],grid[y][x+1],grid[y+1][x+1],grid[y+1][x]],corners=[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],ends=[[0,1],[1,2],[3,2],[0,3]][edge],[a,b]=ends,f=(t-v[a])/(v[b]-v[a]||1),px=(corners[a][0]+(corners[b][0]-corners[a][0])*f)*sx+ox,py=(corners[a][1]+(corners[b][1]-corners[a][1])*f)*sy+oy;return[px,py];};[20,40,60,80].forEach((t,ti)=>{for(let y=0;y<rows-1;y++)for(let x=0;x<cols-1;x++){const vals=[grid[y][x],grid[y][x+1],grid[y+1][x+1],grid[y+1][x]],code=vals.reduce((c,v,i)=>c|(v>=t?(1<<i):0),0);for(const seg of cases[code]||[]){const a=edgePoint(seg[0],x,y,t),b=edgePoint(seg[1],x,y,t);svg+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${palette[ti+2]}" stroke-width="2"/>`;}}});return svg;}
   function initMethodStudio(initial){window.CARTO_METHODS.init(initial);}
-  function sameDataMarkup(){return `<section id="aceleasi-date" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">ELEMENT-FANION</span><h2>Același set de date, reprezentări diferite</h2></div></div>${contentCard('exemplu','essential','modern','reprezentare','same-data',`<div class="method-tabs" id="same-data-tabs">${[['symbols','Simboluri proporționale'],['choropleth','Cartogramă'],['cartodiagram','Cartodiagramă'],['dots','Puncte'],['qualitative','Fond calitativ']].map(([key,label],i)=>`<button data-mode="${key}" aria-pressed="${i===0}">${label}</button>`).join('')}</div><div class="wide-viz"><svg id="same-data-svg" viewBox="0 0 520 420" aria-label="Același set de date redat prin metode diferite"></svg></div><p id="same-data-caption" class="modern-note"></p><p class="dataset-note">Exercițiu comparativ separat: aici același set fictiv rămâne intenționat neschimbat între metode. Exemplele individuale de mai sus folosesc fiecare altă geografie și altă temă.</p>`)}</section>`;}
+  function sameDataMarkup(){return `<section id="aceleasi-date" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">ELEMENT-FANION</span><h2>Același set de date, reprezentări diferite</h2></div></div>${contentCard('exemplu','essential','modern','reprezentare','same-data',`<div class="method-tabs" id="same-data-tabs">${[['symbols','Simboluri proporționale'],['choropleth','Cartogramă'],['cartodiagram','Cartodiagramă'],['dots','Puncte'],['qualitative','Fond calitativ']].map(([key,label],i)=>`<button data-mode="${key}" aria-pressed="${i===0}">${label}</button>`).join('')}</div><div class="wide-viz"><svg id="same-data-svg" viewBox="0 0 520 420" aria-label="Același set de date redat prin metode diferite"></svg></div><div id="same-data-legend" class="method-legend" aria-label="Legendă cartogramă" hidden></div><p id="same-data-caption" class="modern-note"></p><p class="dataset-note">Exercițiu comparativ separat: aici același set fictiv rămâne intenționat neschimbat între metode. Exemplele individuale de mai sus folosesc fiecare altă geografie și altă temă.</p>`)}</section>`;}
+  // One coordinate unit of the shared synthetic geometry gives one side of the area unit u².
+  function demoArea(points) {
+    if (!Array.isArray(points) || points.length < 3 || !points.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite))) return null;
+    return Math.abs(points.reduce((sum,[x,y],i) => {
+      const [nextX,nextY] = points[(i+1)%points.length];
+      return sum + x*nextY - nextX*y;
+    },0))/2;
+  }
   function initSameData(initial){
     let mode=['choropleth','cartodiagram','qualitative','dots'].includes(initial)?initial:'symbols';
     const draw=()=>{
-      let svg=regionBase(r=>mode==='choropleth'?palette[Math.min(4,Math.floor((r.population-45)/23))]:mode==='qualitative'?categories[r.category]:'var(--surface-alt)');
+      const legend = $('#same-data-legend');
+      legend.hidden = mode !== 'choropleth';
+      let svg;
+      if (mode === 'choropleth') {
+        const {classificationLegend,rangeLabel} = window.CARTO_METHODS;
+        const unit = 'unit. de populație/u²';
+        const missingColor = 'var(--surface-alt)';
+        const result = window.CARTO_CLASSIFY.classify(demo.regions.map(r => r.population), {
+          method: 'equal', classes: 5, denominators: demo.regions.map(r => demoArea(r.polygon))
+        });
+        svg = regionBase((r,i) => {
+          const cls = result.assignments[i];
+          return cls === null ? missingColor : palette[cls];
+        },(r,i) => {
+          const cls = result.assignments[i];
+          if (cls === null) return `${r.name}: densitate indisponibilă (populație sau arie invalidă).`;
+          return `${r.name}: densitate ${fmt(result.values[i], 6)} ${unit} · clasa ${cls+1} (${rangeLabel(result.ranges[cls],unit)})`;
+        });
+        legend.innerHTML = classificationLegend(result,palette,unit,missingColor);
+      } else {
+        legend.replaceChildren();
+        svg = regionBase(r => mode === 'qualitative' ? categories[r.category] : 'var(--surface-alt)');
+      }
       if(mode==='symbols')svg+=demo.regions.filter(r=>Number.isFinite(r.population)&&r.population>0).map(r=>{
         const[cx,cy]=centroid(r.polygon),rad=Math.sqrt(r.population/154)*30;
         return `<circle data-quantity="population" data-value="${r.population}" cx="${cx}" cy="${cy}" r="${rad}" fill="var(--blue)" fill-opacity=".45"><title>${esc(r.name)}: ${r.population} ${esc(demo.units.population)}; aria cercului este proporțională cu valoarea.</title></circle>`;
@@ -441,7 +534,7 @@
       }).join('');
       if(mode==='dots')for(const r of demo.regions){const[cx,cy]=centroid(r.polygon),n=Math.round(r.population/20);for(let i=0;i<n;i++){const a=i*2.399,rr=3+4*Math.sqrt(i);svg+=`<circle cx="${cx+Math.cos(a)*rr}" cy="${cy+Math.sin(a)*rr}" r="2.4" fill="var(--blue)"/>`;}}
       $('#same-data-svg').innerHTML=svg;
-      $('#same-data-caption').textContent={symbols:`Aria cercului este proporțională cu populația fictivă (${demo.units.population}); zero nu primește un cerc cantitativ.`,choropleth:'Tonul suprafeței redă clasa populației fictive.',cartodiagram:`Bare separate: P = populație (${demo.units.population}), Q = producție (${demo.units.production}). Scări independente: 34 unități SVG pentru P = 154, respectiv Q = 103. Nu sunt procente sau părți ale aceluiași total. Valorile sunt disponibile în descrierile barelor.`,dots:'Fiecare punct reprezintă 20 de unități fictive.',qualitative:'Culoarea redă categoria nominală fictivă a regiunii, nu populația.'}[mode];
+      $('#same-data-caption').textContent={symbols:`Aria cercului este proporțională cu populația fictivă (${demo.units.population}); zero nu primește un cerc cantitativ.`,choropleth:'Tonul suprafeței redă densitatea populației fictive, în unități de populație/u². Aria vine din aceleași poligoane: 1 u² este pătratul unei unități de coordonată din schema sintetică. Limitele superioare ale claselor sunt incluse.',cartodiagram:`Bare separate: P = populație (${demo.units.population}), Q = producție (${demo.units.production}). Scări independente: 34 unități SVG pentru P = 154, respectiv Q = 103. Nu sunt procente sau părți ale aceluiași total. Valorile sunt disponibile în descrierile barelor.`,dots:'Fiecare punct reprezintă 20 de unități fictive.',qualitative:'Culoarea redă categoria nominală fictivă a regiunii, nu populația.'}[mode];
       $$('button',$('#same-data-tabs')).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     };
     $('#same-data-tabs').addEventListener('click',event=>{const b=event.target.closest('[data-mode]');if(b){mode=b.dataset.mode;draw();}});draw();
@@ -449,7 +542,7 @@
 
   function piePath(cx,cy,r,start,end){const polar=a=>[cx+r*Math.cos((a-90)*Math.PI/180),cy+r*Math.sin((a-90)*Math.PI/180)],s=polar(end),e=polar(start);return`M${cx} ${cy}L${s[0]} ${s[1]}A${r} ${r} 0 ${end-start>180?1:0} 0 ${e[0]} ${e[1]}Z`;}
 
-  function renderRelief(lesson){const info=methodInfo.relief;$('#lesson-root').innerHTML=lessonIntro(lesson,'Transformă curbele de nivel fictive într-un model stratificat și modifică exagerarea verticală.')+`<nav class="lesson-jump"><a href="#straturi">Straturi</a><a href="#exploreaza">Relief interactiv</a><a href="#surse">Original</a></nav>`+layerCards(lesson,[info.historical,info.principle,info.gis])+`<section id="exploreaza" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">DE LA 2D LA 3D</span><h2>Machetă stratificată</h2></div><span class="source-tag qgis-tag">Legătură QGIS 3.44</span></div>${contentCard('exemplu,qgis','essential','modern','relief','interactive-card',`<div class="interactive-header"><h3>Relief sintetic</h3><span class="source-tag modern">Model SVG</span></div><div class="interactive-body"><div class="control-panel"><label for="terrain-ex">Exagerare verticală <output id="terrain-ex-out">2×</output><input id="terrain-ex" type="range" min="0" max="5" step=".5" value="2"></label><fieldset><legend>Afișare</legend><label><input id="terrain-contours" type="checkbox" checked> Curbe de nivel</label><label><input id="terrain-shade" type="checkbox" checked> Relief umbrit</label><label><input id="terrain-labels" type="checkbox" checked> Cote</label></fieldset></div><div class="viz-panel terrain-stage"><svg id="terrain-svg" viewBox="0 0 560 430" role="img" aria-label="Model stratificat de relief"></svg></div><div class="result-panel"><h3>Principiul machetei</h3><ol class="small"><li>Alegi curbele de nivel.</li><li>Transferi fiecare nivel pe o foaie.</li><li>Decupezi contururile.</li><li>Suprapui în ordine altimetrică.</li><li>Modelezi și finisezi suprafața.</li></ol><div class="qgis-card"><strong>De la macheta fizică la modelul digital al terenului</strong><p>Vezi cardul QGIS 3.44 și lecțiile despre DEM, hillshade și slope.</p></div></div></div>`)}</section>`+sourceGallery(lesson)+lessonTail(lesson);initTerrain();}
+  function renderRelief(lesson){const info=methodInfo.relief;$('#lesson-root').innerHTML=lessonIntro(lesson,'Transformă curbele de nivel fictive într-un model stratificat și modifică exagerarea verticală.')+`<nav class="lesson-jump"><a href="#straturi">Straturi</a><a href="#exploreaza">Relief interactiv</a><a href="#surse">Original</a></nav>`+layerCards(lesson,[info.historical,info.principle,info.gis])+`<section id="exploreaza" class="lesson-section"><div class="lesson-section-header"><div><span class="eyebrow">DE LA 2D LA 3D</span><h2>Machetă stratificată</h2></div><span class="source-tag qgis-tag">Legătură QGIS 3.44</span></div>${contentCard('exemplu,qgis','essential','modern','relief','interactive-card',`<div class="interactive-header"><h3>Relief sintetic</h3><span class="source-tag modern">Model SVG</span></div><div class="interactive-body"><div class="control-panel"><label for="terrain-ex">Exagerare verticală <output id="terrain-ex-out">2×</output><input id="terrain-ex" type="range" min="0" max="5" step=".5" value="2"></label><fieldset><legend>Afișare</legend><label><input id="terrain-contours" type="checkbox" checked> Curbe de nivel</label><label><input id="terrain-shade" type="checkbox" checked> Tente hipsometrice</label><label><input id="terrain-labels" type="checkbox" checked> Cote</label></fieldset></div><div class="viz-panel terrain-stage"><svg id="terrain-svg" viewBox="0 0 560 430" role="img" aria-label="Model stratificat de relief"></svg></div><div class="result-panel"><h3>Principiul machetei</h3><p>Tentele hipsometrice atribuie câte o culoare unui interval de altitudine. Umbrirea reliefului se poate explora separat în laboratorul L11, unde lumina depinde de orientarea suprafeței.</p><ol class="small"><li>Alegi curbele de nivel.</li><li>Transferi fiecare nivel pe o foaie.</li><li>Decupezi contururile.</li><li>Suprapui în ordine altimetrică.</li><li>Modelezi și finisezi suprafața.</li></ol><div class="qgis-card"><strong>De la macheta fizică la modelul digital al terenului</strong><p>Vezi cardul QGIS 3.44 și lecțiile despre DEM, hillshade și slope.</p></div></div></div>`)}</section>`+sourceGallery(lesson)+lessonTail(lesson);initTerrain();}
   function initTerrain(){const contours=[{r:165,y:0,v:100},{r:135,y:1,v:200},{r:102,y:2,v:300},{r:70,y:3,v:400},{r:38,y:4,v:500}];const draw=()=>{const ex=+$('#terrain-ex').value,show=$('#terrain-contours').checked,shade=$('#terrain-shade').checked,labels=$('#terrain-labels').checked;$('#terrain-ex-out').textContent=`${fmt(ex,1)}×`;let svg='<g class="terrain-grid">';for(const [i,c] of contours.entries()){const cy=260-c.y*ex*11,rx=c.r,ry=c.r*.38;svg+=`<ellipse cx="280" cy="${cy}" rx="${rx}" ry="${ry}" fill="${shade?palette[Math.min(6,i+1)]+'88':'none'}" stroke="${show?'var(--blue)':'transparent'}" stroke-width="2"/>`;if(labels)svg+=`<text class="svg-text" x="${280+rx-15}" y="${cy}">${c.v} m</text>`;}svg+='</g>';$('#terrain-svg').innerHTML=svg;};['terrain-ex','terrain-contours','terrain-shade','terrain-labels'].forEach(id=>$(`#${id}`).addEventListener('input',draw));draw();}
 
   let sourceItems=[],sourceIndex=0;
@@ -553,6 +646,14 @@
 
   initShell();
   if(pageType==='home')renderHome();else if(pageType==='resources')renderResources();else if(pageType==='lesson')renderLesson();
+  if(pageType==='lesson' && document.querySelector('#lesson-root [data-reading-section]')){
+    const alignReadingSection=()=>document.fonts.ready.then(()=>requestAnimationFrame(()=>{
+      const target=document.getElementById(location.hash.slice(1));
+      if(target?.hasAttribute('data-reading-section'))target.scrollIntoView({block:'start',behavior:'instant'});
+    }));
+    addEventListener('pageshow',alignReadingSection);
+    addEventListener('hashchange',alignReadingSection);
+  }
   document.querySelectorAll('.site-footer').forEach(footer=>{
     if(footer.querySelector('.license-summary'))return;
     const prefix=document.body.dataset.root||'';

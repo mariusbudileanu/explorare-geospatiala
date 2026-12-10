@@ -29,22 +29,23 @@ async function checkFallbackAccess(page, route, width, mode) {
  }
  ok(await page.evaluate(()=>{const before=scrollY;scrollTo(0,document.documentElement.scrollHeight);const after=scrollY;scrollTo(0,0);return after>0&&before>=0;}),'Fallback page can scroll '+mode+'/'+width+'/'+route);
 }
-const {validateRelease,validateRenderedRelease}=require('../release-metadata.cjs');
-const release=validateRelease(root),cff=release.cff;checks++;
+const {validateRelease,validateIntegration,validateRenderedRelease}=require('../release-metadata.cjs');
+const integration=process.env.CARTO_QA_INTEGRATION==='1';
+const release=(integration?validateIntegration:validateRelease)(root),cff=release.cff;checks++;
 assert.equal(cff['cff-version'],'1.2.0');assert.equal(cff.type,'software');assert.equal(cff.title,'Explorare geospațială');checks+=3;
 // Owner-verified affiliation was completed in the final v2.0.0 documentation commit.
 assert.deepEqual(cff.authors,[{'family-names':'Budileanu','given-names':'Marius','affiliation':'University of Bucharest, Faculty of Geography'}]);checks++;
 ok(!('preferred-citation' in cff),'No unsolicited preferred citation; date/DOI are validated by release state');
 ok(!/email|orcid/i.test(JSON.stringify(cff)),'No private identifiers');
-assert.equal(cff.version,'4.0.0');checks++;assert.equal(manifest().version,release.history.manifestVersion,'Historical manifest version is independent of publication');checks++;
+assert.equal(cff.version,integration?'5.0.0':'4.0.0');checks++;assert.equal(manifest().version,release.history.manifestVersion,'Historical manifest version is independent of publication');checks++;
 assert.equal(cff.identifiers[0].value,'10.5281/zenodo.23422847');checks++;
 const registry=JSON.parse(read('data/data-registry.json'));
 const originalIds=['adizmb-schools','adizmb-medical','adizmb-sports','administrative-boundaries','census2021','hansen-loss','copernicus-dem'];
 const contextIds=['protected-areas-context','hydrography-context','relief-context','landforms-context'];
-assert.deepEqual(registry.datasets.map(d=>d.id),[...originalIds,...contextIds,'anm-eocube-snapshot']);checks++;
+assert.deepEqual(registry.datasets.map(d=>d.id),[...originalIds,...contextIds,'anm-eocube-snapshot',...(integration?['anm-eocube-prut-jja-2025']:[])]);checks++;
 const unverifiedUrls=new Set(['hydrography-context','landforms-context']);
 const sandbox={window:{}};vm.runInNewContext(read('data/data-registry.js'),sandbox);assert.deepEqual(JSON.parse(JSON.stringify(sandbox.window.CARTO_DATA_REGISTRY)),registry);checks++;
-for(const d of registry.datasets){for(const field of ['name','provider','original_format','original_crs','license_name','modifications','platform_use'])ok(typeof d[field]==='string'&&d[field].length>0,d.id+' metadata '+field);for(const field of ['official_source','access_url','license_url']){if(unverifiedUrls.has(d.id)){assert.equal(d[field],null,'No invented source or license URL');ok(d.license_status==='needs_confirmation'&&!d.interactive_subsets.length,'Unknown context is not distributed');}else ok(new URL(d[field]).protocol==='https:',d.id+' public HTTPS '+field);}ok(!d.educational_download_package,d.id+' no workshop package');for(const s of d.interactive_subsets){ok(fs.existsSync(path.join(root,s.file)),'Runtime subset exists: '+s.file);assert.equal(fs.statSync(path.join(root,s.file)).size,s.bytes);checks++;}}
+for(const d of registry.datasets){for(const field of ['name','provider','original_format','original_crs','license_name','modifications','platform_use'])ok(typeof d[field]==='string'&&d[field].length>0,d.id+' metadata '+field);for(const field of ['official_source','access_url','license_url']){if(unverifiedUrls.has(d.id)){assert.equal(d[field],null,'No invented source or license URL');ok(d.license_status==='needs_confirmation'&&!d.interactive_subsets.length,'Unknown context is not distributed');}else ok(new URL(d[field]).protocol==='https:',d.id+' public HTTPS '+field);}assert.equal(d.educational_download_package,integration&&d.id==='anm-eocube-prut-jja-2025',d.id+' scoped publication policy');checks++;for(const s of d.interactive_subsets){ok(fs.existsSync(path.join(root,s.file)),'Runtime subset exists: '+s.file);assert.equal(fs.statSync(path.join(root,s.file)).size,s.bytes);checks++;}}
 for(const id of ['administrative-boundaries','census2021']){const d=registry.datasets.find(d=>d.id===id);assert.equal(d.license_status,'needs_confirmation');ok(!d.attribution,'No invented attribution');checks++;}
 const meta=JSON.parse(read('data/challenges/risca/raster_metadata.json'));for(const r of Object.values(meta.rasters)){assert.equal(r.epsg,3844);assert.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,'data/challenges/risca',r.filename))).digest('hex'),r.sha256);checks+=2;}
 ok(!fs.existsSync(path.join(root,'assets/original/fig10-coordonate.png')),'No redistributed historical figure');
@@ -101,8 +102,11 @@ ok(read('CONTENT_LICENSE.md').includes('Creative Commons Attribution 4.0 Interna
    await toggle.focus();await toggle.press('Space');
    assert.equal(await sidebar.isVisible(),width<=900,'Keyboard toggles sidebar');checks++;
    assert.equal(await toggle.getAttribute('aria-expanded'),String(width<=900),'Drawer announces its actual state');checks++;
-   ok(await toggle.evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle!=='none'),'Drawer toggle retains visible keyboard focus');
-   await toggle.press('Enter');assert.equal(await sidebar.isVisible(),width>900,'Keyboard restores sidebar state');checks++;
+   const openedFocus=width<=900?sidebar.locator('#chapter-nav a').first():toggle;
+   ok(await openedFocus.evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle!=='none'),'Visible focus at the drawer entry or desktop toggle');
+   await interactive.keyboard.press(width<=900?'Escape':'Enter');
+   assert.equal(await sidebar.isVisible(),width>900,'Keyboard restores sidebar state');checks++;
+   ok(await toggle.evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle!=='none'),'Visible focus restored to the toggle');
    if(width<=900)ok(await interactive.locator('h1').evaluate(e=>{const r=e.getBoundingClientRect();return !document.elementFromPoint(r.left+10,r.top+10)?.closest('#sidebar');}),'Closed JS drawer leaves heading accessible');
   }
   await enhanced.close();

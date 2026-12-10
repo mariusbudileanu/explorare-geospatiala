@@ -6,6 +6,7 @@ const {CARTO_CONTENT:content,CARTO_LEARNING:model}=loadModel();
 let checks=0;const ok=(x,m)=>{checks++;assert.ok(x,m);};
 const staticCache=new Map();
 function staticScientificScripts(lesson){
+ if(lesson.id==='T07')return [];
  const file=lesson.href.split(/[?#]/)[0];
  if(!staticCache.has(file)){
   const html=protection.gitBytes(file).toString('utf8');
@@ -52,11 +53,11 @@ function assertCurrentScrolls(trace,{fragment,previous}){
    const canonical=content.lessons.find(l=>l.id===(lesson.canonical_id||lesson.id));
    await page.waitForFunction(({anchors,title,href,home})=>{
     const active=[...document.querySelectorAll('#chapter-nav [aria-current="page"]')];
-    return document.querySelectorAll('#chapter-nav a').length===71&&
+    return document.querySelectorAll('#chapter-nav a').length===72&&
      anchors.every(id=>document.getElementById(id))&&
      (home||document.querySelector('main .lesson-breadcrumb')?.textContent.includes(title))&&
      (home?active.length===0:active.length===1&&active[0].getAttribute('href').endsWith(href));
-   },{anchors:baseline.routes[lesson.id].anchors,title:canonical.title,href:canonical.href,home:lesson.id==='home'});
+   },{anchors:(baseline.routes[lesson.id]?.anchors ?? ['buffer','dizolvare','ponderare','comparatie','limite']),title:canonical.title,href:canonical.href,home:lesson.id==='home'});
   };
   // E4-01: stale preferences and manual expansion must never leak to a new page.
   for(const width of [1440,390]){
@@ -89,20 +90,21 @@ function assertCurrentScrolls(trace,{fragment,previous}){
   await page.goto(service.base+'digital-companion.html');await page.fill('#search','Laborator GIS');
   ok(await page.locator('#search-results a[href="digital-companion.html"]').count()===1,'E4-07 legacy name finds canonical catalogue');
   ok(await page.locator('#search-results a[href="gis-lab.html"]').count()===0,'E4-07 no alias result');
-  ok(await page.evaluate(()=>window.CARTO_SEARCH_INDEX.length===90),'E4-07 canonical index count unchanged');
+  ok(await page.evaluate(()=>window.CARTO_SEARCH_INDEX.length===92),'E4-07 search index including T07 and the L12 climate study');
   for(const lesson of content.lessons){
    await page.goto(service.base+lesson.href);await ready(lesson);
+   if(lesson.id==='zarr-cloud-data')await page.locator('#p07-app[aria-busy="false"]').waitFor();
    if(lesson.id==='map-diagnostics')await page.waitForFunction(required=>
     required.every(src=>window.qaDiagnostic.loads.includes(src))&&
     window.CARTO_MAP_DIAGNOSTICS?.getState()&&window.CARTO_P06?.instances.L08?.getResults()?.B&&
     window.qaDiagnostic.uses.some(call=>call.module==='CARTO_P06_MODEL'),
-    baseline.routes[lesson.id].scripts.filter(src=>baseline.protectedFiles[src]),{timeout:15000});
+    (baseline.routes[lesson.id]?.scripts ?? []).filter(src=>baseline.protectedFiles[src]),{timeout:15000});
    const state=await page.evaluate(()=>({ids:[...document.querySelectorAll('[id]')].map(e=>e.id),scripts:[...document.scripts].map(e=>e.getAttribute('src')).filter(Boolean),links:[...document.querySelectorAll('#chapter-nav a')].map(a=>a.getAttribute('href')),chapters:document.querySelectorAll('#chapter-nav > .nav-group').length,subgroups:document.querySelectorAll('#chapter-nav .nav-subgroup').length,active:[...document.querySelectorAll('#chapter-nav [aria-current="page"]')].map(a=>a.getAttribute('href')),continuations:[...document.querySelectorAll('.learning-continuation a')].map(a=>a.getAttribute('href')),catalog:document.querySelectorAll('.catalog-card').length,crumb:document.querySelector('main .lesson-breadcrumb')?.textContent||''}));
-   ok(state.links.length===71&&new Set(state.links).size===71,lesson.id+' unique 71-entry menu');
+   ok(state.links.length===72&&new Set(state.links).size===72,lesson.id+' unique 72-entry menu');
    ok(state.chapters===7&&state.subgroups===1,lesson.id+' native chapter hierarchy');
    const expectedChapter=content.chapterFor(lesson.id)?.id;
    assert.deepEqual(await page.locator('#chapter-nav > .nav-group[open]').evaluateAll(g=>g.map(x=>x.dataset.navKey)),expectedChapter?[expectedChapter]:[],lesson.id+' only contextual chapter open');checks++;
-   for(const anchor of baseline.routes[lesson.id].anchors)ok(state.ids.includes(anchor),lesson.id+' legacy anchor '+anchor);
+   for(const anchor of (baseline.routes[lesson.id]?.anchors ?? ['buffer','dizolvare','ponderare','comparatie','limite']))ok(state.ids.includes(anchor),lesson.id+' legacy anchor '+anchor);
    ok(state.ids.length===new Set(state.ids).size,lesson.id+' unique DOM IDs');
    const canonical=content.lessons.find(l=>l.id===(lesson.canonical_id||lesson.id));
    ok(state.active.length===(lesson.id==='home'?0:1),lesson.id+' contextual active resource');
@@ -111,7 +113,7 @@ function assertCurrentScrolls(trace,{fragment,previous}){
    if(lesson.id!=='home')ok(state.crumb.includes(canonical.title),lesson.id+' thematic breadcrumb');
    // Preserve baseline presence, but only baseline HTML scripts have a global
    // document order. Independently loaded dynamic chains have a partial order.
-   const protectedScripts=baseline.routes[lesson.id].scripts.filter(src=>baseline.protectedFiles[src]);
+   const protectedScripts=(baseline.routes[lesson.id]?.scripts ?? []).filter(src=>baseline.protectedFiles[src]);
    for(const src of protectedScripts)ok(state.scripts.includes(src),lesson.id+' required script '+src);
    let position=-1;for(const src of staticScientificScripts(lesson)){const next=state.scripts.indexOf(src);ok(next>position,lesson.id+' static script order '+src);position=next;}
    if(lesson.id==='map-diagnostics'){
@@ -129,33 +131,62 @@ function assertCurrentScrolls(trace,{fragment,previous}){
   }
   // E5-03: preserve the published v3 meaning without conflating the intro.
   const fragmentTarget=hash=>hash==='grila'?'crs-grid':hash;
-  const settled=async (p,hash)=>{
+  const settled=async (p,hash,operation)=>{
    await p.waitForFunction(({hash,target})=>{
     const e=document.getElementById(target);if(!e||location.hash!=='#'+hash)return false;
     const offset=(parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop)||0)+(parseFloat(getComputedStyle(e).scrollMarginTop)||0);
     return Math.abs(e.getBoundingClientRect().top-offset)<2;
-   },{hash,target:fragmentTarget(hash)});
+   },{hash,target:fragmentTarget(hash)}).catch(async error=>{
+    const actual=await p.evaluate(target=>{
+     const node=document.getElementById(target),root=document.documentElement;
+     return {hash:location.hash,dark:document.body.classList.contains('dark'),width:innerWidth,scrollY,
+      top:node?.getBoundingClientRect().top,margin:node&&getComputedStyle(node).scrollMarginTop,
+      padding:getComputedStyle(root).scrollPaddingTop,fonts:document.fonts.status};
+    },fragmentTarget(hash));
+    console.error('Fragment alignment failed',operation,hash,actual);
+    throw error;
+   });
    await p.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
-   ok(await p.locator('#'+fragmentTarget(hash)).evaluate(e=>e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight/2),'Current fragment remains visible '+hash);
+   const target=p.locator('#'+fragmentTarget(hash));
+   ok(await target.evaluate(e=>e.getBoundingClientRect().top>=0&&e.getBoundingClientRect().top<innerHeight/2),'Current fragment remains visible '+hash);
+   const position=await target.evaluate(section=>{
+    const heading=section.querySelector('h2').getBoundingClientRect(),header=document.querySelector('.site-topbar').getBoundingClientRect();
+    const jump=document.querySelector('.lesson-jump').getBoundingClientRect();
+    return {top:heading.top,bottom:heading.bottom,header:header.bottom,
+      stickyJump:jump.top<=header.bottom?jump.bottom:0,height:innerHeight};
+   });
+   ok(position.top>=Math.max(position.header,position.stickyJump)&&position.bottom<=position.height,'Fragment heading below fixed UI '+hash+' '+JSON.stringify(position));
+   if(operation&&['grila','crs-grid'].includes(hash)){
+    const evidence=await target.evaluate(section=>({
+     theme:document.body.classList.contains('dark')?'dark':'light',
+     offset:section.getBoundingClientRect().top,
+     aliasOffset:document.getElementById('grila').getBoundingClientRect().top
+    }));
+    ok(Math.abs(evidence.offset-evidence.aliasOffset)<1,'Native alias and canonical fragment share their start');
+    console.log('ANCORA '+JSON.stringify({hash,operation,width:p.viewportSize().width,browser:service.browser.version(),...evidence,...position}));
+   }
   };
   for(const width of [375,390,1280])for(const dark of [false,true]){
    await page.setViewportSize({width,height:900});
    for(const hash of ['concept-rect','grila-intro','sisteme-rect','grila','crs-grid']){
     await page.goto(service.base+'index.html');await page.evaluate(d=>localStorage.setItem('cartografie-theme',d?'dark':'light'),dark);
     await page.goto(service.base+'lesson.html?id=rectangular-coordinates#'+hash);
-    await ready(content.lessons.find(l=>l.id==='rectangular-coordinates'));await settled(page,hash);
+    await ready(content.lessons.find(l=>l.id==='rectangular-coordinates'));await settled(page,hash,'URL direct');
     ok(await page.locator('#crs-grid #grila').count()===1&&await page.locator('#crs-grid #grid-crs').count()===1,'Legacy alias and single advanced experiment '+width+'/'+dark+'/'+hash);
     ok(await page.locator('[data-learning-segment="rectangular-coordinates@intro"] #grila-intro').count()===1&&await page.locator('[data-learning-segment="rectangular-coordinates@intro"] #grila').count()===0,'Intro has a distinct fragment '+hash);
     ok(await page.evaluate(()=>{const ids=[...document.querySelectorAll('[id]')].map(e=>e.id);return ids.length===new Set(ids).size&&document.documentElement.scrollWidth<=innerWidth+1;}),'Unique IDs and no overflow '+width+'/'+hash);
-    await page.reload();await ready(content.lessons.find(l=>l.id==='rectangular-coordinates'));await settled(page,hash);
+    await page.reload();await ready(content.lessons.find(l=>l.id==='rectangular-coordinates'));await settled(page,hash,'Reîncărcare');
    }
    // Same-document history preserves the experiment instance and its state.
    await page.evaluate(()=>{window.qaGrid=document.querySelector('#metric-grid');const a=document.createElement('a');a.id='qa-legacy-link';a.href='#grila';a.textContent='Legacy published link';document.querySelector('.lesson-jump').append(a);});
    await page.selectOption('#grid-crs','EPSG:4326');
    await page.locator('.lesson-jump a[href="#grila-intro"]').click();await settled(page,'grila-intro');
-   await page.locator('#qa-legacy-link').click();await settled(page,'grila');
-   await page.goBack();await settled(page,'grila-intro');await page.goForward();await settled(page,'grila');
-   await page.goBack();await settled(page,'grila-intro');await page.goBack();await settled(page,'crs-grid');
+   await page.locator('#qa-legacy-link').click();await settled(page,'grila','link intern');
+   await page.goBack();await settled(page,'grila-intro');await page.goForward();await settled(page,'grila','Înainte');
+   await page.goBack();await settled(page,'grila-intro');await page.goBack();await settled(page,'crs-grid','Înapoi');
+   await page.locator('.lesson-jump a[href="#grila-intro"]').click();await settled(page,'grila-intro');
+   await page.locator('.lesson-jump a[href="#crs-grid"]').click();await settled(page,'crs-grid','link intern');
+   await page.goBack();await settled(page,'grila-intro');await page.goForward();await settled(page,'crs-grid','Înainte');
    ok(await page.evaluate(()=>window.qaGrid===document.querySelector('#metric-grid')&&document.querySelector('#grid-crs').value==='EPSG:4326'),'Aliases and history reuse the same CRS experiment '+width+'/'+dark);
    await page.locator('.lesson-jump a[href="#grila-intro"]').click();await settled(page,'grila-intro');
    const beforeDraw=await page.evaluate(()=>scrollY);
@@ -236,10 +267,10 @@ function assertCurrentScrolls(trace,{fragment,previous}){
   await delayedFonts.close();
   const context=await service.browser.newContext({javaScriptEnabled:false});const staticPage=await context.newPage();
   for(const route of ['index.html','digital-companion.html','gis-lab.html','lesson.html','lesson.html?id=rectangular-coordinates#grila','tutorials/t01.html']){
-   await staticPage.goto(service.base+route);ok(await staticPage.locator('#chapter-nav a').count()===71,route+' static menu');
+   await staticPage.goto(service.base+route);ok(await staticPage.locator('#chapter-nav a').count()===72,route+' static menu');
    if(route.includes('companion')||route==='gis-lab.html')ok(await staticPage.locator('.catalog-card a').count()>=20,route+' static catalogue links');
   }
   await context.close();ok(errors.length===0,'No browser exceptions: '+errors.join('; '));
-  console.log(`PASS lot 4.2: ${checks} assertions across 73 runtime destinations and static navigation/catalogues`);
+  console.log(`PASS lot 4.2: ${checks} assertions across 74 runtime destinations and static navigation/catalogues`);
  }finally{await service.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

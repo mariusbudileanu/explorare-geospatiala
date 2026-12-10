@@ -26,7 +26,7 @@ Copiile tehnice au fost decupate la conturul zonei de studiu și reduse la atrib
 - **Limite administrative:** geo-spatial.org, cu proveniență ANCPI documentată pentru Sectorul 1. Produsul, ediția exactă și atribuirea/termenii subseturilor necesită verificare; politica generală nu este o licență de produs.
 - **Grid de recensământ 2021:** INS / Eurostat, distribuit prin geo-spatial.org. Sursa și accesul sunt documentate în registru; licența exactă și textul de atribuire rămân de verificat.
 - **DEM Rîșca:** Copernicus DEM GLO-30, licență specifică produsului, cu notificarea pentru date modificate păstrată integral în registru și în secțiunea de mai jos. Ediția exactă și datum-ul vertical rămân de confirmat.
-- **Forest Loss Rîșca:** Hansen et al. (2013), GLAD / University of Maryland. CC BY 4.0 este documentată în metadatele furnizate; ediția exactă a subsetului rămâne de confirmat. Codurile 1–24 indică 2001–2024, iar 0 înseamnă fără pierdere detectată. Proprietarul confirmă clip la limita localității, fără recodare științifică; exteriorul/măștile nu sunt observații. Acces înregistrat: 20 septembrie 2026.
+- **Forest Loss Rîșca.** În banda Hansen lossyear, 0 înseamnă fără pierdere detectată. În subsetul Rîșca, regula de lucru confirmată de autor tratează codul brut 0 ca NoData pentru analiza locală. Exteriorul UAT este exclus prin masca vectorială. GeoTIFF-ul nu declară NoData şi valorile pe disc sunt păstrate. Codul pozitiv k indică anul 2000 + k. Hansen/UMD/GLAD, CC BY 4.0 conform metadatelor furnizate.
 
 Cardurile de Resurse prezintă rolul, anul/versiunea și licența documentate. Numai o adresă originală consemnată în registrul surselor este oferită ca link; copiile didactice nu sunt prezentate drept surse oficiale.
 
@@ -102,16 +102,18 @@ Furnizor: University of Maryland / GLAD, Hansen et al.; platformă de acces indi
 Hansen, M. C., et al. (2013). High-Resolution Global Maps of 21st-Century Forest Cover Change. Science, 342, 850–853. https://doi.org/10.1126/science.1244693
 
 Modificări: Decupare Suceava/Rîșca; reproiectare EPSG:3844 (metoda originală de resampling neconfirmată); optimizare GeoTIFF fără modificarea pixelilor.
-Ediția exactă și rețeta de reproiectare a subsetului rămân de confirmat. În subset, codurile 1–24 indică 2001–2024; 0 înseamnă fără pierdere detectată. Clip-ul confirmat de proprietar nu a recodat științific rasterul. Filtrul analitic existent păstrează numai codurile pozitive: numărul lor nu este numărul tuturor pixelilor terestri valizi.
+În banda Hansen lossyear, 0 înseamnă fără pierdere detectată. În subsetul Rîșca, regula de lucru confirmată de autor tratează codul brut 0 ca NoData pentru analiza locală. Exteriorul UAT este exclus prin masca vectorială. GeoTIFF-ul nu declară NoData şi valorile pe disc sunt păstrate. Codul pozitiv k indică anul 2000 + k. Intermediarul GFC v1.12 / 50N_020E Stereo70 reproduce subsetul Rîșca. Am reprodus clip-ul Rîșca pornind din intermediarul proiectat, cu aceeași grilă, masca UAT la centrul pixelului și umplere cu 0 în exterior. Reproiectarea din granula geografică și masca originală a produsului rămân nedeterminate.
 
 ### Copernicus DEM
+
+Copernicus GLO-30 este un model digital al suprafeței (DSM): cotele în metri pot include coronamentul și construcțiile. Panta derivată descrie suprafața reprezentată.
 
 Furnizor: Copernicus / ESA / Uniunea Europeană; DLR și Airbus; acces Copernicus Data Space Ecosystem. [Sursa oficială](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM). Licență: Copernicus DEM GLO-30 / GLO-90 — licență gratuită specifică produsului; [termeni](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM).
 
 produced using Copernicus WorldDEM-30 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
 
 Modificări: Decupare Suceava/Rîșca; reproiectare EPSG:3844 (metoda originală de resampling neconfirmată); optimizare GeoTIFF fără modificarea pixelilor.
-Ediția exactă, datum-ul vertical și rețeta originală de reproiectare rămân de confirmat. Rezoluția nominală GLO-30 diferă de pasul efectiv al subsetului EPSG:3844.
+Produsul Copernicus GLO-30 este un DSM în metri, cu referință verticală EGM2008 (EPSG:3855). În derivatul Stereo70, fișierul declară CRS-ul orizontal; referința verticală efectivă, ediția, granulele și rețeta upstream rămân nedeterminate. O diferență verticală constantă nu modifică panta. Am reprodus clip-ul Rîșca pornind din intermediarul proiectat, cu aceeași grilă, masca UAT la centrul pixelului și umplere cu 0 în exterior. Reproiectarea din granula geografică și masca originală a produsului rămân nedeterminate.
 
 ## Disponibilitatea surselor externe
 
@@ -124,3 +126,9 @@ Proprietarul Marius Budileanu a confirmat drepturile de publicare asupra codului
 L12 folosește snapshot-ul ANM / MeteoRomania, procesat de UVT / EOCube, exportat la 16 octombrie 2026, conform intrării `anm-eocube-snapshot` din registrul canonic. Contur: Natural Earth 1:50m, domeniu public. Agregările, cuantizarea și anul parțial sunt documentate în laborator. Nu se efectuează citiri cloud. Exporterul original rămâne extern: regenerarea sa completă, mediul și cache-ul nu au fost validate pentru distribuție publică.
 
 Artefacte de intrare SHA256: simulator `3185c64833090c6dc9c11ceedb92e71e9ef4b32588292758c7e1b60dadbed2db`; exporter `2b549953708460dd766064aa1531a8506ac89808c1c53a13375a060c6cdd3f66`; Georef HTML `a1a3a66b3ec84ccf86dff631a9fa7209af141963b7d4fd521c09a7851ab76b23`; arhivă sursă `1bd87ca472eb362aebd98e7cdd616859605a2f945696da7767fd39339972a55f`. Originalele nu sunt modificate.
+
+## Studiul climatic L12 · Tmax JJA în sectorul Prutului
+
+- Date sursă: Administrația Națională de Meteorologie (ANM / MeteoRomania), grila zilnică de 0,01° (EPSG:4326), cu procesare și găzduire UVT – EOCube.ro. Am extras datele din ediția open-v1 la 10 decembrie 2026, cu frontiera Tmax la 9 decembrie 2026. Licență CC BY 4.0. [Colecția anm-daily-grids](https://browser.stac.eocube.ro/collections/anm-daily-grids) · [Licență](https://creativecommons.org/licenses/by/4.0/)
+- Software: Marius Budileanu (2026), Clima ANM 1.1.0, commit b64f4ca86b6fd260e3a446d22982cb571ad6d91f. [DOI 10.5281/zenodo.24622456](https://doi.org/10.5281/zenodo.24622456)
+- Produse derivate: medii JJA 1991–2020 și 2025, diferență, PNG colorate și stil QGIS. GeoTIFF-ul păstrează grila și masca nativă. Hărțile studiului folosesc fereastra geografică și masca ANM, fără contururi externe. Conturul Natural Earth 1:50m aparține simulatorului L12. [Studiu și descărcări](zarr-cloud-data.html#studiu-climatic)
