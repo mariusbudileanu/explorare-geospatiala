@@ -24,7 +24,7 @@ fs.mkdirSync(path.join(root,'tmp/qa/v4'),{recursive:true});fs.writeFileSync(path
  const {validateRelease,validateIntegration}=require('./release-metadata.cjs');
  const release=(process.argv.includes('--integration')?validateIntegration:validateRelease)(root);
  const integration=process.argv.includes('--integration');
- assert.equal(release.indexRecords,integration?91:90);assert.equal(release.searchResources,integration?73:72);
+ assert.equal(release.indexRecords,integration?92:90);assert.equal(release.searchResources,integration?73:72);
  const service=await browserServer(),fonts=[];
  try{
   for(const family of ['Arial','Courier New']){

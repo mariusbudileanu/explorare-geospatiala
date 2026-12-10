@@ -205,6 +205,7 @@ async function validateRenderedRelease(page,release){
 function validateIntegration(root=ROOT){
  const release='8ca9494998e3edaa3b377fce9577d65257ac8a80';
  const lot4='326e699f6e948eb11809b03b52add8cd535ca77e';
+ const lot5='c6a7ca4fc62afe49afb8fb1dd4b7ea65e9f4f367';
  const read=file=>norm(fs.readFileSync(path.join(root,file),'utf8'));
  for(const file of ['CITATION.cff','README.md','CHANGELOG.md','tests/fixtures/v3-contract.json','tests/protected-files.cjs']){
   assert.equal(read(file),norm(git(root,release,file).toString()),'Published release and historical metadata retained '+file);
@@ -230,10 +231,26 @@ function validateIntegration(root=ROOT){
  const before=index(git(root,release,'data/search-index.js').toString());
  const lot3Index=index(git(root,lot3,'data/search-index.js').toString());
  const actual=index(read('data/search-index.js'));
- assert.equal(actual.length,91);assert.equal(actual.filter(x=>!x.parentId).length,73);
+ assert.equal(actual.length,92);assert.equal(actual.filter(x=>!x.parentId).length,73);
+ const climate=actual.find(x=>x.id==='climaanm-prut-jja-2025');
+ assert.equal(climate.parentId,'zarr-cloud-data');
+ assert.equal(climate.href,'zarr-cloud-data.html#studiu-climatic');
+ assert.ok(climate.paragraphs.some(p=>p.includes('83 de zile valide')));
+ const publishedClimate=index(git(root,lot5,'data/search-index.js').toString());
+ const retained=actual.filter(x=>x!==climate);
+ assert.deepEqual(retained.map(x=>[x.id,x.href]),publishedClimate.map(x=>[x.id,x.href]),'All Lot 5 search identities and URLs retained');
+ const climateChanges=new Set(['resources','zarr-cloud-data']);
+ for(const [i,record] of retained.entries())if(!climateChanges.has(record.id)){
+  assert.deepEqual(record,publishedClimate[i],'Unchanged Lot 5 search content '+record.id);
+ }
+ const rawRegistry=JSON.parse(read('data/data-registry.json'));
+ const climateDataset=rawRegistry.datasets.pop();
+ assert.equal(climateDataset.id,'anm-eocube-prut-jja-2025');
+ assert.deepEqual(rawRegistry,JSON.parse(git(root,lot5,'data/data-registry.json').toString()),'Original data records and L12 snapshot metadata retained');
+ assert.equal(read('data/zarr/anm-snapshot.json'),norm(git(root,lot5,'data/zarr/anm-snapshot.json').toString()),'L12 uses the exact Lot 5 snapshot');
  const atlas=actual.find(x=>x.id==='T07');
  assert.equal(atlas.href,'tutorials/t07.html');assert.ok(atlas.paragraphs.some(p=>p.includes('C0505')));
- const existing=actual.filter(x=>x.id!=='T07');
+ const existing=retained.filter(x=>x.id!=='T07');
  const lot4Index=index(git(root,lot4,'data/search-index.js').toString());
  const atlasLinks=new Set(['geospatial-data','analysis','tutorials','learning-path']);
  const science=new Set(["home","coordinates","resources", "T02", "T03", "T04", "rectangular-coordinates", "projection-basics", "projection-classification", "projection-orthographic", "projection-stereographic", "projection-central", "projection-nonperspective", "projection-circular", "method-choropleth", "relief-models", "raster-styling", "raster-analysis"]);
@@ -242,7 +259,7 @@ function validateIntegration(root=ROOT){
   'projection-cylindrical','projection-conic','projection-pseudocylindrical','projection-circular','projection-derived']);
  for(const [i,record] of existing.entries()){
   assert.equal(record.id,before[i].id);assert.equal(record.href,before[i].href);
-  if(atlasLinks.has(record.id))continue;
+  if(atlasLinks.has(record.id)||climateChanges.has(record.id))continue;
   assert.deepEqual(record,lot4Index[i],'Lot 4 search record preserved '+record.id);
   const edited=lessonEdits.has(record.id);
   if(!edited&&!science.has(record.id))assert.deepEqual(record,before[i],'Unchanged search content '+record.id);

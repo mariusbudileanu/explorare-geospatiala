@@ -128,6 +128,7 @@ try{
  // coverage instead of retaining the pre-P02 count; uniqueness remains strict.
  const sceneContext={window:{}};vm.runInNewContext(read('data/diagnostic-scenes.js'),sceneContext);
  const expectedIDs=[...content.lessons.filter(l=>!l.canonical_id).map(l=>l.id),...sceneContext.window.CARTO_DIAGNOSTICS.scenes.map(s=>s.id)];
+ if(process.argv.includes('--integration'))expectedIDs.push('climaanm-prut-jja-2025');
  equal(records.map(r=>r.id).sort(),expectedIDs.sort(),'Exact canonical search inventory');equal(new Set(records.map(r=>r.id)).size,expectedIDs.length,'Unique search IDs');equal(new Set(records.map(r=>r.href)).size,expectedIDs.length,'Unique indexed URLs');equal(records.filter(r=>r.id==='styling-labeling').length,1,'One Styling/Studio entity');
  // Exercise the generic rules with unrelated names/anchors in an isolated DOM.
  const fixtureStart=checks;

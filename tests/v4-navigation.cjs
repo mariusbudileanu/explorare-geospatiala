@@ -90,9 +90,10 @@ function assertCurrentScrolls(trace,{fragment,previous}){
   await page.goto(service.base+'digital-companion.html');await page.fill('#search','Laborator GIS');
   ok(await page.locator('#search-results a[href="digital-companion.html"]').count()===1,'E4-07 legacy name finds canonical catalogue');
   ok(await page.locator('#search-results a[href="gis-lab.html"]').count()===0,'E4-07 no alias result');
-  ok(await page.evaluate(()=>window.CARTO_SEARCH_INDEX.length===91),'E4-07 search index including T07');
+  ok(await page.evaluate(()=>window.CARTO_SEARCH_INDEX.length===92),'E4-07 search index including T07 and the L12 climate study');
   for(const lesson of content.lessons){
    await page.goto(service.base+lesson.href);await ready(lesson);
+   if(lesson.id==='zarr-cloud-data')await page.locator('#p07-app[aria-busy="false"]').waitFor();
    if(lesson.id==='map-diagnostics')await page.waitForFunction(required=>
     required.every(src=>window.qaDiagnostic.loads.includes(src))&&
     window.CARTO_MAP_DIAGNOSTICS?.getState()&&window.CARTO_P06?.instances.L08?.getResults()?.B&&

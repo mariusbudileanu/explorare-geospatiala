@@ -83,6 +83,15 @@ const georefLot5={
 };
 const lot4File=file=>require('node:child_process').execFileSync('git',['cat-file','blob','326e699f6e948eb11809b03b52add8cd535ca77e:'+file],{cwd:root,maxBuffer:16*1024*1024});
 for(const file of Object.keys(georefLot5))ok(Object.hasOwn(baseline.protectedFiles,file),'Lot 5 exception is a protected source '+file);
+// Lot 6 extends L12's teaching controls and the public climate data register.
+const climateLot6={
+  'data/p07-i18n.js':'006089fc62094dff9d17c7ebac357676334ef42e8c90104bedcceca0aee4de70',
+  'js/p07-zarr.js':'d86f24de00ec8aa78ee9b4f8bae232b68a14cd6bcef60943d4b9e999c21eb04a',
+  'data/data-registry.js':'da4370c0d662599458adbc0ade24855b134a8206ed2bf6b75d1588a881c736f9',
+  'data/data-registry.json':'a3f83b7541f26eae6e4656d894f5a6a2124b864c809c6c0e53f8e200b64f1e7e'
+};
+const lot5File=file=>require('node:child_process').execFileSync('git',['cat-file','blob','c6a7ca4fc62afe49afb8fb1dd4b7ea65e9f4f367:'+file],{cwd:root,maxBuffer:16*1024*1024});
+for(const file of Object.keys(climateLot6))ok(Object.hasOwn(baseline.protectedFiles,file),'Lot 6 exception is a protected source '+file);
 for(const [file,hash] of Object.entries(baseline.protectedFiles)){
   equal(baseline.protectedFileKinds[file],protection.kind(file),'Explicit text/binary policy '+file);
   const original=protection.gitBytes(file);
@@ -95,9 +104,11 @@ for(const [file,hash] of Object.entries(baseline.protectedFiles)){
   if(navigationLot3[file])equal(protection.digest(file,lot2File(file)),lot2Expected,'Frozen Lot 2 protected bytes '+file);
   const lot4Expected=navigationLot3[file]??lot2Expected;
   if(georefLot5[file])equal(protection.digest(file,lot4File(file)),lot4Expected,'Frozen Lot 4 protected bytes '+file);
-  const expected=georefLot5[file]??lot4Expected;
+  const lot5Expected=georefLot5[file]??lot4Expected;
+  if(climateLot6[file])equal(protection.digest(file,lot5File(file)),lot5Expected,'Frozen Lot 5 protected bytes '+file);
+  const expected=climateLot6[file]??lot5Expected;
   equal(protection.digest(file,current),expected,'Protected scientific/data file '+file);
-  if(protection.intentionalUpdates[file]||scienceLot1[file]||dataLot2[file]||navigationLot3[file]||georefLot5[file])ok(protection.digest(file,Buffer.concat([current,Buffer.from('\n// unauthorized edit\n')]))!==expected,'Scoped exception rejects any further content change '+file);
+  if(protection.intentionalUpdates[file]||scienceLot1[file]||dataLot2[file]||navigationLot3[file]||georefLot5[file]||climateLot6[file])ok(protection.digest(file,Buffer.concat([current,Buffer.from('\n// unauthorized edit\n')]))!==expected,'Scoped exception rejects any further content change '+file);
   if(protection.kind(file)==='text'){
     const lf=protection.normalized(file,original);
     equal(protection.digest(file,lf),hash,'LF checkout '+file);
