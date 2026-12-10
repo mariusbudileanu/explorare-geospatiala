@@ -1,5 +1,15 @@
 # Changelog
 
+## v5.0.0 — publicată — 2026-12-10
+
+- Corectează definițiile și etaloanele pentru cartogramă, cuantilele R7 și azimutalele polare, precum și diagnosticul de georeferențiere.
+- Documentează datele Sector 1 și Rîșca, diferența dintre codul brut și masca analitică și verificările de CRS din ateliere.
+- Îmbunătățește parcursul de 24 de pași, căutarea RO/EN, accesul mobil și cu tastatura și paginile de lectură statică.
+- Leagă U03 de L01 și adaugă orientarea pe unități, lecțiile de relief și proiecții și figurile aferente.
+- Extinde L19 cu ghid și transfer PNG–PGW în Stereo 70. Adaugă T07 pentru proximitate, dizolvare și ponderare areală în Orașul Atlas.
+- Extinde L12 cu o probă offline hartă–serie și cu studiul Tmax JJA 2025, produs cu [Clima ANM 1.1.0](https://doi.org/10.5281/zenodo.24622456).
+- Păstrează conținutul T01 și face generatorul reproductibil pe checkout-uri CRLF și LF. [Notele ediției](https://github.com/mariusbudileanu/explorare-geospatiala/releases/tag/v5.0.0) fixează snapshotul publicat și citarea.
+
 ## v4.0.0 — publicată — 2026-10-23
 
 - Păstrează cele 73 de destinații, L01–L20, T01–T06 și cele șapte capitole, cu un catalog canonic și navigare contextuală.

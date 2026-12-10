@@ -1,0 +1,42 @@
+name: Validate publication
+on:
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  static-candidate:
+    name: Static build and publication on Linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.14.0'
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install build test tools
+        shell: bash
+        run: |
+          npm install --prefix "$RUNNER_TEMP/explorare-qa" --no-audit --no-fund playwright@1.62.1
+          "$RUNNER_TEMP/explorare-qa/node_modules/.bin/playwright" install --with-deps chromium
+          echo "CODEX_NODE_MODULES=$RUNNER_TEMP/explorare-qa/node_modules" >> "$GITHUB_ENV"
+          python -m pip install PyYAML==6.0.3 jsonschema==4.26.0
+      - name: Verify the clean candidate
+        run: |
+          node tools/validate-learning.cjs
+          node tools/build-public-content.mjs --check
+          node -e "require('./tests/release-metadata.cjs').validateIntegration()"
+      - name: Prove two byte-identical builds
+        shell: bash
+        run: |
+          node tools/build-public-content.mjs
+          git diff --exit-code
+          node tools/build-public-content.mjs
+          git diff --exit-code
+          node tools/build-public-content.mjs --check
