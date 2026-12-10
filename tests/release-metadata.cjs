@@ -204,26 +204,46 @@ async function validateRenderedRelease(page,release){
 // Integration keeps published metadata and route identities while search text follows authored science changes.
 function validateIntegration(root=ROOT){
  const release='8ca9494998e3edaa3b377fce9577d65257ac8a80';
+ const lot4='326e699f6e948eb11809b03b52add8cd535ca77e';
  const read=file=>norm(fs.readFileSync(path.join(root,file),'utf8'));
- for(const file of ['CITATION.cff','README.md','CHANGELOG.md','about.html','data/content-manifest.js','tests/fixtures/v3-contract.json','tests/protected-files.cjs']){
+ for(const file of ['CITATION.cff','README.md','CHANGELOG.md','tests/fixtures/v3-contract.json','tests/protected-files.cjs']){
   assert.equal(read(file),norm(git(root,release,file).toString()),'Published release and historical metadata retained '+file);
  }
+ const manifest=read('data/content-manifest.js');
+ const withoutAtlasManifest=manifest.replace(/^    \{ id:'T07'.*\n/m,'')
+  .replaceAll(",'T07'","").replaceAll('T0[1-7]','T0[1-6]');
+ assert.equal(withoutAtlasManifest,norm(git(root,lot4,'data/content-manifest.js').toString()),'Only the new T07 route and workshop classification expand the Lot 4 manifest');
+ const atlasNav='<a class="nav-item" href="tutorials/t07.html">T07 · Proximitate și overlay</a>';
+ assert.ok(read('about.html').includes(atlasNav),'T07 in static About navigation');
+ assert.equal(read('about.html').replace(atlasNav,''),norm(git(root,release,'about.html').toString()),'Published About text and metadata retained');
  const modelSource=read('data/learning-model.js');
  const lot3='7b81066390485925984897b95eecb474adbe504d';
  const lot3Model=norm(git(root,lot3,'data/learning-model.js').toString());
  const orientation=modelSource.match(/  model\.orientationUnits=\[\n[\s\S]*?(?=  model\.branchRoute)/)?.[0];
  assert.ok(orientation,'U01–U08 orientation is defined');
- assert.equal(modelSource.replace(orientation,''),lot3Model,'Lot 4 adds orientation without changing the existing learning graph');
+ const withoutAtlasModel=modelSource.replace(/^  add\('T07'.*\n/m,'')
+  .replace('["T07",["T01@core","1.2","L14"],["T05"],"A","intermediate"],','')
+  .replace(",[ref('L14'),['T07']]","").replaceAll(",'T07'","");
+ const lot4Model=norm(git(root,lot4,'data/learning-model.js').toString());
+ assert.equal(withoutAtlasModel,lot4Model,'Only optional T07 and its relationships extend the Lot 4 learning model');
+ assert.equal(lot4Model.replace(orientation,''),lot3Model,'Orientation and the existing learning graph are retained');
  const before=index(git(root,release,'data/search-index.js').toString());
  const lot3Index=index(git(root,lot3,'data/search-index.js').toString());
  const actual=index(read('data/search-index.js'));
- assert.equal(actual.length,90);assert.equal(actual.filter(x=>!x.parentId).length,72);
+ assert.equal(actual.length,91);assert.equal(actual.filter(x=>!x.parentId).length,73);
+ const atlas=actual.find(x=>x.id==='T07');
+ assert.equal(atlas.href,'tutorials/t07.html');assert.ok(atlas.paragraphs.some(p=>p.includes('C0505')));
+ const existing=actual.filter(x=>x.id!=='T07');
+ const lot4Index=index(git(root,lot4,'data/search-index.js').toString());
+ const atlasLinks=new Set(['geospatial-data','analysis','tutorials','learning-path']);
  const science=new Set(["home","coordinates","resources", "T02", "T03", "T04", "rectangular-coordinates", "projection-basics", "projection-classification", "projection-orthographic", "projection-stereographic", "projection-central", "projection-nonperspective", "projection-circular", "method-choropleth", "relief-models", "raster-styling", "raster-analysis"]);
  const lessonEdits=new Set(['map-exterior','map-interior','learning-path','scale-resolution','projection-basics',
   'projection-classification','projection-orthographic','projection-stereographic','projection-central','projection-nonperspective',
   'projection-cylindrical','projection-conic','projection-pseudocylindrical','projection-circular','projection-derived']);
- for(const [i,record] of actual.entries()){
+ for(const [i,record] of existing.entries()){
   assert.equal(record.id,before[i].id);assert.equal(record.href,before[i].href);
+  if(atlasLinks.has(record.id))continue;
+  assert.deepEqual(record,lot4Index[i],'Lot 4 search record preserved '+record.id);
   const edited=lessonEdits.has(record.id);
   if(!edited&&!science.has(record.id))assert.deepEqual(record,before[i],'Unchanged search content '+record.id);
   if(!edited)assert.deepEqual(record,lot3Index[i],'Lot 3 search content retained outside Lot 4 '+record.id);
@@ -233,7 +253,7 @@ function validateIntegration(root=ROOT){
  const c={window:{}};
  vm.runInNewContext(read('data/content-manifest.js'),c);
  return {state:'PUBLISHED',cff:parseCff(read('CITATION.cff'),root),about,
-  history:{manifestVersion:c.window.CARTO_CONTENT.version},indexRecords:actual.length,searchResources:72};
+  history:{manifestVersion:c.window.CARTO_CONTENT.version},indexRecords:actual.length,searchResources:73};
 
 }
 module.exports={validateRelease,validateIntegration,validateRenderedRelease,parseCff,historicalContract,validatePerimeter,validateApprovedDate,QA_FILES,TECHNICAL,V3,CONCEPT};

@@ -6,6 +6,7 @@ const {CARTO_CONTENT:content,CARTO_LEARNING:model}=loadModel();
 let checks=0;const ok=(x,m)=>{checks++;assert.ok(x,m);};
 const staticCache=new Map();
 function staticScientificScripts(lesson){
+ if(lesson.id==='T07')return [];
  const file=lesson.href.split(/[?#]/)[0];
  if(!staticCache.has(file)){
   const html=protection.gitBytes(file).toString('utf8');
@@ -52,11 +53,11 @@ function assertCurrentScrolls(trace,{fragment,previous}){
    const canonical=content.lessons.find(l=>l.id===(lesson.canonical_id||lesson.id));
    await page.waitForFunction(({anchors,title,href,home})=>{
     const active=[...document.querySelectorAll('#chapter-nav [aria-current="page"]')];
-    return document.querySelectorAll('#chapter-nav a').length===71&&
+    return document.querySelectorAll('#chapter-nav a').length===72&&
      anchors.every(id=>document.getElementById(id))&&
      (home||document.querySelector('main .lesson-breadcrumb')?.textContent.includes(title))&&
      (home?active.length===0:active.length===1&&active[0].getAttribute('href').endsWith(href));
-   },{anchors:baseline.routes[lesson.id].anchors,title:canonical.title,href:canonical.href,home:lesson.id==='home'});
+   },{anchors:(baseline.routes[lesson.id]?.anchors ?? ['buffer','dizolvare','ponderare','comparatie','limite']),title:canonical.title,href:canonical.href,home:lesson.id==='home'});
   };
   // E4-01: stale preferences and manual expansion must never leak to a new page.
   for(const width of [1440,390]){
@@ -89,20 +90,20 @@ function assertCurrentScrolls(trace,{fragment,previous}){
   await page.goto(service.base+'digital-companion.html');await page.fill('#search','Laborator GIS');
   ok(await page.locator('#search-results a[href="digital-companion.html"]').count()===1,'E4-07 legacy name finds canonical catalogue');
   ok(await page.locator('#search-results a[href="gis-lab.html"]').count()===0,'E4-07 no alias result');
-  ok(await page.evaluate(()=>window.CARTO_SEARCH_INDEX.length===90),'E4-07 canonical index count unchanged');
+  ok(await page.evaluate(()=>window.CARTO_SEARCH_INDEX.length===91),'E4-07 search index including T07');
   for(const lesson of content.lessons){
    await page.goto(service.base+lesson.href);await ready(lesson);
    if(lesson.id==='map-diagnostics')await page.waitForFunction(required=>
     required.every(src=>window.qaDiagnostic.loads.includes(src))&&
     window.CARTO_MAP_DIAGNOSTICS?.getState()&&window.CARTO_P06?.instances.L08?.getResults()?.B&&
     window.qaDiagnostic.uses.some(call=>call.module==='CARTO_P06_MODEL'),
-    baseline.routes[lesson.id].scripts.filter(src=>baseline.protectedFiles[src]),{timeout:15000});
+    (baseline.routes[lesson.id]?.scripts ?? []).filter(src=>baseline.protectedFiles[src]),{timeout:15000});
    const state=await page.evaluate(()=>({ids:[...document.querySelectorAll('[id]')].map(e=>e.id),scripts:[...document.scripts].map(e=>e.getAttribute('src')).filter(Boolean),links:[...document.querySelectorAll('#chapter-nav a')].map(a=>a.getAttribute('href')),chapters:document.querySelectorAll('#chapter-nav > .nav-group').length,subgroups:document.querySelectorAll('#chapter-nav .nav-subgroup').length,active:[...document.querySelectorAll('#chapter-nav [aria-current="page"]')].map(a=>a.getAttribute('href')),continuations:[...document.querySelectorAll('.learning-continuation a')].map(a=>a.getAttribute('href')),catalog:document.querySelectorAll('.catalog-card').length,crumb:document.querySelector('main .lesson-breadcrumb')?.textContent||''}));
-   ok(state.links.length===71&&new Set(state.links).size===71,lesson.id+' unique 71-entry menu');
+   ok(state.links.length===72&&new Set(state.links).size===72,lesson.id+' unique 72-entry menu');
    ok(state.chapters===7&&state.subgroups===1,lesson.id+' native chapter hierarchy');
    const expectedChapter=content.chapterFor(lesson.id)?.id;
    assert.deepEqual(await page.locator('#chapter-nav > .nav-group[open]').evaluateAll(g=>g.map(x=>x.dataset.navKey)),expectedChapter?[expectedChapter]:[],lesson.id+' only contextual chapter open');checks++;
-   for(const anchor of baseline.routes[lesson.id].anchors)ok(state.ids.includes(anchor),lesson.id+' legacy anchor '+anchor);
+   for(const anchor of (baseline.routes[lesson.id]?.anchors ?? ['buffer','dizolvare','ponderare','comparatie','limite']))ok(state.ids.includes(anchor),lesson.id+' legacy anchor '+anchor);
    ok(state.ids.length===new Set(state.ids).size,lesson.id+' unique DOM IDs');
    const canonical=content.lessons.find(l=>l.id===(lesson.canonical_id||lesson.id));
    ok(state.active.length===(lesson.id==='home'?0:1),lesson.id+' contextual active resource');
@@ -111,7 +112,7 @@ function assertCurrentScrolls(trace,{fragment,previous}){
    if(lesson.id!=='home')ok(state.crumb.includes(canonical.title),lesson.id+' thematic breadcrumb');
    // Preserve baseline presence, but only baseline HTML scripts have a global
    // document order. Independently loaded dynamic chains have a partial order.
-   const protectedScripts=baseline.routes[lesson.id].scripts.filter(src=>baseline.protectedFiles[src]);
+   const protectedScripts=(baseline.routes[lesson.id]?.scripts ?? []).filter(src=>baseline.protectedFiles[src]);
    for(const src of protectedScripts)ok(state.scripts.includes(src),lesson.id+' required script '+src);
    let position=-1;for(const src of staticScientificScripts(lesson)){const next=state.scripts.indexOf(src);ok(next>position,lesson.id+' static script order '+src);position=next;}
    if(lesson.id==='map-diagnostics'){
@@ -265,10 +266,10 @@ function assertCurrentScrolls(trace,{fragment,previous}){
   await delayedFonts.close();
   const context=await service.browser.newContext({javaScriptEnabled:false});const staticPage=await context.newPage();
   for(const route of ['index.html','digital-companion.html','gis-lab.html','lesson.html','lesson.html?id=rectangular-coordinates#grila','tutorials/t01.html']){
-   await staticPage.goto(service.base+route);ok(await staticPage.locator('#chapter-nav a').count()===71,route+' static menu');
+   await staticPage.goto(service.base+route);ok(await staticPage.locator('#chapter-nav a').count()===72,route+' static menu');
    if(route.includes('companion')||route==='gis-lab.html')ok(await staticPage.locator('.catalog-card a').count()>=20,route+' static catalogue links');
   }
   await context.close();ok(errors.length===0,'No browser exceptions: '+errors.join('; '));
-  console.log(`PASS lot 4.2: ${checks} assertions across 73 runtime destinations and static navigation/catalogues`);
+  console.log(`PASS lot 4.2: ${checks} assertions across 74 runtime destinations and static navigation/catalogues`);
  }finally{await service.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});

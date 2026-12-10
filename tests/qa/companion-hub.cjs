@@ -62,8 +62,8 @@ try{
  const indexContext={window:{}};vm.runInNewContext(read('data/search-index.js'),indexContext);
  const records=indexContext.window.CARTO_SEARCH_INDEX;
  // ASTRA-V4-01: exact manifest codes outrank incidental mentions, without new records.
- equal(records.length,90,'Search record cardinality');
- equal(content.lessons.filter(l=>!l.canonical_id&&records.some(r=>r.id===l.id)).length,72,'Canonical searchable resources');
+ equal(records.length,release.indexRecords,'Search record cardinality');
+ equal(content.lessons.filter(l=>!l.canonical_id&&records.some(r=>r.id===l.id)).length,release.searchResources,'Canonical searchable resources');
  const codeResults=[];
  for(const lesson of content.lessons.filter(l=>l.lab_id||/^T0[1-6]$/.test(l.id))){
   const code=lesson.lab_id||lesson.id;
