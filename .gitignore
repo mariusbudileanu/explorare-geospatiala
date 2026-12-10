@@ -81,3 +81,4 @@ desktop.ini
 
 !/tools/validate-learning.cjs
 !/tools/navigation-content.mjs
+!/tools/reading-content.mjs

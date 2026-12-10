@@ -146,7 +146,7 @@ export function buildLearning(root,{check=false}={}) {
     if(id==='T01')html=html.replace('</section><!-- workshop-core:end -->',ui.scopeTail('T01@core',prefix)+'</section><!-- workshop-core:end -->');
 
     if(id==='earth-to-map')html=html.replace(/<nav class="geo-next"[^>]*>[\s\S]*?<\/nav>/g,'');
-    if(id==='home')return html.replace(/(<section class="overview-section")/,mark('home',ui.companionHome()+ui.home())+'$1');
+    if(id==='home')return html.replace(/(<section class="overview-section")/,mark('home',ui.home()+ui.companionHome())+'$1');
     if(['digital-companion','gis-lab'].includes(id))return html;
     if(!model.items[id]||(!model.items[id].level&&!manifest.chapterFor(id)))return html;
     const main=html.match(/<main\b[^>]*>[\s\S]*?<\/main>/)?.[0];if(!main)throw Error('Missing main: '+id);
@@ -162,7 +162,7 @@ export function buildLearning(root,{check=false}={}) {
   for(const [id,page] of Object.entries(pages)){
     const record=manifest.lessons.find(l=>l.id===id);
     const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    let body=page.body.replace('{{levels}}',ui.levels()).replace('{{stages}}',ui.stages()).replace('{{inventory}}',ui.inventory()).replace('{{glossary}}',ui.glossary());
+    let body=page.body.replace('{{levels}}',ui.levels()).replace('{{stages}}',ui.stages()).replace('{{reading-guide}}',ui.readingGuide()).replace('{{inventory}}',ui.inventory()).replace('{{glossary}}',ui.glossary());
     body=body.replace('{{companion-hub}}',ui.companionHub()).replace('{{branches}}',ui.branches());
     if(body.includes('{{diagnostic-content}}'))body=body.replace('{{diagnostic-content}}',context.window.CARTO_DIAGNOSTIC_CONTENT.content());
     body=body.replace(/\{\{operation:([\w-]+)\}\}/g,(_,id)=>{const op=JSON.parse(fs.readFileSync(path.join(root,'data/processing-operations.json'),'utf8')).find(o=>o.id===id&&o.qgis_url);if(!op)throw Error('Unknown project operation '+id);return '<a data-project-operation="'+id+'" href="geospatial-data.html?operation='+id+'">'+escape(op.name_ro)+'</a> (<a href="'+escape(op.qgis_url)+'" target="_blank" rel="noopener noreferrer">documentația QGIS</a>)';});
@@ -182,6 +182,7 @@ export function buildLearning(root,{check=false}={}) {
     const item=manifest.lessons.find(l=>l.href===file),id=item?.id;
     // Query-selected lessons receive the same markup after their existing renderer.
     let html=id==='coordinates'?original.replace('<body>','<body data-page-id="coordinates">'):original;
+    if(file==='lesson.html')html=html.replace(/<!-- reading-guide:start -->[\s\S]*?<!-- reading-guide:end -->/,'<!-- reading-guide:start -->'+ui.readingGuide()+'<!-- reading-guide:end -->');
     if(id==='styling-labeling'){
       html=html.replace(/<!-- map-design-entry:start -->[\s\S]*?<!-- map-design-entry:end -->/,'');
       html=html.replace(/<!-- map-design:start -->[\s\S]*?<!-- map-design:end -->/,'');

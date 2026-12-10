@@ -17,11 +17,6 @@ window.CARTO_SEARCH_INDEX = [
     "description": "De la concepte clasice la GIS (QGIS)",
     "paragraphs": [
       "Un spațiu academic în care definițiile și referințele istorice rămân integrate, iar geometria, proiecțiile și metodele de reprezentare pot fi cercetate prin modele interactive.",
-      "Două căi de explorare",
-      "Învață pe capitole",
-      "Parcurge conceptele în ordinea structurii academice.",
-      "Catalogul laboratoarelor",
-      "Experimentează cu proiecții, clasificare, design și diagnostic.",
       "Începe aici, apoi alege direcția",
       "Pentru primul contact cu GIS, începe cu parcursul recomandat: poziție geografică, hartă și date. Experimentează în laboratoarele din browser. Dacă ai experiență, poți intra direct în orice modul.",
       "Pornești fără experiență GIS: identifici coordonate, scară, CRS, entități, pixeli și atribute; construiești prima hartă în QGIS.",
@@ -29,6 +24,11 @@ window.CARTO_SEARCH_INDEX = [
       "Compari metode, verifici calitatea și ipotezele și justifici un flux de lucru. Nivelul nu presupune programare.",
       "Fundamente → date și reprezentare → CRS → operații GIS → analiză → ateliere → proiect integrator",
       "Parcurge etapele recomandate → Proiect final integrator →",
+      "Două căi de explorare",
+      "Învață pe capitole",
+      "Parcurge conceptele în ordinea structurii academice.",
+      "Catalogul laboratoarelor",
+      "Experimentează cu proiecții, clasificare, design și diagnostic.",
       "Șapte capitole, un parcurs deschis",
       "Fundamente geospațiale",
       "De la coordonate geografice și rectangulare la sferă, cilindru, con și elipsă.",
@@ -2599,8 +2599,6 @@ window.CARTO_SEARCH_INDEX = [
       "Convertești grade zecimale și DMS și verifici semnele.",
       "Leagă teoria de practică",
       "L03 · Laborator Proiecții & CRS · L04 · Măsurători geospațiale",
-      "Pregătire recomandată",
-      "2.1 · Definiția hărții",
       "Un punct. Două coordonate.",
       "Latitudine 44,43° N",
       "Longitudine 26,1° E",
@@ -7494,5 +7492,404 @@ window.CARTO_SEARCH_INDEX = [
       "Proiecții & CRS · Calitate și incertitudine · Licențe și atribuiri",
       "Interactivitatea necesită JavaScript. Metoda, limitele și navigarea rămân disponibile dacă JavaScript este dezactivat sau eșuează."
     ]
+  }
+];
+window.CARTO_SEARCH_GLOSSARY = [
+  {
+    "terms": [
+      "actualitate",
+      "temporal currency"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "acuratețe",
+      "accuracy"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "areal",
+      "area of occurrence"
+    ]
+  },
+  {
+    "terms": [
+      "asociere atributară",
+      "Join"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "asociere spațială",
+      "Spatial Join"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "atribut",
+      "attribute"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "calotă sferică",
+      "spherical cap"
+    ]
+  },
+  {
+    "terms": [
+      "cartodiagramă",
+      "cartodiagram"
+    ]
+  },
+  {
+    "terms": [
+      "cartogramă",
+      "choropleth map"
+    ]
+  },
+  {
+    "terms": [
+      "cerc mare",
+      "great circle"
+    ]
+  },
+  {
+    "terms": [
+      "cerc mic",
+      "small circle"
+    ]
+  },
+  {
+    "terms": [
+      "clasificare",
+      "classification"
+    ],
+    "lessonId": "method-choropleth"
+  },
+  {
+    "terms": [
+      "COG",
+      "Cloud Optimized GeoTIFF"
+    ],
+    "lessonId": "formats-interoperability"
+  },
+  {
+    "terms": [
+      "colatitudine",
+      "colatitude"
+    ]
+  },
+  {
+    "terms": [
+      "completitudine",
+      "completeness"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "consistență logică",
+      "logical consistency"
+    ],
+    "lessonId": "topology"
+  },
+  {
+    "terms": [
+      "datum"
+    ],
+    "lessonId": "earth-to-map"
+  },
+  {
+    "terms": [
+      "decupare",
+      "Clip"
+    ],
+    "lessonId": "T05"
+  },
+  {
+    "terms": [
+      "dreptunghi de încadrare",
+      "bounding box"
+    ],
+    "lessonId": "formats-interoperability"
+  },
+  {
+    "terms": [
+      "elipsoid",
+      "ellipsoid"
+    ],
+    "lessonId": "earth-to-map"
+  },
+  {
+    "terms": [
+      "entitate",
+      "feature"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "etichetă",
+      "label"
+    ],
+    "lessonId": "styling-labeling"
+  },
+  {
+    "terms": [
+      "extindere spațială",
+      "extent"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "fond calitativ",
+      "qualitative area map"
+    ]
+  },
+  {
+    "terms": [
+      "fus sferic",
+      "spherical lune"
+    ]
+  },
+  {
+    "terms": [
+      "generalizare",
+      "generalization"
+    ],
+    "lessonId": "map-definition"
+  },
+  {
+    "terms": [
+      "GeoJSON"
+    ],
+    "lessonId": "formats-interoperability"
+  },
+  {
+    "terms": [
+      "GeoPackage"
+    ],
+    "lessonId": "formats-interoperability"
+  },
+  {
+    "terms": [
+      "hartă",
+      "map"
+    ]
+  },
+  {
+    "terms": [
+      "incertitudine",
+      "uncertainty"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "intersecție",
+      "Intersection"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "istoricul prelucrării",
+      "lineage / provenance",
+      "lineage",
+      "provenance"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "izolinie",
+      "isoline"
+    ]
+  },
+  {
+    "terms": [
+      "latitudine",
+      "latitude"
+    ]
+  },
+  {
+    "terms": [
+      "linie de mișcare",
+      "flow line"
+    ]
+  },
+  {
+    "terms": [
+      "longitudine",
+      "longitude"
+    ]
+  },
+  {
+    "terms": [
+      "metadate",
+      "metadata"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "metoda punctului",
+      "dot density mapping"
+    ]
+  },
+  {
+    "terms": [
+      "NoData"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "NULL"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "pantă",
+      "Slope"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "pixel",
+      "pixel / cell",
+      "cell"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "precizie",
+      "precision"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "proiecție cartografică",
+      "map projection"
+    ]
+  },
+  {
+    "terms": [
+      "raster"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "reeșantionare",
+      "resampling"
+    ],
+    "lessonId": "T06"
+  },
+  {
+    "terms": [
+      "reproiectare",
+      "reprojection"
+    ],
+    "lessonId": "rectangular-coordinates"
+  },
+  {
+    "terms": [
+      "rețea cartografică",
+      "projected graticule"
+    ]
+  },
+  {
+    "terms": [
+      "rețea geografică",
+      "geographic graticule"
+    ]
+  },
+  {
+    "terms": [
+      "rezoluție",
+      "spatial resolution"
+    ],
+    "lessonId": "data-quality"
+  },
+  {
+    "terms": [
+      "scară",
+      "map scale"
+    ],
+    "lessonId": "map-exterior"
+  },
+  {
+    "terms": [
+      "simbologie",
+      "symbology"
+    ],
+    "lessonId": "styling-labeling"
+  },
+  {
+    "terms": [
+      "sistem de referință de coordonate",
+      "coordinate reference system (CRS)",
+      "coordinate reference system"
+    ],
+    "lessonId": "rectangular-coordinates"
+  },
+  {
+    "terms": [
+      "strat",
+      "layer"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "topologie",
+      "topology"
+    ],
+    "lessonId": "topology"
+  },
+  {
+    "terms": [
+      "trapez sferic",
+      "spherical trapezoid"
+    ]
+  },
+  {
+    "terms": [
+      "umbrirea reliefului",
+      "Hillshade"
+    ],
+    "lessonId": "raster-styling"
+  },
+  {
+    "terms": [
+      "vector"
+    ],
+    "lessonId": "geospatial-data"
+  },
+  {
+    "terms": [
+      "zonă sferică",
+      "spherical zone"
+    ]
+  },
+  {
+    "terms": [
+      "zonă tampon",
+      "Buffer"
+    ],
+    "lessonId": "geospatial-data"
   }
 ];

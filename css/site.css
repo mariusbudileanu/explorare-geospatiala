@@ -74,3 +74,14 @@ body.dark{--surface-alt:#223441;--qgis:#93bd8d}.site-topbar .about-link{color:va
 #rect-intro-grid{max-width:760px}#rect-intro-grid>text{fill:var(--ink)}
 
 #rect-intro-grid text{font-size:18px}@media(max-width:650px){#rect-intro-grid text{font-size:24px}}
+
+/* Match the native legacy fragment to the canonical section's scroll offset. */
+#crs-grid { position:relative; }
+#crs-grid > #grila {
+  position:absolute;
+  inset-block-start:0;
+  inset-inline-start:0;
+  width:0;
+  height:0;
+  scroll-margin-block-start:inherit;
+}

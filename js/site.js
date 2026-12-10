@@ -116,9 +116,23 @@
     renderNav();
     const sidebarPosition = initSidebarPosition();
     const narrow = matchMedia('(max-width:900px)');
-    const setNav = collapsed => { sidebarPosition.save(); document.body.classList.toggle('nav-collapsed', collapsed); $('#nav-toggle')?.setAttribute('aria-expanded', String(!collapsed)); if (!collapsed) sidebarPosition.restore(); };
+    const toggle = $('#nav-toggle');
+    const setNav = collapsed => {
+      sidebarPosition.save();
+      document.body.classList.toggle('nav-collapsed', collapsed);
+      toggle?.setAttribute('aria-expanded', String(!collapsed));
+      toggle?.setAttribute('aria-label', collapsed ? 'Deschide cuprinsul' : 'Restrânge cuprinsul');
+      if (!collapsed) sidebarPosition.restore();
+    };
     setNav(narrow.matches); narrow.addEventListener('change', event => setNav(event.matches));
-    $('#nav-toggle')?.addEventListener('click', () => setNav(!document.body.classList.contains('nav-collapsed')));
+    toggle?.addEventListener('click', () => {
+      const wasCollapsed = document.body.classList.contains('nav-collapsed');
+      setNav(!wasCollapsed);
+      if (narrow.matches && wasCollapsed) $('#chapter-nav a')?.focus();
+    });
+    $('#sidebar')?.addEventListener('focusout', event => {
+      if (narrow.matches && event.relatedTarget !== toggle && !event.currentTarget.contains(event.relatedTarget)) setNav(true);
+    });
     $('#chapter-nav')?.addEventListener('click', event => { if (event.target.closest('a') && narrow.matches) setNav(true); });
     document.addEventListener('keydown',event=>{if(event.key==='Escape'&&narrow.matches&&!document.body.classList.contains('nav-collapsed')){setNav(true);$('#nav-toggle')?.focus();}});
     document.body.classList.add('nav-enhanced');

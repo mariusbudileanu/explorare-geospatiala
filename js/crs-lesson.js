@@ -27,7 +27,9 @@
       }
     }));
   }
-  // One listener for the renderer's lifetime, rather than one per render.
+  // Initial layout can settle before the browser restores the scroll position
+  // on reload. Align again after pageshow using the same latest-fragment guard.
+  root.addEventListener('pageshow', scrollCurrentFragment);
   root.addEventListener('hashchange', scrollCurrentFragment);
 
   function card(crs) {
