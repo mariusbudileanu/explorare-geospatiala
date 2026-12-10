@@ -21,7 +21,7 @@
       // Diagnostic subsections inherit a parent but do not own its lab code.
       const resourceCode=record?.parentId?'':lesson.lab_id||(/^T\d{2}$/.test(lesson.id)?lesson.id:'');
       const metadataFields=[resourceCode,lesson.title,lesson.editorial_number,lesson.source_section,...lesson.keywords,...lesson.figures.map(f=>f.caption)].filter(Boolean);
-      return {lesson,resourceCode,paragraphs,description:record?.description||lesson.title,metadataFields,metadata:key(metadataFields.join(' ')),body:key(paragraphs.join(' '))};
+      return {lesson,resourceCode,focus:record?.focus,paragraphs,description:record?.description||lesson.title,metadataFields,metadata:key(metadataFields.join(' ')),body:key(paragraphs.join(' '))};
     });
     const excerpt=(context,query)=>{
       const words=context.trim().split(/\s+/),position=key(context).indexOf(query);
@@ -36,6 +36,9 @@
       const concepts=glossary.filter(concept=>concept.terms.length>1&&concept.terms.includes(inputKey));
       const terms=concepts.length?[...new Set(concepts.flatMap(concept=>concept.terms))]:[inputKey];
       const found=index.map((item,order)=>{
+        const focus=item.focus;
+        if(focus&&[focus.code,focus.title,focus.code+' · '+focus.title].some(label=>key(label)===inputKey))
+          return {...item,order,score:6,query:inputKey,focusedUnit:focus};
         if([item.resourceCode,item.lesson.editorial_number].some(code=>code&&key(code)===inputKey))
           return {...item,order,score:5,query:inputKey};
         let query=terms[0],rank=score(item,query);
@@ -46,7 +49,8 @@
         if(concepts.some(concept=>concept.lessonId===item.lesson.id))rank=4;
         return {...item,order,score:rank,query};
       }).filter(i=>i.score).sort((a,b)=>b.score-a.score||a.order-b.order).slice(0,8);
-      results.innerHTML=found.length?found.map(({lesson,resourceCode,paragraphs,metadataFields,description,query})=>{
+      results.innerHTML=found.length?found.map(({lesson,resourceCode,paragraphs,metadataFields,description,query,focusedUnit})=>{
+        if(focusedUnit)return `<a href="${rootPrefix}${esc(focusedUnit.href)}"><strong>${esc(focusedUnit.code)}</strong> ${esc(focusedUnit.title)} <small>${esc(focusedUnit.description)}</small></a>`;
         // Prefer actual teaching text; a metadata-only match must explain its topic.
         const title=key(lesson.title),labelKey=text=>key(text).replace(/[.:;!?]+$/u,'');
         const labels=new Set(metadataFields.map(labelKey));

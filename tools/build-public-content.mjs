@@ -71,7 +71,10 @@ try {
   if(qgisBridges.some(bridge=>bridge.lesson_id===lesson.id))await page.locator('main .qgis-bridge').waitFor({state:'attached'});
   if(model.readingIds.includes(lesson.id))write('lectii/'+lesson.id+'.html',await readingPage(page,lesson,model));
   const record=await page.locator('main').evaluate(extractSearchContent);
-  records.push({id:lesson.id,href:lesson.href,description:record.description||lesson.title,paragraphs:record.paragraphs});
+  const unit=model.orientationUnits.find(unit=>unit.code==='U03'&&unit.ref===lesson.id);
+  const focus=unit?{code:unit.code,title:unit.title,href:model.unitTarget(unit),
+    description:await page.locator('#'+unit.anchor+' .lead').innerText()}:undefined;
+  records.push({id:lesson.id,href:lesson.href,description:record.description||lesson.title,paragraphs:record.paragraphs,...(focus?{focus}:{})});
   if(lesson.id==='map-diagnostics')for(const scene of await page.evaluate(()=>window.CARTO_DIAGNOSTICS.scenes)){
     const section=await page.locator('[data-diagnostic="'+scene.id+'"]').evaluate(extractSearchContent);
     records.push({id:scene.id,parentId:lesson.id,title:scene.title,href:lesson.href+'#'+scene.anchor,keywords:[...scene.keywords,scene.family,scene.type],description:scene.problem,paragraphs:section.paragraphs});

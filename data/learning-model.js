@@ -209,6 +209,24 @@ for(const [id,lab,prerequisites,outcomes]of [
     return ({'rectangular-coordinates@intro':'1.2i · Introducere X/Y','workflow@intro':'WFi · Orientare în fluxul QGIS','T01@core':'T01n · Prima hartă după proprietate','rectangular-coordinates':'1.2 · Lecția integrală: sisteme de referință','workflow':'Workflow integral: reproductibilitate'})[ref]||
       (ref.startsWith('final-project@')?'Proiect final · '+model.variantLabels[ref.split('@')[1]]:content.resourceLabel(model.resourceId(ref)));
   };
+  model.orientationUnits=[
+    ['U01','Ce este informația geospațială','map-importance','','analysis','Etapa 1 · lectura opțională 2.3; analiză în etapa 6'],
+    ['U02','Pământul și poziția geografică','coordinates','','coordinates','Etapa 1 · lecția de start, cu experimentul de coordonate în pagină','convertor'],
+    ['U03','Harta și scara','map-exterior','u03','scale-resolution','Etapa 1 · lecția 2.4; experimentul L01 în etapa 2'],
+    ['U04','Anatomia hărții','map-interior','curbe-nivel','raster-styling','Etapa 1 · cadrul și interiorul; L11 pentru aprofundare'],
+    ['U05','Modelele datelor geospațiale','geospatial-data','','gis-calculator','Etapa 2 · vector și raster; experimentul L20 în etapa 6'],
+    ['U06','De la sferă la plan: proiecții și CRS','earth-to-map','','projection-crs-lab','Etapa 5 · proiecții și CRS, după introducerea X/Y din etapa 2'],
+    ['U07','Simbolizare și metode calitative','method-signs','','styling-labeling','Etapa 3 · simbolizare și fond calitativ; L07 pentru aprofundare'],
+    ['U08','Prima hartă în QGIS','workflow@intro','','T01@core','Etapele 3–4 · orientare în flux și nucleul T01']
+  ].map(([code,title,ref,anchor,practice,stage,practiceAnchor])=>({code,title,ref,anchor,practice,stage,practiceAnchor}));
+  model.unitTarget=(unit,reading=false)=>{
+    const href=reading?model.readingTarget(unit.ref):model.target(unit.ref);
+    return href+(unit.anchor?'#'+unit.anchor:'');
+  };
+  model.unitPracticeTarget=unit=>{
+    if(!unit.practice)return null;
+    return model.target(unit.practice)+(unit.practiceAnchor?'#'+unit.practiceAnchor:'');
+  };
   model.branchRoute=name=>{
     const seen=new Set(model.activePath),route=[];
     const add=id=>{if(seen.has(id))return;seen.add(id);for(const p of (model.segments[id]||model.items[id])?.prerequisites||[])add(p);route.push(id);};

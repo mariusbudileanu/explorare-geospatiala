@@ -1,0 +1,42 @@
+[
+  {
+    "id": "fig3-1",
+    "sha256": "d00e3e6794ef80b84540938eb6c27d9bc14a7a89f28a5d44a94be489e1c652e1",
+    "viewBox": "0 0 760 400",
+    "master": "_WORK/001_FABLE/AUDIT_FABLE_2026-11-04/AUDIT_FABLE_2026-11-04/manual/unitati/U03/figuri/fig3-1.svg",
+    "generator": "_WORK/001_FABLE/AUDIT_FABLE_2026-11-04/AUDIT_FABLE_2026-11-04/manual/unitati/U03/gen_figuri.py",
+    "figure": "FIG-C02-01",
+    "license": "CC BY 4.0",
+    "version": "Fable · flux generalizat · master identic cu activul servit"
+  },
+  {
+    "id": "fig3-2",
+    "sha256": "9d6e6f89c69957a82146c6b92b755170a05deb56605e8f43c0d62431d1b2512d",
+    "viewBox": "0 0 790 270",
+    "master": "_WORK/001_FABLE/AUDIT_FABLE_2026-11-04/AUDIT_FABLE_2026-11-04/manual/unitati/U03/figuri/fig3-2.svg",
+    "generator": "_WORK/001_FABLE/AUDIT_FABLE_2026-11-04/AUDIT_FABLE_2026-11-04/manual/unitati/U03/gen_figuri.py",
+    "figure": "FIG-C02-02",
+    "license": "CC BY 4.0",
+    "version": "Fable · flux generalizat · master identic cu activul servit"
+  },
+  {
+    "id": "fig4-4",
+    "sha256": "e9af170b63859ee81c1b949dce0bf131ed4832ac59a96fa2820c6fb23a6baeee",
+    "viewBox": "0 0 640 500",
+    "master": "_WORK/001_FABLE/AUDIT_FABLE_2026-11-04/AUDIT_FABLE_2026-11-04/manual/unitati/U04/figuri/fig4-4.svg",
+    "generator": "_WORK/001_FABLE/AUDIT_FABLE_2026-11-04/AUDIT_FABLE_2026-11-04/manual/unitati/U04/gen_figuri.mjs",
+    "figure": "FIG-C01-06",
+    "license": "CC BY 4.0",
+    "version": "Fable · flux generalizat · master identic cu activul servit"
+  },
+  {
+    "id": "fig4-5",
+    "sha256": "d25ae4be203f64ec0b71e9083e189e7e2982ae0a94c8b8056baec4116a739c1f",
+    "viewBox": "0 0 640 583",
+    "master": "_WORK/001_FABLE/AUDIT_FABLE_2026-11-04/AUDIT_FABLE_2026-11-04/manual/unitati/U04/figuri/fig4-5.svg",
+    "generator": "_WORK/001_FABLE/AUDIT_FABLE_2026-11-04/AUDIT_FABLE_2026-11-04/manual/unitati/U04/gen_figuri.mjs",
+    "figure": "FIG-C01-06",
+    "license": "CC BY 4.0",
+    "version": "Fable · flux generalizat · master identic cu activul servit"
+  }
+]

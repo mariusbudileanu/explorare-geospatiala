@@ -7,7 +7,7 @@ export async function readingPage(page,lesson,model) {
   const html=await page.locator('#lesson-root').evaluate((main,links)=>{
     const sections=[
       '.lesson-hero','.learning-context','#straturi','#concept-rect','#grila-intro','#sisteme-rect',
-      '#crs-grid','#catalog','.lesson-section:has(> .qgis-card)','#surse','.learning-continuation'
+      '#crs-grid','#catalog','.lesson-section:has(> .qgis-card)','#surse','.learning-continuation','[data-reading-section]'
     ];
     // The map lessons contain small examples and diagrams with useful default states.
     if(main.querySelector('#classification-tabs,.map-anatomy,#method-specific-svg,#exploreaza .projection-catalog,#exploreaza .layer-grid')){
@@ -23,7 +23,8 @@ export async function readingPage(page,lesson,model) {
       'button,form,input,select,textarea,output,dialog,script,noscript,[hidden],.crs-controls,.control-panel,.classification-tabs,.tool-tabs,.live-badge'
     ))element.remove();
     for(const element of reading.querySelectorAll('[data-filterable],[tabindex],[aria-live],[aria-controls]')){
-      for(const attr of ['data-filterable','tabindex','aria-live','aria-controls'])element.removeAttribute(attr);
+      for(const attr of ['data-filterable','aria-live','aria-controls'])element.removeAttribute(attr);
+      if(!element.matches('.lesson-figure-viewport'))element.removeAttribute('tabindex');
     }
     for(const element of reading.querySelectorAll('[href],[src]')){
       for(const attr of ['href','src']){

@@ -6,7 +6,7 @@ import {validateLearning} from './validate-learning.cjs';
 import {decorateNavigation} from './navigation-content.mjs';
 export function buildLearning(root,{check=false}={}) {
   const context={window:{}};vm.createContext(context);
-  for(const file of ['data/content-manifest.js','data/glossary.js','data/learning-model.js','data/learning-pages.js','data/p01-content.js','data/p02-content.js','data/p03-content.js','data/p04-content.js','data/p05-content.js','data/p06-content.js','data/diagnostic-scenes.js','js/diagnostic-content.js','js/learning.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
+  for(const file of ['data/content-manifest.js','data/glossary.js','data/learning-model.js','data/learning-pages.js','data/p01-content.js','data/p02-content.js','data/p03-content.js','data/lesson-supplements.js','data/p04-content.js','data/p05-content.js','data/p06-content.js','data/diagnostic-scenes.js','js/diagnostic-content.js','js/learning.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),context,{filename:file});
   const {CARTO_CONTENT:manifest,CARTO_LEARNING:model,CARTO_LEARNING_UI:ui,CARTO_LEARNING_PAGES:pages}=context.window;
   const graphErrors=validateLearning(manifest,model,JSON.parse(fs.readFileSync(path.join(root,'data/processing-operations.json'),'utf8')));
   if(graphErrors.length)throw Error(graphErrors.join('\n'));
@@ -162,8 +162,13 @@ export function buildLearning(root,{check=false}={}) {
   for(const [id,page] of Object.entries(pages)){
     const record=manifest.lessons.find(l=>l.id===id);
     const escape=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    let body=page.body.replace('{{levels}}',ui.levels()).replace('{{stages}}',ui.stages()).replace('{{reading-guide}}',ui.readingGuide()).replace('{{inventory}}',ui.inventory()).replace('{{glossary}}',ui.glossary());
+    let body=page.body.replace('{{levels}}',ui.levels()).replace('{{stages}}',ui.stages()).replace('{{reading-guide}}',ui.readingGuide()).replace('{{orientation}}',ui.orientation()).replace('{{inventory}}',ui.inventory()).replace('{{glossary}}',ui.glossary());
     body=body.replace('{{companion-hub}}',ui.companionHub()).replace('{{branches}}',ui.branches());
+    if(id==='scale-resolution'){
+      const experiment=context.window.CARTO_LESSON_SUPPLEMENTS.scaleExperiment;
+      body=body.replace('<p class="p03-fallback">',experiment('before')+'<p class="p03-fallback">');
+      body=body.replace('data-search-exclude hidden></div>', 'data-search-exclude hidden></div>'+experiment('after'));
+    }
     if(body.includes('{{diagnostic-content}}'))body=body.replace('{{diagnostic-content}}',context.window.CARTO_DIAGNOSTIC_CONTENT.content());
     body=body.replace(/\{\{operation:([\w-]+)\}\}/g,(_,id)=>{const op=JSON.parse(fs.readFileSync(path.join(root,'data/processing-operations.json'),'utf8')).find(o=>o.id===id&&o.qgis_url);if(!op)throw Error('Unknown project operation '+id);return '<a data-project-operation="'+id+'" href="geospatial-data.html?operation='+id+'">'+escape(op.name_ro)+'</a> (<a href="'+escape(op.qgis_url)+'" target="_blank" rel="noopener noreferrer">documentația QGIS</a>)';});
     body=body.replace(/\{\{prepare:(medical|population|raster)\}\}/g,(_,name)=>ui.projectPreparation(name));

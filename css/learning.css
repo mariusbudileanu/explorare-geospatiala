@@ -55,3 +55,15 @@ body .noscript{position:static;margin:0;border-top:1px solid var(--line)}
 .reading-main { max-width:76rem; margin-inline:auto; }
 .reading-main > nav { display:flex; flex-wrap:wrap; gap:.75rem 1.25rem; padding-block:1rem; }
 .reading-main img,.reading-main svg { max-width:100%; height:auto; }
+
+.lesson-guide details, .scale-experiment-guide details { margin-block:1rem; }
+.lesson-figure { margin:1.25rem 0; max-width:52rem; container-type:inline-size; }
+.lesson-figure-viewport { overflow:auto; background:#fff; border:1px solid var(--line); border-radius:var(--radius-sm); }
+.lesson-figure-viewport img { display:block; min-width:36rem; width:100%; max-width:none; height:auto; }
+.lesson-figure figcaption { margin-top:.5rem; }
+.scale-experiment-guide { margin-block:1rem; max-width:var(--content-text); }
+.p03-section:not([lang="en"]) .scale-experiment-guide[lang="en"],
+.p03-section[lang="en"] .scale-experiment-guide[lang="ro"] { display:none; }
+
+.lesson-figure-hint { display:none; margin:0 0 .4rem; }
+@container (max-width:36rem) { .lesson-figure-hint { display:block; } }

@@ -6,6 +6,7 @@ window.CARTO_LEARNING_PAGES = {
   'learning-path': {title:'Parcurs recomandat',description:'Începe în browser cu poziția geografică, harta și modelele de date; continuă apoi prin explorare tematică.',body:`
     <section class="lesson-section"><h2>Începe fără instalări</h2><p>Parcursul este o recomandare, iar accesul la toate resursele rămâne liber. Experimentele inițiale funcționează în browser. QGIS este necesar când alegi un atelier practic.</p>{{levels}}</section>
     <section id="etape" class="lesson-section"><h2>Trunchiul comun și aplicația aleasă</h2>{{reading-guide}}{{stages}}</section>
+    {{orientation}}
     <section class="lesson-section"><h2>Ramuri pentru explorare liberă</h2><p>Alege o temă și consultă cunoștințele necesare fiecărei resurse. Ramurile nu sunt o succesiune obligatorie.</p>{{branches}}</section>
     <section class="lesson-section"><h2>Aplică și verifică</h2><p><a href="tutorials/index.html">Atelierele QGIS</a> și <a href="final-project.html">proiectul final</a> rămân disponibile pentru explorare. La finalul trunchiului alege o singură variantă și parcurge pregătirea ei specifică.</p><p>Verificările formative nu sunt examene și nu salvează răspunsuri sau punctaje.</p></section>
     <section class="lesson-section"><h2>Toate materialele, fără o ordine obligatorie</h2><details class="learning-inventory"><summary>Vezi nivelul și competența fiecărui material</summary>{{inventory}}</details></section>`},
