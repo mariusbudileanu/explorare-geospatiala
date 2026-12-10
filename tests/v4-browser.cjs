@@ -64,7 +64,7 @@ const priority=new Set(['home','coordinates','rectangular-coordinates','digital-
   await context.close();
   const nojs=await service.browser.newContext({javaScriptEnabled:false,viewport:{width:375,height:844}}),staticPage=await nojs.newPage();
   for(const file of [...new Set(content.lessons.map(l=>l.href.split('?')[0]))]){
-   await staticPage.goto(service.base+file);check(await staticPage.locator('#chapter-nav a').count()===71,file+' static 71 links');check(await staticPage.locator('#sidebar').isVisible(),file+' static navigation visible on mobile');check(await staticPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file+' static mobile no overflow');
+   await staticPage.goto(service.base+file);check(await staticPage.locator('#chapter-nav a').count()===72,file+' static 72 links');check(await staticPage.locator('#sidebar').isVisible(),file+' static navigation visible on mobile');check(await staticPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),file+' static mobile no overflow');
   }
   await staticPage.goto(service.base+'digital-companion.html');check(await staticPage.locator('.catalog-card:visible').count()===20,'All catalogue cards without JS');check(await staticPage.locator('.catalog-filters').isHidden(),'Inactive filters hidden without JS');await nojs.close();
   // Focused technical accessibility audit, not a screen-reader/WCAG certificate.

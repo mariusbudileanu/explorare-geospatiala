@@ -52,7 +52,9 @@ export function buildWorkshops(root,{check=false}={}) {
   return `<article class="dataset-card" data-dataset-id="${esc(d.dataset_id)}" data-registry-id="${esc(r.id)}"><span class="source-tag qgis-tag">${d.type==='raster'?'RASTER':'VECTOR'} · ${esc(d.format)}${optional?' · OPȚIONAL':''}</span><h3>${esc(d.role_ro)}</h3><p><strong>Nume folosit în pașii/capturile existente:</strong> <code>${esc(d.filename)}</code>. Numele descărcării poate diferi; identifică stratul după rol și schemă.</p><dl><div><dt>Furnizor</dt><dd>${esc(r.provider)}</dd></div><div><dt>Straturi</dt><dd>${d.layers.map(esc).join('<br>')}</dd></div><div><dt>Format / CRS originale</dt><dd>${esc(r.original_format)} · ${/^\d+$/.test(r.original_crs)?'EPSG:':''}${esc(r.original_crs)}</dd></div><div><dt>Rezoluție / scară</dt><dd>${esc(r.resolution_or_scale||'Nespecificată / neconfirmată')}</dd></div><div><dt>Ediția folosită / identificată</dt><dd>${esc(edition)}</dd></div><div><dt>Perioadă / acces consemnat</dt><dd>${esc(r.temporal_coverage||'Perioadă neconfirmată')} · ${esc(r.accessed||'Data accesării copiei necunoscută')} (registru; nu data creării copiei din captură)</dd></div><div><dt>Licență</dt><dd>${esc(r.license_name)}; detaliile și atribuirea rămân în registru.</dd></div></dl>${r.workshop_raster_properties?.[t.id]?`<p class="small"><strong>NoData în originalul verificat:</strong> ${r.workshop_raster_properties[t.id].nodata_tag===null?'tag TIFF absent; validitatea se verifică prin datamask, separat de codul 0/no-loss':esc(r.workshop_raster_properties[t.id].nodata_tag)}. Copia istorică și subsetul aplicației sunt distincte.</p>`:''}${r.access_requirements?`<p class="small"><strong>Condiții de acces:</strong> ${esc(r.access_requirements)}</p>`:''}${d.verification?`<p class="workshop-verification" data-verification="${esc(d.verification.scope)}"><strong>Verificarea datelor:</strong> ${esc(d.verification.summary)}</p>`:''}<div class="data-source-note">${external(r.official_source,'Sursa oficială')}${r.access_url&&r.access_url!==r.official_source?' · '+external(r.access_url,'Acces la furnizor'):''}${r.download_documentation_url?' · '+external(r.download_documentation_url,'Descărcarea ediției documentate'):''} · <a href="../resources.html#data-${esc(r.id)}">Vezi metadatele complete →</a></div></article>`;
  };
  for(const [id,settings] of Object.entries(contract.workshops)){
-  const t={...settings,id},file='tutorials/'+id.toLowerCase()+'.html';let html=fs.readFileSync(path.join(root,file),'utf8');
+  const t={...settings,id},file=path.join(root,'tutorials',id.toLowerCase()+'.html');
+  const original=fs.readFileSync(file,'utf8');
+  let html=original;
   // The shared learning renderer owns this fragment; preserve it through core regeneration.
   const scopeNavigation=html.match(/<!-- learning-scope:start --><nav[^>]*data-learning-scope="T01@core"[\s\S]*?<!-- learning-scope:end -->/)?.[0]||'';
   html=html.replace(/<!-- workshop-core:start -->[\s\S]*?<!-- workshop-core:end -->/g,'');
@@ -77,6 +79,11 @@ export function buildWorkshops(root,{check=false}={}) {
   // Keep wide schema tables usable on mobile even when JavaScript is unavailable.
   const tableWrapper='<div class="tutorial-table-scroll" tabindex="0" role="region" aria-label="Tabel de atelier, cu derulare orizontală">';
   html=html.replace(/<table\b[\s\S]*?<\/table>/g,(table,offset)=>html.slice(0,offset).endsWith(tableWrapper)?table:tableWrapper+table+'</div>');
-  if(check){if(html!==fs.readFileSync(path.join(root,file),'utf8'))throw Error('Stale workshop additions: '+id);}else fs.writeFileSync(path.join(root,file),html);
+  // The generated code examples use LF. Preserve the checkout's line endings
+  // so a regenerated workshop stays byte-identical on Windows and Linux.
+  html=html.replace(/\r?\n/g,original.includes('\r\n')?'\r\n':'\n');
+  if(html===original)continue;
+  if(check)throw Error('Stale workshop additions: '+id);
+  fs.writeFileSync(file,html);
  }
 }
