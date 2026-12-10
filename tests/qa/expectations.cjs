@@ -21,7 +21,7 @@ function browserOptions() {
 
 // These destinations are the intended homepage entry points, independent of DOM order.
 const homeDestinations = [
-  'coordinates.html', 'projection-intro.html',
+  'learning-path.html', 'coordinates.html', 'projection-intro.html',
   'geospatial-data.html#vector-lab', 'geospatial-data.html#raster-lab',
   'tutorials/index.html', 'challenges.html'
 ];

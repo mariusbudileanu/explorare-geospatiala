@@ -180,7 +180,7 @@ try{
   ['Hub','catalogul laboratoarelor','digital-companion.html',/browser|laboratoare|temă/i]];
  const semanticExamples=[];
  for(const [family,query,href,topic] of semanticCases){
-  await page.fill('#search',query);const hit=await page.locator('#search-results a').first().evaluate(a=>{const title=a.cloneNode(true);title.querySelector('small').remove();title.querySelector('strong').remove();return {title:title.textContent.trim(),href:a.getAttribute('href'),snippet:a.querySelector('small').textContent,markup:a.querySelector('small').children.length};});
+  await page.fill('#search',query);const hit=await page.locator('#search-results a').first().evaluate(a=>{const title=a.cloneNode(true);title.querySelector('small').remove();title.querySelector('strong')?.remove();return {title:title.textContent.trim(),href:a.getAttribute('href'),snippet:a.querySelector('small').textContent,markup:a.querySelector('small').children.length};});
   equal(hit.href,href,'Semantic family destination '+family);ok(topic.test(hit.snippet),'Explanation describes the actual topic '+family);ok(hit.snippet.trim().split(/\s+/).length>=6&&normalize(hit.snippet)!==normalize(hit.title),'Descriptive rather than isolated heading/label '+family);ok(hit.markup===0&&!/<(?:script|style|template)|hartăÎncepător|informației\.Coordonatele/.test(hit.snippet),'Clean semantic text '+family);ok((await page.request.get(new URL(href,base).href)).ok(),'Actual semantic destination responds '+family);semanticExamples.push({family,query,...hit});
  }
  const semanticChecks=checks-semanticStart;

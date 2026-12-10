@@ -205,13 +205,19 @@ async function validateRenderedRelease(page,release){
 function validateIntegration(root=ROOT){
  const release='8ca9494998e3edaa3b377fce9577d65257ac8a80';
  const read=file=>norm(fs.readFileSync(path.join(root,file),'utf8'));
- for(const file of ['CITATION.cff','README.md','CHANGELOG.md','about.html','data/content-manifest.js','data/learning-model.js','tests/fixtures/v3-contract.json','tests/protected-files.cjs']){
+ for(const file of ['CITATION.cff','README.md','CHANGELOG.md','about.html','data/content-manifest.js','tests/fixtures/v3-contract.json','tests/protected-files.cjs']){
   assert.equal(read(file),norm(git(root,release,file).toString()),'Published release and historical metadata retained '+file);
  }
+ const modelSource=read('data/learning-model.js');
+ const lot2Model=norm(git(root,'98311269cc3d5cf31e70af0af08d308a3f679b46','data/learning-model.js').toString());
+ const reading=modelSource.match(/  \/\/ The static host serves one shell for lesson\.html regardless of its query\.\n[\s\S]*?(?=  model\.label=ref=>)/)?.[0];
+ assert.ok(reading,'Generated reading routes are present');
+ const unchanged=modelSource.replace(reading,'').replace('const matrix=[["1.1",[],[],"F"]','const matrix=[["1.1",[],["2.1"],"F"]');
+ assert.equal(unchanged,lot2Model,'Lot 3 changes only the introductory dependency and adds static reader routing');
  const before=index(git(root,release,'data/search-index.js').toString());
  const actual=index(read('data/search-index.js'));
  assert.equal(actual.length,90);assert.equal(actual.filter(x=>!x.parentId).length,72);
- const science=new Set(["resources", "T02", "T03", "T04", "rectangular-coordinates", "projection-basics", "projection-classification", "projection-orthographic", "projection-stereographic", "projection-central", "projection-nonperspective", "projection-circular", "method-choropleth", "relief-models", "raster-styling", "raster-analysis"]);
+ const science=new Set(["home","coordinates","resources", "T02", "T03", "T04", "rectangular-coordinates", "projection-basics", "projection-classification", "projection-orthographic", "projection-stereographic", "projection-central", "projection-nonperspective", "projection-circular", "method-choropleth", "relief-models", "raster-styling", "raster-analysis"]);
  for(const [i,record] of actual.entries()){
   assert.equal(record.id,before[i].id);assert.equal(record.href,before[i].href);
   if(!science.has(record.id))assert.deepEqual(record,before[i],'Unchanged search content '+record.id);

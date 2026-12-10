@@ -73,6 +73,9 @@ const dataLot2={
 };
 const lot1File=file=>require('node:child_process').execFileSync('git',['cat-file','blob','5acdbf911eb0d68868b13099130da864321ca578:'+file],{cwd:root,maxBuffer:16*1024*1024});
 for(const file of Object.keys(dataLot2))ok(Object.hasOwn(baseline.protectedFiles,file),'Lot 2 exception is a protected source '+file);
+// Lot 3 keeps the CRS calculations and extends only post-reload fragment alignment.
+const navigationLot3={'js/crs-lesson.js':'9e97af338182ea73579d75949d86dee949b60fb7672a7c9f540ba2c08cf65425'};
+const lot2File=file=>require('node:child_process').execFileSync('git',['cat-file','blob','98311269cc3d5cf31e70af0af08d308a3f679b46:'+file],{cwd:root,maxBuffer:16*1024*1024});
 for(const [file,hash] of Object.entries(baseline.protectedFiles)){
   equal(baseline.protectedFileKinds[file],protection.kind(file),'Explicit text/binary policy '+file);
   const original=protection.gitBytes(file);
@@ -81,9 +84,11 @@ for(const [file,hash] of Object.entries(baseline.protectedFiles)){
   if(scienceLot1[file])equal(protection.digest(file,released(file)),v4Expected,'Frozen v4 protected bytes '+file);
   const lot1Expected=scienceLot1[file]??v4Expected;
   if(dataLot2[file])equal(protection.digest(file,lot1File(file)),lot1Expected,'Frozen Lot 1 protected bytes '+file);
-  const expected=dataLot2[file]??lot1Expected;
+  const lot2Expected=dataLot2[file]??lot1Expected;
+  if(navigationLot3[file])equal(protection.digest(file,lot2File(file)),lot2Expected,'Frozen Lot 2 protected bytes '+file);
+  const expected=navigationLot3[file]??lot2Expected;
   equal(protection.digest(file,current),expected,'Protected scientific/data file '+file);
-  if(protection.intentionalUpdates[file]||scienceLot1[file]||dataLot2[file])ok(protection.digest(file,Buffer.concat([current,Buffer.from('\n// unauthorized edit\n')]))!==expected,'Scoped exception rejects any further content change '+file);
+  if(protection.intentionalUpdates[file]||scienceLot1[file]||dataLot2[file]||navigationLot3[file])ok(protection.digest(file,Buffer.concat([current,Buffer.from('\n// unauthorized edit\n')]))!==expected,'Scoped exception rejects any further content change '+file);
   if(protection.kind(file)==='text'){
     const lf=protection.normalized(file,original);
     equal(protection.digest(file,lf),hash,'LF checkout '+file);

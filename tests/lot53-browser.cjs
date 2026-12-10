@@ -13,6 +13,145 @@ mutation(m=>m.plan.endings.raster.splice(0,1));
 mutation(m=>m.plan.stages[1].items[2]='rectangular-coordinates');
 mutation(m=>m.segments['final-project@medical'].terminal=false);
 mutation(m=>m.plan.endings.medical.push('coordinates'));
+
+async function checkLot3(service){
+ const browser='Chromium '+service.browser.version();
+ const tabTo=async(page,selector)=>{
+  for(let i=0;i<110;i++){
+   await page.keyboard.press('Tab');
+   if(await page.locator(selector).evaluate(el=>el===document.activeElement)){
+    ok(await page.locator(selector).evaluate(el=>{
+     const css=getComputedStyle(el);
+     return el.matches(':focus-visible')&&css.outlineStyle!=='none'&&parseFloat(css.outlineWidth)>=2;
+    }),'Visible focus '+selector);
+    return;
+   }
+  }
+  assert.fail('Tab did not reach '+selector);
+ };
+ const primary='.learning-continuation a.continuation-primary';
+ const path='learning-path.html',catalog='digital-companion.html';
+ const optional='lesson.html?id=map-importance',classification='lesson.html?id=map-classification',exterior='lesson.html?id=map-exterior';
+ const cases=new Map([
+  ['2.1','lesson.html?id=map-definition'],['L15','raster-analysis.html'],['T03','tutorials/t03.html'],
+  ['sistem de referință de coordonate','lesson.html?id=rectangular-coordinates'],
+  ['sistem de referinta de coordonate','lesson.html?id=rectangular-coordinates'],
+  ['coordinate reference system','lesson.html?id=rectangular-coordinates'],
+  ['scară',exterior],['scara',exterior],['map scale',exterior],
+  ['NoData','map-diagnostics.html#nodata-nu-este-zero'],['Laborator GIS',catalog]
+ ]);
+ eq(model.items.coordinates.recommendedPrerequisites,[],'1.1 does not point back to 2.1');
+ ok(model.items['map-definition'].recommendedPrerequisites.includes('coordinates'),'2.1 may recommend the first lesson');
+ eq(model.recommendedNext('map-classification'),'map-exterior','2.2 -> 2.4');
+ for(const [width,height,theme,zoom] of [[375,812,'light',100],[375,812,'dark',100],[1280,900,'light',100],[1280,900,'dark',100],[640,450,'dark',200]]){
+  const context=await service.browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
+  await context.addInitScript(theme=>localStorage.setItem('cartografie-theme',theme),theme);
+  const page=await context.newPage(),errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const evidence=(test,details)=>console.log('PROBA '+JSON.stringify({test,route:page.url().slice(service.base.length),browser,width,height,theme,js:'on',zoom,details}));
+  const homeAction='.home-actions a[href="learning-path.html"]';
+  await page.goto(service.base+'index.html');
+  if(zoom===100)ok(await page.locator(homeAction).evaluate(el=>el.getBoundingClientRect().bottom<=innerHeight),'Beginner action appears in the first viewport');
+  ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Homepage reflows in the tested viewport');
+  if(width<900){
+   await tabTo(page,'#nav-toggle');
+   eq(await page.locator('#nav-toggle').getAttribute('aria-label'),'Deschide cuprinsul','Collapsed label');
+   await page.keyboard.press('Enter');
+   eq(await page.locator('#nav-toggle').getAttribute('aria-expanded'),'true','Expanded state');
+   eq(await page.locator('#nav-toggle').getAttribute('aria-label'),'Restrânge cuprinsul','Expanded label');
+   ok(await page.locator('#chapter-nav a').first().evaluate(el=>el===document.activeElement),'Drawer moves focus inside');
+   await page.keyboard.press('Escape');
+   ok(await page.locator('#nav-toggle').evaluate(el=>el===document.activeElement&&el.getAttribute('aria-expanded')==='false'),'Escape closes drawer and restores focus');
+   evidence('Cuprins cu tastatura','Enter mută focusul în cuprins. Escape îl readuce pe buton.');
+  }
+  await tabTo(page,homeAction);await page.keyboard.press('Enter');await page.waitForURL(service.base+path);
+  await tabTo(page,'.learning-stages a[href="coordinates.html"]');await page.keyboard.press('Enter');
+  await page.waitForURL(service.base+'coordinates.html');
+  ok((await page.locator('main .lesson-breadcrumb').innerText()).includes('Coordonatele geografice'),'Canonical first breadcrumb');
+  await tabTo(page,primary);await page.keyboard.press('Enter');await page.waitForURL(service.base+cases.get('2.1'));
+  evidence('Parcurs cu tastatura','Homepage → parcurs → 1.1 → 2.1. Breadcrumb la 1.1 și focus vizibil la fiecare activare.');
+  await tabTo(page,'.learning-context-top a[href="learning-path.html"]');await page.keyboard.press('Enter');await page.waitForURL(service.base+path);
+  if(width<900){await tabTo(page,'#nav-toggle');await page.keyboard.press('Enter');}
+  await tabTo(page,'#chapter-nav a[href="digital-companion.html"]');
+  await page.keyboard.press('Enter');await page.waitForURL(service.base+catalog);
+  await tabTo(page,'.catalog-card[data-lab="L01"] h3 a');
+  await page.keyboard.press('Enter');await page.waitForURL(service.base+content.lessons.find(l=>l.lab_id==='L01').href);
+  evidence('Catalog cu tastatura','Acces din parcurs și activare L01. Indicator de focus vizibil.');
+  await page.goto(service.base+classification);
+  eq(await page.locator(primary).getAttribute('href'),exterior,'Direct 2.2 continues to 2.4');
+  const optionalLink=page.locator('.learning-continuation a[href="'+optional+'"]');
+  eq(await optionalLink.count(),1,'One optional 2.3 action');
+  ok((await optionalLink.locator('..').innerText()).includes('lectură opțională'),'Visible explanation');
+  await optionalLink.click();await page.waitForURL(service.base+optional);
+  eq(await page.locator('.learning-continuation a[href="'+exterior+'"]').count(),1,'2.3 leads to 2.4');
+  await page.goto(service.base+exterior);
+  const crumb=await page.locator('main .lesson-breadcrumb').innerText();
+  ok(crumb.includes('Elementele din exteriorul cadrului'),'Direct 2.4 keeps canonical breadcrumb');
+  await page.locator('.learning-context-top a[href="learning-path.html"]').click();await page.waitForURL(service.base+path);
+  evidence('Relații și revenire','URL direct 2.2 → 2.3 opțional → 2.4, apoi URL direct 2.4 → parcurs.');
+  const input=page.locator('#search');
+  await tabTo(page,'#search');
+  for(const [query,destination] of cases){
+   await page.keyboard.press('Control+a');await page.keyboard.insertText(query);
+   const links=await page.locator('#search-results a').evaluateAll(elements=>elements.map(el=>el.getAttribute('href')));
+   eq(links[0],destination,'Best destination '+query);
+   eq(new Set(links).size,links.length,'Unique destinations '+query);
+   evidence('Căutare',query+' → '+destination);
+  }
+  await page.keyboard.press('Control+a');await page.keyboard.insertText('absent-qgis-89211');
+  eq(await page.locator('#search-results').innerText(),'Niciun rezultat.','No result status');
+  evidence('Căutare fără rezultat','Niciun rezultat.');
+  await page.keyboard.press('Control+a');await page.keyboard.insertText('L15');
+  await page.keyboard.press('ArrowDown');
+  ok(await page.locator('#search-results a').first().evaluate(el=>{
+   const rect=el.getBoundingClientRect(), hit=document.elementFromPoint(rect.x+rect.width/2,rect.y+Math.min(15,rect.height/2));
+   return el===document.activeElement&&el.matches(':focus-visible')&&el.contains(hit);
+  }),'Search result focused and unobscured');
+  await page.keyboard.press('Escape');
+  ok(await input.evaluate(el=>document.activeElement===el)&&await page.locator('#search-results').isHidden(),'Search Escape restores focus');
+  await page.keyboard.press('Control+a');await page.keyboard.insertText('T03');
+  await page.keyboard.press('ArrowDown');await page.keyboard.press('Enter');await page.waitForURL(service.base+'tutorials/t03.html');
+  await page.goBack();await page.waitForURL(service.base+path);
+  evidence('Rezultat cu tastatura','ArrowDown, Escape și revenire în câmp, Enter pe T03, apoi Înapoi în parcurs.');
+  eq(errors,[],'No exception in tested flows');
+  await context.close();
+ }
+ for(const width of [375,1280]){
+  const context=await service.browser.newContext({javaScriptEnabled:false,viewport:{width,height:900}});
+  const page=await context.newPage();
+  const evidence=(test,details)=>console.log('PROBA '+JSON.stringify({test,route:page.url().slice(service.base.length),browser,width,height:900,theme:'light',js:'off',zoom:100,details}));
+  await page.goto(service.base+'index.html');await page.locator('.home-actions a[href="learning-path.html"]').click();
+  await page.locator('.learning-stages a[href="coordinates.html"]').click();
+  await page.locator('.reading-notice a[href="lectii/map-definition.html"]').click();
+  eq(await page.locator('main h1').innerText(),'2.1 Definiția hărții','First static lesson after native coordinates');
+  await page.locator('.learning-continuation a[href="map-classification.html"]').click();
+  await page.locator('.learning-continuation a[href="map-importance.html"]').click();
+  await page.locator('.learning-continuation a[href="map-exterior.html"]').click();
+  evidence('Traseu fără JavaScript','Homepage → parcurs → 1.1 → 2.1 → 2.2 → 2.3 opțional → 2.4.');
+  await page.goto(service.base+classification);
+  await page.locator('.reading-notice a[href="lectii/map-classification.html"]').click();
+  ok(await page.locator('#exploreaza .classification-item').count()>0,'Static scale examples available from direct query');
+  evidence('Intrare query fără JavaScript',classification+' → textul 2.2 și exemple de clasificare.');
+  for(const ref of model.activePath.concat('map-importance')){
+   const route=model.readingTarget(ref);
+   const response=await page.goto(service.base+route);
+   eq(response.status(),200,'Static entry '+ref);
+   ok(await page.locator('main h1').first().isVisible(),'Static heading '+ref);
+   ok((await page.locator('main').innerText()).length>350,'Static reading copy '+ref);
+   if(route.startsWith('lectii/')){
+    eq(await page.locator('script').count(),0,'No script dependency '+ref);
+    ok(await page.locator('.learning-continuation a').count()>0,'Reading continuation '+ref);
+    ok(await page.locator('main > nav a[href="../digital-companion.html"]').isVisible(),'Reading catalogue '+ref);
+    ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'Reading page fits '+ref);
+   }
+   if(route.includes('#'))ok(await page.locator('[id="'+route.split('#')[1]+'"]').isVisible(),'Static segment '+ref);
+   evidence('Acoperire lectură',ref+' · '+(route.startsWith('lectii/')?'pagină generată':'pagină nativă'));
+  }
+  await context.close();
+ }
+}
+
+
 async function checkRaster(page,service,ids){
  await page.goto(service.base+'challenges.html');
  for(const id of ids){
@@ -33,6 +172,7 @@ async function checkRaster(page,service,ids){
 (async()=>{
  const service=await browserServer(),errors=[],failures=[],out=path.join(root,'tmp/qa/lot53');fs.mkdirSync(out,{recursive:true});
  try{
+ if(process.argv.includes('--lot3')){await checkLot3(service);console.log('PASS Lot 3: '+checks+' assertions');return;}
 
  const page=await service.browser.newPage();page.on('pageerror',e=>errors.push(e.message));page.on('response',r=>{if(r.status()>=400&&r.url().startsWith(service.base))failures.push(r.url());});
 if(process.argv.includes('--lot1')){await checkRaster(page,service,['R5','R6']);eq(errors,[],'No runtime errors');return;}
