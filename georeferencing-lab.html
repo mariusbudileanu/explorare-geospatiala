@@ -38,14 +38,14 @@
 
 
   <details class="guide" id="guide">
-    <summary><span class="guide-t">Ghid rapid</span><span class="muted">șase pași și trei exerciții · aproximativ 10 minute</span></summary>
+    <summary id="guide-summary"><span class="guide-t">Ghid rapid</span><span class="muted">șase pași și trei exerciții · aproximativ 10 minute</span></summary>
     <ol class="steps">
-      <li><h4>Alege lumea și scenariul</h4><p>ZAREA (1:10 000) sau Delta (1:100 000), apoi tipul de deformare. Fiecare scenariu are un model care îl descrie exact: afin → Polynomial 1, oblic → Projective, scanare neuniformă → Polynomial 2, hârtie curbată → niciunul perfect.</p><button type="button" data-show="#world">Arată</button></li>
-      <li><h4>Plasează un GCP</h4><p>Clic pe o intersecție a caroiajului din scanare. Lupa arată locul exact; un punct deja plasat se poate trage. Plasează puncte în toată foaia, nu doar într-o zonă.</p><button type="button" data-show="#cv-scan">Arată</button></li>
-      <li><h4>Dă-i coordonate</h4><p>Clic pe aceeași intersecție în foaia de referință (snapping-ul o prinde exact) sau scrie-le în editor. Atenție la ordine: <b>X este nordul</b>, Y este estul.</p><button type="button" data-show="#ed-title-h">Arată</button></li>
-      <li><h4>Citește diagnosticul</h4><p>Reziduul arată cât de bine e potrivit punctul; <b>eroarea la excludere</b> arată dacă celelalte puncte îl confirmă. Roșu înseamnă o greșeală probabilă, galben înseamnă că modelul ales nu se potrivește.</p><button type="button" data-show="#h-diag">Arată</button></li>
-      <li><h4>Rectifică și interpretează</h4><p>Butonul „Rectifică” dezdoaie scanarea. Trage cortina, pornește vectorii și incertitudinea, apoi urmărește graficul: un RMSE mic nu garantează o rectificare bună.</p><button type="button" data-show="#go-rect">Arată</button></li>
-      <li><h4>Exportă în QGIS</h4><p>PNG + world file cu același nume, în același dosar. În QGIS setează CRS-ul EPSG:3844 la încărcare și compară cu foaia de referință.</p><button type="button" data-show="#h-export">Arată</button></li>
+      <li><h4>Alege harta, deformarea și modelul</h4><p>Zarea și Delta sunt hărți fictive în Stereo 70 (EPSG:3844). Alege harta și deformarea, apoi modelul. Încearcă Polynomial 1 pentru afin și Projective pentru fotografia oblică.</p><button type="button" data-show="#world">Alege harta</button> <button type="button" data-show="#type">Alege modelul</button></li>
+      <li><h4>Plasează un GCP</h4><p>Dă clic pe o intersecție din scanare sau introdu coloana și rândul pixelului prin tastatură. Distribuie punctele în centru și spre margini.</p><button type="button" data-show="#cv-scan">Mergi la scanare</button> <button type="button" data-show="#kb-col">Introdu pixelul</button></li>
+      <li><h4>Dă-i coordonate și alege rolul</h4><p>Pentru punctul selectat, indică aceeași intersecție în foaia de referință sau scrie coordonatele în editor. X este nordul, Y este estul. Plasează și intersecții distincte cu rolul Verificare. Acestea măsoară eroarea independent și sunt excluse din ajustare.</p><button type="button" data-show="#ed-title-h">Mergi la editor</button></li>
+      <li><h4>Citește diagnosticul</h4><p>RMSE GCP rezumă reziduurile punctelor folosite la ajustare. RMSE verificare folosește punctele independente. Eroarea reală medie compară rezultatul cu referința sintetică, disponibilă doar în simulator. În tabel, La excludere recalculează modelul fără câte un GCP.</p><button type="button" data-show="#h-diag">Vezi diagnosticul</button> <button type="button" data-show="#h-chart">Vezi cele trei măsuri</button></li>
+      <li><h4>Rectifică și interpretează</h4><p>Când ai suficiente GCP-uri active, apasă Rectifică. Mișcă cortina și urmărește vectorii inclusiv la margini. Compară potrivirea la GCP cu eroarea la verificare și cu eroarea pe grila sintetică.</p><button type="button" data-show="#go-rect">Mergi la rectificare</button></li>
+      <li><h4>Exportă în QGIS</h4><p>Descarcă cele două fișiere ale rasterului rectificat din aceeași stare a simulatorului. Urmează instrucțiunile afișate lângă butoanele de export.</p><button type="button" data-show="#h-export">Mergi la export</button></li>
     </ol>
     <div class="exercises">
       <h3>Exerciții</h3>
@@ -64,7 +64,8 @@
     </div>
   </details>
 
-  <section class="card p07-keyboard"><h3>GCP prin tastatură</h3><p>Alege un punct din tabel pentru editare sau introdu pixelul pentru un punct nou. Coordonatele X/Y se editează în panoul punctului selectat.</p><label>Coloană pixel <input id="kb-col" type="number" value="500" step="1" min="0"></label><label>Rând pixel <input id="kb-row" type="number" value="500" step="1" min="0"></label><button id="kb-add" type="button">Adaugă GCP</button><button id="kb-move" type="button">Mută punctul selectat</button></section><div class="toolbar">
+  <section class="card p07-keyboard"><h3>GCP prin tastatură</h3><p>Alege un punct din tabel pentru editare sau introdu pixelul pentru un punct nou. Coordonatele X/Y se editează în panoul punctului selectat.</p><label>Coloană pixel <input id="kb-col" type="number" value="500" step="1" min="0"></label><label>Rând pixel <input id="kb-row" type="number" value="500" step="1" min="0"></label><button id="kb-add" type="button">Adaugă GCP</button><button id="kb-move" type="button">Mută punctul selectat</button></section>
+  <div class="toolbar">
     <label class="field"><span>Lume</span>
       <select id="world"><option value="buc">ZAREA · plan 1:10 000</option><option value="delta">Delta · hartă 1:100 000</option></select></label>
     <label class="field"><span>Scenariu de deformare</span>
@@ -79,6 +80,7 @@
     </div>
   </div>
 
+  <p class="row"><button type="button" data-show="#guide-summary">Înapoi la ghid</button></p>
   <div class="panes">
     <div class="pane">
       <div class="pane-h"><div><h3>Harta scanată</h3><small>clic: punct nou · tragere pe punct: mutare</small></div>
@@ -228,6 +230,12 @@
       <div class="row"><button type="button" id="x-png" class="primary">Descarcă PNG</button><button type="button" id="x-pgw">Descarcă world file (.pgw)</button></div>
       <div><span class="lbl">Conținutul world file-ului</span><pre id="pgw"></pre><button type="button" id="x-copy">Copiază</button></div>
       <p class="note" id="export-note"></p>
+      <ol class="steps">
+        <li>Păstrează PNG și PGW în același dosar, cu același nume de bază. Dacă browserul salvează un fișier .pgw.txt, redenumește-l cu extensia .pgw.</li>
+        <li>În QGIS, deschide PNG-ul ca strat raster. PGW poziționează centrele pixelilor pe grila de ieșire, inclusiv după o rectificare proiectivă. Dacă QGIS nu a identificat Stereo 70, folosește Setează CRS-ul stratului și alege EPSG:3844. Atribuirea CRS-ului interpretează coordonatele existente, fără reproiectare sau reeșantionare.</li>
+        <li>Setează și proiectul la EPSG:3844. Compară extinderea în metri și cel puțin două intersecții de caroiaj cu valorile din foaia de referință. În QGIS citești est pe orizontală și nord pe verticală.</li>
+      </ol>
+      <p class="row"><button type="button" data-show="#guide-summary">Înapoi la ghid</button></p>
     </section>
   </div>
 
