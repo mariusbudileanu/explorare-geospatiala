@@ -209,18 +209,24 @@ function validateIntegration(root=ROOT){
   assert.equal(read(file),norm(git(root,release,file).toString()),'Published release and historical metadata retained '+file);
  }
  const modelSource=read('data/learning-model.js');
- const lot2Model=norm(git(root,'98311269cc3d5cf31e70af0af08d308a3f679b46','data/learning-model.js').toString());
- const reading=modelSource.match(/  \/\/ The static host serves one shell for lesson\.html regardless of its query\.\n[\s\S]*?(?=  model\.label=ref=>)/)?.[0];
- assert.ok(reading,'Generated reading routes are present');
- const unchanged=modelSource.replace(reading,'').replace('const matrix=[["1.1",[],[],"F"]','const matrix=[["1.1",[],["2.1"],"F"]');
- assert.equal(unchanged,lot2Model,'Lot 3 changes only the introductory dependency and adds static reader routing');
+ const lot3='7b81066390485925984897b95eecb474adbe504d';
+ const lot3Model=norm(git(root,lot3,'data/learning-model.js').toString());
+ const orientation=modelSource.match(/  model\.orientationUnits=\[\n[\s\S]*?(?=  model\.branchRoute)/)?.[0];
+ assert.ok(orientation,'U01–U08 orientation is defined');
+ assert.equal(modelSource.replace(orientation,''),lot3Model,'Lot 4 adds orientation without changing the existing learning graph');
  const before=index(git(root,release,'data/search-index.js').toString());
+ const lot3Index=index(git(root,lot3,'data/search-index.js').toString());
  const actual=index(read('data/search-index.js'));
  assert.equal(actual.length,90);assert.equal(actual.filter(x=>!x.parentId).length,72);
  const science=new Set(["home","coordinates","resources", "T02", "T03", "T04", "rectangular-coordinates", "projection-basics", "projection-classification", "projection-orthographic", "projection-stereographic", "projection-central", "projection-nonperspective", "projection-circular", "method-choropleth", "relief-models", "raster-styling", "raster-analysis"]);
+ const lessonEdits=new Set(['map-exterior','map-interior','learning-path','scale-resolution','projection-basics',
+  'projection-classification','projection-orthographic','projection-stereographic','projection-central','projection-nonperspective',
+  'projection-cylindrical','projection-conic','projection-pseudocylindrical','projection-circular','projection-derived']);
  for(const [i,record] of actual.entries()){
   assert.equal(record.id,before[i].id);assert.equal(record.href,before[i].href);
-  if(!science.has(record.id))assert.deepEqual(record,before[i],'Unchanged search content '+record.id);
+  const edited=lessonEdits.has(record.id);
+  if(!edited&&!science.has(record.id))assert.deepEqual(record,before[i],'Unchanged search content '+record.id);
+  if(!edited)assert.deepEqual(record,lot3Index[i],'Lot 3 search content retained outside Lot 4 '+record.id);
  }
  const about=views(read('about.html'));
  assert.deepEqual(about,views(read('js/site.js')),'Equivalent published metadata in the authoritative source');
