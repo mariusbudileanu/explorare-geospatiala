@@ -208,7 +208,14 @@ export function buildLearning(root,{check=false}={}) {
       });
       if(sections!==1)throw Error('Missing or duplicate workshop level section: '+id);
     }
-    if(id==='tutorials')html=html.replace(/(<div class="workshop-card-top"><span class="workshop-id">)(T0[1-6])(<\/span><span>)[^<]+( · [^<]+<\/span>)/g,(_,a,key,b,d)=>a+key+b+model.levels[model.items[key].level].label+d);
+    if(id==='analysis'||id==='geospatial-data'){
+      html=html.replace(/<!-- atlas-workshop:start -->[\s\S]*?<!-- atlas-workshop:end -->/g,'');
+      const link='<p><a href="tutorials/t07.html">T07 · Proximitate și overlay</a> aplică bufferul, dizolvarea și intersecția la grila sintetică a Orașului Atlas.</p>';
+      const anchor=id==='analysis'?'operatii':'vector-lab';
+      const section=new RegExp('(<section\\b[^>]*id="'+anchor+'"[^>]*>[\\s\\S]*?)(</section>)');
+      html=html.replace(section,(_,body,end)=>body+'<!-- atlas-workshop:start -->'+link+'<!-- atlas-workshop:end -->'+end);
+    }
+    if(id==='tutorials')html=html.replace(/(<div class="workshop-card-top"><span class="workshop-id">)(T0[1-7])(<\/span><span>)[^<]+( · [^<]+<\/span>)/g,(_,a,key,b,d)=>a+key+b+model.levels[model.items[key].level].label+d);
     write(file,p07(p06(p05(p04(p03(p02(p01(insert(assets(html,prefix),id,prefix),id),id),id),id),id),id),id));
   }
 }

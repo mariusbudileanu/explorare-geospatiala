@@ -279,5 +279,27 @@
       }
     ],
     "status": "source-reviewed"
+  },
+  {
+    "id": "T07",
+    "title": "Proximitate și overlay în Orașul Atlas",
+    "level": "Intermediar",
+    "duration": "90 min",
+    "sequence": 7,
+    "summary": "Estimează câți copii din grila Orașului Atlas locuiesc la cel mult 500 m în linie dreaptă de o școală.",
+    "skills": [
+      "Buffer și dizolvare",
+      "Intersecție vectorială",
+      "Ponderare areală"
+    ],
+    "concepts": [
+      "suprapunerea zonelor",
+      "EPSG:3844",
+      "proximitate și accesibilitate",
+      "efect de margine"
+    ],
+    "dataset_ids": [],
+    "screenshots_planned": [],
+    "data_href": "tutorials/t07.html#date-pentru-exercitiu"
   }
 ]
