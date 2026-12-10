@@ -1,2 +1,7 @@
 # Distributed GeoJSON bytes must match the canonical registry on every checkout.
 *.geojson text eol=lf
+
+# Match the checksums of the validated ClimaANM downloads on every checkout.
+data/clima/prut-jja-2025/01_anomalie_termica_medie_tmax_2025-2025_JJA_vs_1991-2020.qml -text whitespace=cr-at-eol
+data/clima/prut-jja-2025/date-si-metode.md -text whitespace=cr-at-eol
+data/clima/prut-jja-2025/reproducere.json -text whitespace=cr-at-eol
