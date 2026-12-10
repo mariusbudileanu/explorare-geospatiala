@@ -115,14 +115,17 @@ async function workshopLevel(page,id){
   const terms=['acuratețe','precizie','incertitudine','NoData','NULL','lineage','metadate','proiect final','Începător','Intermediar','Avansat','proximitate','Coordonatele','hartă','Clip','Stereo 70','EPSG:3844','hillshade','GeoPackage'];
   for(const term of [...terms,'ACURATEȚE','acuratete']){await page.goto(base+'index.html');await page.locator('#search').fill(term);const hits=await page.locator('#search-results a').evaluateAll(es=>es.map(e=>({text:e.textContent,snippet:e.querySelector('small').textContent,href:e.href})));ok(hits.length>0,'Search '+term);ok(hits.some(h=>normalized(h.snippet).includes(normalized(term))),'Contextual snippet '+term);const destination=hits[0].href;await page.locator('#search-results a').first().click();equal(page.url(),destination,'Search click '+term);}
   const searchExamples=[];
+  const bilingualTerms=searchContext.window.CARTO_SEARCH_GLOSSARY.map(entry=>entry.terms.map(normalized));
   for(const term of [...terms,'ÎNCEPĂTOR','incepator','harta','epsg:3844']){
+   const query=normalized(term),equivalents=[query,...bilingualTerms.filter(terms=>terms.includes(query)).flat()];
+   const hasContext=text=>equivalents.some(equivalent=>normalized(text).includes(equivalent));
    await page.goto(base+'index.html');await page.locator('#search').fill(term);
-   const hits=await page.locator('#search-results a').evaluateAll(es=>es.map(e=>{const title=e.cloneNode(true);title.querySelector('small').remove();title.querySelector('strong').remove();return {title:title.textContent.trim(),snippet:e.querySelector('small').textContent,href:e.href};}));
+   const hits=await page.locator('#search-results a').evaluateAll(es=>es.map(e=>{const title=e.cloneNode(true);title.querySelector('small').remove();title.querySelector('strong')?.remove();return {title:title.textContent.trim(),snippet:e.querySelector('small').textContent,href:e.href};}));
    ok(hits.length>0,'Polish search '+term);
    for(const hit of hits){
     // A visible title explains a title-only match; the snippet must then give
     // the actual resource description, not repeat the query/title mechanically.
-    const contextual=normalized(hit.snippet).includes(normalized(term));ok(contextual||normalized(hit.title).includes(normalized(term)),'Visible context explains match '+term);
+    const contextual=hasContext(hit.snippet);ok(contextual||hasContext(hit.title),'Visible context explains literal or equivalent glossary match '+term);
     if(!contextual){const record=searchContext.window.CARTO_SEARCH_INDEX.find(r=>new URL(r.href,base).href===hit.href);equal(hit.snippet,record?.description,'Canonical descriptive snippet for title-only match '+term);ok(normalized(hit.snippet)!==normalized(hit.title),'Title-only snippet adds context '+term);}
     ok(!/hartăÎncepător|informației\.Coordonatele|<\/?(?:script|style|template)\b/.test(hit.snippet),'No structural concatenation or technical markup');ok((await page.request.get(hit.href)).ok(),'Actual search destination '+term);
    }

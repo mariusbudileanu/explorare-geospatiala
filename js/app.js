@@ -45,10 +45,10 @@
   document.body.classList.add('nav-enhanced');
   narrow.addEventListener('change', event => setNav(event.matches));
   const toggle = $('#nav-toggle');
-  toggle.addEventListener('click', () => {
+  toggle.addEventListener('click', event => {
     const wasCollapsed = document.body.classList.contains('nav-collapsed');
     setNav(!wasCollapsed);
-    if (narrow.matches && wasCollapsed) $('#chapter-nav a')?.focus();
+    if (narrow.matches && wasCollapsed && event.detail === 0) $('#chapter-nav a')?.focus();
   });
   $('#sidebar')?.addEventListener('focusout', event => {
     if (narrow.matches && event.relatedTarget !== toggle && !event.currentTarget.contains(event.relatedTarget)) setNav(true);

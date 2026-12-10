@@ -125,12 +125,22 @@
       if (!collapsed) sidebarPosition.restore();
     };
     setNav(narrow.matches); narrow.addEventListener('change', event => setNav(event.matches));
-    toggle?.addEventListener('click', () => {
+    const sidebar = $('#sidebar');
+    toggle?.addEventListener('click', event => {
       const wasCollapsed = document.body.classList.contains('nav-collapsed');
       setNav(!wasCollapsed);
-      if (narrow.matches && wasCollapsed) $('#chapter-nav a')?.focus();
+      // A pointer opening keeps the stored scroll position. With the keyboard,
+      // enter the visible part of the drawer without moving away from that position.
+      if (!narrow.matches || !wasCollapsed || event.detail !== 0 || !sidebar) return;
+      const {top,bottom} = sidebar.getBoundingClientRect();
+      const entry = $$('a[href],summary', sidebar).find(element => {
+        const rect = element.getBoundingClientRect();
+        return rect.height > 0 && rect.top >= top && rect.bottom <= bottom;
+      });
+      if (entry) entry.focus({preventScroll:true});
+      else $('#chapter-nav a')?.focus();
     });
-    $('#sidebar')?.addEventListener('focusout', event => {
+    sidebar?.addEventListener('focusout', event => {
       if (narrow.matches && event.relatedTarget !== toggle && !event.currentTarget.contains(event.relatedTarget)) setNav(true);
     });
     $('#chapter-nav')?.addEventListener('click', event => { if (event.target.closest('a') && narrow.matches) setNav(true); });

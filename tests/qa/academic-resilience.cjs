@@ -101,8 +101,11 @@ ok(read('CONTENT_LICENSE.md').includes('Creative Commons Attribution 4.0 Interna
    await toggle.focus();await toggle.press('Space');
    assert.equal(await sidebar.isVisible(),width<=900,'Keyboard toggles sidebar');checks++;
    assert.equal(await toggle.getAttribute('aria-expanded'),String(width<=900),'Drawer announces its actual state');checks++;
-   ok(await toggle.evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle!=='none'),'Drawer toggle retains visible keyboard focus');
-   await toggle.press('Enter');assert.equal(await sidebar.isVisible(),width>900,'Keyboard restores sidebar state');checks++;
+   const openedFocus=width<=900?sidebar.locator('#chapter-nav a').first():toggle;
+   ok(await openedFocus.evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle!=='none'),'Visible focus at the drawer entry or desktop toggle');
+   await interactive.keyboard.press(width<=900?'Escape':'Enter');
+   assert.equal(await sidebar.isVisible(),width>900,'Keyboard restores sidebar state');checks++;
+   ok(await toggle.evaluate(e=>e===document.activeElement&&getComputedStyle(e).outlineStyle!=='none'),'Visible focus restored to the toggle');
    if(width<=900)ok(await interactive.locator('h1').evaluate(e=>{const r=e.getBoundingClientRect();return !document.elementFromPoint(r.left+10,r.top+10)?.closest('#sidebar');}),'Closed JS drawer leaves heading accessible');
   }
   await enhanced.close();
