@@ -491,6 +491,63 @@
         "Extinderea prealocată până în 2050 nu este acoperire observată.",
         "Exporterul Python original nu este distribuit și nu se execută în aplicație; regenerarea completă nu a fost verificată în acest pachet."
       ]
+    },
+    {
+      "id": "anm-eocube-prut-jja-2025",
+      "name": "ANM daily grids · Tmax JJA 2025 față de 1991–2020, sectorul Prutului",
+      "provider": "Administrația Națională de Meteorologie / MeteoRomania (producător). UVT / EOCube.ro (procesare și găzduire).",
+      "official_source": "https://browser.stac.eocube.ro/collections/anm-daily-grids",
+      "access_url": "https://browser.stac.eocube.ro/collections/anm-daily-grids",
+      "accessed": "2026-12-10",
+      "edition": "open-v1; extragere 2026-12-10, frontieră max_temp 2026-12-09",
+      "spatial_coverage": "Fereastră în nord-estul României și dincolo de Prut. Extindere raster 26,65–27,86° E și 47,04–47,90° N.",
+      "temporal_coverage": "Iunie–august 2025 și iunie–august 1991–2020",
+      "original_format": "Zarr; sursa ANM în NetCDF",
+      "original_crs": "EPSG:4326",
+      "resolution_or_scale": "121 × 86 pixeli de 0,01°",
+      "license_name": "Creative Commons Attribution 4.0 International (CC BY 4.0)",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/",
+      "license_status": "confirmed",
+      "attribution_required": true,
+      "attribution": "ANM / MeteoRomania, Departamentul de Climatologie. Procesare și găzduire UVT – EOCube.ro. CC BY 4.0.",
+      "modifications": "Selecție dreptunghiulară, medii JJA și diferență pe grila nativă. COG Δ/B/A păstrat din ClimaANM. PNG colorate la rezoluție nativă pe domeniul comun, fără contururi externe.",
+      "platform_use": "Studiu climatic L12, zarr-cloud-data.html#studiu-climatic. Datele au fost extrase separat de snapshotul educațional.",
+      "educational_download_package": true,
+      "interactive_subsets": [
+        {
+          "name": "Rezultat Δ/B/A",
+          "file": "data/clima/prut-jja-2025/01_anomalie_termica_medie_tmax_2025-2025_JJA_vs_1991-2020.tif",
+          "format": "GeoTIFF COG",
+          "crs": "EPSG:4326",
+          "bytes": 71408
+        },
+        {
+          "name": "Normala JJA 1991–2020",
+          "file": "data/clima/prut-jja-2025/normala-1991-2020.png",
+          "format": "PNG",
+          "crs": "EPSG:4326",
+          "bytes": 7272
+        },
+        {
+          "name": "Media JJA 2025",
+          "file": "data/clima/prut-jja-2025/tmax-2025.png",
+          "format": "PNG",
+          "crs": "EPSG:4326",
+          "bytes": 8068
+        },
+        {
+          "name": "Anomalia JJA",
+          "file": "data/clima/prut-jja-2025/anomalie.png",
+          "format": "PNG",
+          "crs": "EPSG:4326",
+          "bytes": 11042
+        }
+      ],
+      "notes": [
+        "Software separat: Clima ANM 1.1.0, DOI de versiune 10.5281/zenodo.24622456.",
+        "Fișa reproductibilă și stilul QML sunt publicate împreună cu GeoTIFF-ul în studiul L12.",
+        "Rezultatul prezintă o diferență sezonieră în °C."
+      ]
     }
   ]
 }

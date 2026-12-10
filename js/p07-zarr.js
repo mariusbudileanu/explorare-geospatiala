@@ -1246,6 +1246,49 @@ function actualizeaza() {
   miniGrafic(R);
 }
 
+let guideResults = {};
+
+function resetGuide() {
+  const panel = $("zarr-guide-controls");
+  if (!panel) return;
+  guideResults = {};
+  $("zarr-guide-prediction").value = "";
+  $("zarr-guide-harta").textContent = "—";
+  $("zarr-guide-serie").textContent = "—";
+  $("zarr-guide-status").textContent = "";
+}
+
+function wireGuide() {
+  const panel = $("zarr-guide-controls");
+  if (!panel) return;
+  resetGuide();
+  panel.hidden = false;
+  const status = $("zarr-guide-status");
+  const observe = sc => {
+    const [, lon, lat] = CONFIG.LOCALITATI.find(([city]) => city === "Iași");
+    window.CARTO_ZARR.setState({layout:"A",sc,var:"max_temp",lon,lat,data:"2025-07-15",filtru:true,cursa:false});
+    const {nT, nS, nObj} = calcul();
+    guideResults[sc] = nObj;
+    $("zarr-guide-" + sc).textContent = nT + " × " + nS + " = " + nObj;
+    status.textContent = "";
+  };
+  listen($("zarr-guide-map"),"click",()=>observe("harta"));
+  listen($("zarr-guide-series"),"click",()=>observe("serie"));
+  listen($("zarr-guide-prediction"),"change",()=>{status.textContent = "";});
+  listen($("zarr-guide-check"),"click",()=>{
+    const prediction = $("zarr-guide-prediction").value;
+    if (!prediction || !guideResults.harta || !guideResults.serie) {
+      status.textContent = "Testează ambele cereri și alege o predicție.";
+      return;
+    }
+    const { harta, serie } = guideResults;
+    const answer = harta === serie ? "egal" : harta > serie ? "harta" : "serie";
+    status.textContent = answer === prediction
+      ? "Predicția se potrivește cu selecția modelată."
+      : "Recitește selecțiile. Seria parcurge mai multe blocuri de timp, chiar dacă cere un singur pixel.";
+  });
+}
+
 function init() {
   if(mounted)return;mounted=true;controller=new AbortController();$("seg-layout").replaceChildren();$("sel-loc").replaceChildren();
   $("btn-run").onclick = porneste;
@@ -1360,6 +1403,7 @@ function init() {
 
 
 
+  wireGuide();
   $("footer").innerHTML = `Valori verificate pe <code>${CONFIG.URL}</code> la ${CONFIG.VERIFICAT}. ` +
     `Date: ANM / MeteoRomania · procesare: UVT – EOCube.Ro · licență CC-BY-4.0. ` +
     `Transferul pentru layout-ul A folosește mediana chunk-urilor reale pe sector; pentru B și C e estimat; timpul e un model, nu o măsurătoare.`;
@@ -1389,6 +1433,6 @@ function legaRotatie(svg) {
   });
 }
 init();
-window.CARTO_ZARR={init,getState:()=>({...S}),getResults:()=>calcul(),reset:()=>{opreste();opresteJoc();inchideTur();$("modal").classList.add("hidden");Object.assign(S,{...CONFIG.START,lon:CONFIG.LOCALITATI[0][1],lat:CONFIG.LOCALITATI[0][2],filtru:true,expl:0,cursa:false,adv:"C",th:-.62,ph:.52});sync();actualizeaza();},setState:v=>{opreste();opresteJoc();Object.assign(S,v); sync();clearCoordinateError();actualizeaza();},refresh:()=>actualizeaza(),destroy:()=>{mounted=false;controller.abort();opreste();opresteJoc();TEX.clear();for(const n of document.querySelectorAll("#p07-app *"))for(const k of ["onclick","onchange","oninput"])n[k]=null;}};
+window.CARTO_ZARR={init,getState:()=>({...S}),getResults:()=>calcul(),reset:()=>{resetGuide();opreste();opresteJoc();inchideTur();$("modal").classList.add("hidden");Object.assign(S,{...CONFIG.START,lon:CONFIG.LOCALITATI[0][1],lat:CONFIG.LOCALITATI[0][2],filtru:true,expl:0,cursa:false,adv:"C",th:-.62,ph:.52});sync();actualizeaza();},setState:v=>{opreste();opresteJoc();Object.assign(S,v); sync();clearCoordinateError();actualizeaza();},refresh:()=>actualizeaza(),destroy:()=>{mounted=false;controller.abort();opreste();opresteJoc();TEX.clear();for(const n of document.querySelectorAll("#p07-app *"))for(const k of ["onclick","onchange","oninput"])n[k]=null;}};
 function sync(){for(const[id,key]of[["sel-sc","sc"],["sel-var","var"],["in-data","data"],["in-an","an"],["sel-anot","anot"],["sel-adv","adv"],["in-lon","lon"],["in-lat","lat"]])$(id).value=S[key];$("chk-filtru").checked=S.filtru;for(const id of ["in-lon","in-lat"])$(id).setAttribute("aria-invalid","false");$("rng-expl").value=S.expl*100;$("btn-cursa").setAttribute("aria-pressed",S.cursa);for(const[b,i]of [...$("seg-layout").children].map((b,i)=>[b,i]))b.setAttribute("aria-pressed",CONFIG.LAYOUTS[i].id===S.layout);const city=CONFIG.LOCALITATI.findIndex(c=>c[1]===S.lon&&c[2]===S.lat);$("sel-loc").value=city<0?"custom":String(city);S.nume=city<0?"Punct propriu":CONFIG.LOCALITATI[city][0];}
 })();

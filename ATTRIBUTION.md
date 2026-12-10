@@ -126,3 +126,9 @@ Proprietarul Marius Budileanu a confirmat drepturile de publicare asupra codului
 L12 folosește snapshot-ul ANM / MeteoRomania, procesat de UVT / EOCube, exportat la 16 octombrie 2026, conform intrării `anm-eocube-snapshot` din registrul canonic. Contur: Natural Earth 1:50m, domeniu public. Agregările, cuantizarea și anul parțial sunt documentate în laborator. Nu se efectuează citiri cloud. Exporterul original rămâne extern: regenerarea sa completă, mediul și cache-ul nu au fost validate pentru distribuție publică.
 
 Artefacte de intrare SHA256: simulator `3185c64833090c6dc9c11ceedb92e71e9ef4b32588292758c7e1b60dadbed2db`; exporter `2b549953708460dd766064aa1531a8506ac89808c1c53a13375a060c6cdd3f66`; Georef HTML `a1a3a66b3ec84ccf86dff631a9fa7209af141963b7d4fd521c09a7851ab76b23`; arhivă sursă `1bd87ca472eb362aebd98e7cdd616859605a2f945696da7767fd39339972a55f`. Originalele nu sunt modificate.
+
+## Studiul climatic L12 · Tmax JJA în sectorul Prutului
+
+- Date sursă: Administrația Națională de Meteorologie (ANM / MeteoRomania), grila zilnică de 0,01° (EPSG:4326), cu procesare și găzduire UVT – EOCube.ro. Am extras datele din ediția open-v1 la 10 decembrie 2026, cu frontiera Tmax la 9 decembrie 2026. Licență CC BY 4.0. [Colecția anm-daily-grids](https://browser.stac.eocube.ro/collections/anm-daily-grids) · [Licență](https://creativecommons.org/licenses/by/4.0/)
+- Software: Marius Budileanu (2026), Clima ANM 1.1.0, commit b64f4ca86b6fd260e3a446d22982cb571ad6d91f. [DOI 10.5281/zenodo.24622456](https://doi.org/10.5281/zenodo.24622456)
+- Produse derivate: medii JJA 1991–2020 și 2025, diferență, PNG colorate și stil QGIS. GeoTIFF-ul păstrează grila și masca nativă. Hărțile studiului folosesc fereastra geografică și masca ANM, fără contururi externe. Conturul Natural Earth 1:50m aparține simulatorului L12. [Studiu și descărcări](zarr-cloud-data.html#studiu-climatic)

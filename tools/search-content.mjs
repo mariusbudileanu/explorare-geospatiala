@@ -5,7 +5,7 @@ export function extractSearchContent(main) {
   // Placement tables and computed legends depend on Canvas font metrics and
   // exercise state. Keep the surrounding authored guidance and classic tables.
   const hardExcluded='script,style,template,footer,nav,dialog,noscript,.runtime-notice,[aria-live],[role="status"],[data-search-exclude],.feedback,.carto-records,.carto-legend,#challenge-workspace,#challenge-catalog';
-  const excluded=hardExcluded+',.lab-dynamic,.repair-results';
+  const excluded=hardExcluded+',.lab-dynamic,.repair-results'+(main.matches('main')?',[data-search-child]':'');
   // These existing paragraph positions contain literal authored copy in every
   // state of their synchronous renderers. Other dynamic output stays excluded.
   // Do not whitelist whole demos, computed tables or state-dependent feedback.

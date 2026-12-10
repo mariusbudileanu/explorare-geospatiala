@@ -1,0 +1,80 @@
+{
+  "reteta": "01_anomalie_termica",
+  "parametri": {
+    "INDICATORI": [
+      {
+        "cod": "medie",
+        "var": "max_temp"
+      }
+    ],
+    "ANI_TINTA": [
+      2025,
+      2025
+    ],
+    "ANI_REFERINTA": [
+      1991,
+      2020
+    ],
+    "MOD": "diferenta",
+    "SEZON": "JJA",
+    "ZONA": {
+      "tip": "dreptunghi",
+      "lon_min": 26.65,
+      "lat_min": 47.05,
+      "lon_max": 27.85,
+      "lat_max": 47.9,
+      "nume": "Nord-estul României, sectorul Prutului"
+    },
+    "IESIRI": {
+      "cog": true,
+      "png": true,
+      "grafic": false,
+      "gpkg": false,
+      "csv": false,
+      "png_perioade": false
+    },
+    "_setari": {
+      "CONTUR_HARTI": null,
+      "RELIEF_HARTI": true,
+      "PRAG_VALID": 0.9,
+      "ACCEPTA_PARTIAL": false
+    }
+  },
+  "program": "Clima ANM",
+  "versiune_program": "1.1.0",
+  "titlu": "Anomalia termică față de normală",
+  "reteta_titlu": "Anomalia termică față de normală",
+  "motor": "anomalie",
+  "pornit": "2026-12-10T14:42:13",
+  "sursa_datelor": "https://storage.svc.uvt-01.eocube.ro/meteo/cube/open-v1",
+  "versiuni": {
+    "python": "3.12.16",
+    "numpy": "2.5.5",
+    "xarray": "2026.9.0",
+    "zarr": "3.4.2",
+    "gdal": "3.13.3"
+  },
+  "pixi_lock_sha256": "9b43c31e96df89f5",
+  "refacere": "instrumente\\pixi.exe run python clima\\ruleaza.py <acest folder>\\reproducere.json",
+  "stare": "gata",
+  "durata_s": 58.2,
+  "frontiera_datelor": {
+    "max_temp": "2026-12-09",
+    "min_temp": "2026-12-10",
+    "precipitation": "2026-12-09"
+  },
+  "metode": {
+    "ro": "Analiza „Anomalia termică față de normală” folosește datele zilnice grilate ale Administrației Naționale de Meteorologie (rezoluție de 1 km), distribuite de EOCube.ro ca cubul Zarr anm-daily-grids (licență CC BY 4.0): temperatura maximă zilnică, cu date disponibile până la 2026-12-09. Perioada analizată: 2025, vara (iunie–august); zona: dreptunghiul Nord-estul României, sectorul Prutului (26.65–27.85°E, 47.05–47.9°N). Indicatorii calculați: „Tmax medie”. Anomalia (absolută) compară media anilor țintă cu media perioadei de referință 1991–2020, pixel cu pixel. O valoare anuală (sau sezonieră) s-a calculat pentru un pixel doar dacă perioada avea cel puțin 90 % zile cu date; sumele s-au corectat proporțional pentru zilele lipsă, iar perioadele incomplete au fost excluse. Calculele au fost făcute cu Clima ANM 1.1.0 (Budileanu, 2026).",
+    "en": "The analysis “Anomalia termică față de normală” uses the daily 1 km gridded data of the Romanian National Meteorological Administration (ANM), distributed by EOCube.ro as the Zarr data cube anm-daily-grids (CC BY 4.0 licence): daily maximum temperature, with data available up to 2026-12-09. Study period: 2025, summer (June–August); area: the box Nord-estul României, sectorul Prutului (26.65–27.85°E, 47.05–47.9°N). Indicators (names as in the program): “Tmax medie”. The anomaly (absolute) compares the target-period mean with the 1991–2020 reference-period mean, cell by cell. An annual (or seasonal) value was computed for a grid cell only if at least 90 % of the days had data; sums were scaled for missing days, and incomplete periods were excluded. Computations used Clima ANM 1.1.0 (Budileanu, 2026).",
+    "referinte": [
+      "Administrația Națională de Meteorologie (ANM / MeteoRomania) și Universitatea de Vest din Timișoara – EOCube.ro. anm-daily-grids: date climatice zilnice grilate pentru România, 1 km (cub Zarr). Licență CC BY 4.0. https://eocube.ro",
+      "Budileanu, M. (2026). Clima ANM: analize climatice pe cubul Zarr anm-daily-grids (EOCube.ro) (versiunea 1.1.0) [Software]. Zenodo. https://doi.org/10.5281/zenodo.24622456"
+    ]
+  },
+  "fisiere": [
+    "01_anomalie_termica_medie_tmax_2025-2025_JJA_vs_1991-2020.qml",
+    "01_anomalie_termica_medie_tmax_2025-2025_JJA_vs_1991-2020.tif",
+    "01_anomalie_termica_medie_tmax_2025-2025_JJA_vs_1991-2020_harta.png",
+    "metode.md"
+  ]
+}
